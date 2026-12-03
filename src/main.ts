@@ -33,6 +33,9 @@ const game = new Phaser.Game({
 // オフラインでも遊べるように Service Worker を登録する
 registerSW({ immediate: true });
 
+// 起動できたら「読み込み中…」を消す
+game.events.once(Phaser.Core.Events.READY, () => document.getElementById('boot-msg')?.remove());
+
 // iOS Safari のダブルタップ拡大・ピンチ拡大を防ぐ
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 document.addEventListener('dblclick', (e) => e.preventDefault());
