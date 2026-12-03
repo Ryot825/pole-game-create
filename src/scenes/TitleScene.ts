@@ -49,7 +49,7 @@ export class TitleScene extends Phaser.Scene {
     this.tweens.add({ targets: prompt, alpha: 0.2, duration: 700, yoyo: true, repeat: -1 });
 
     this.add
-      .text(width / 2, viewH * 0.79, 'v0.1 土台版', { fontFamily: FONT_FAMILY, fontSize: '24px', color: '#8fb08a' })
+      .text(width / 2, viewH * 0.79, 'v0.2 マップ版', { fontFamily: FONT_FAMILY, fontSize: '24px', color: '#8fb08a' })
       .setOrigin(0.5)
       .setResolution(2);
 
@@ -70,7 +70,7 @@ export class TitleScene extends Phaser.Scene {
     this.cameras.main.fadeOut(300, 0, 0, 0);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       controls.reset();
-      this.scene.start('FieldTestScene');
+      this.scene.start('WorldScene');
     });
   }
 }

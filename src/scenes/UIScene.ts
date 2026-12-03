@@ -3,6 +3,8 @@ import { controls, Button } from '../input/Controls';
 import { Direction } from '../input/direction';
 import { FONT_FAMILY, PAD_AREA_HEIGHT } from '../config/layout';
 import { VirtualPad } from '../ui/VirtualPad';
+import { DialogBox } from '../ui/DialogBox';
+import { dialog } from '../ui/dialog';
 
 const KEY_DIRS: Record<string, Direction> = {
   ArrowUp: 'up',
@@ -27,6 +29,10 @@ const KEY_BUTTONS: Record<string, Button> = {
 export class UIScene extends Phaser.Scene {
   private toastText?: Phaser.GameObjects.Text;
   private toastTimer?: Phaser.Time.TimerEvent;
+  private dialogBox?: DialogBox;
+  private mapName?: Phaser.GameObjects.Container;
+  private mapNameText?: Phaser.GameObjects.Text;
+  private mapNameBg?: Phaser.GameObjects.Graphics;
 
   constructor() {
     super('UIScene');
@@ -60,6 +66,43 @@ export class UIScene extends Phaser.Scene {
       .setVisible(false);
 
     this.game.events.on('ui:toast', this.showToast, this);
+
+    this.dialogBox = new DialogBox(this, padTop, width);
+
+    // マップに入ったときの地名表示
+    const nameBg = (this.mapNameBg = this.add.graphics());
+    this.mapNameText = this.add
+      .text(24, 38, '', { fontFamily: FONT_FAMILY, fontSize: '34px', color: '#ffffff' })
+      .setOrigin(0, 0.5)
+      .setResolution(2);
+    this.mapName = this.add.container(20, -100, [nameBg, this.mapNameText]);
+    this.game.events.on('ui:mapname', this.showMapName, this);
+  }
+
+  update(_time: number, delta: number): void {
+    if (!this.dialogBox) return;
+    this.dialogBox.update(delta);
+    if (!dialog.isOpen) return;
+    // 会話中は A / B で文字送り・ページ送り
+    if (controls.consume('A') || controls.consume('B')) {
+      if (this.dialogBox.isTyping) this.dialogBox.finishTyping();
+      else dialog.next();
+    }
+  }
+
+  private showMapName(name: string): void {
+    if (!this.mapName || !this.mapNameText) return;
+    this.mapNameText.setText(name);
+    this.mapNameBg?.clear().fillStyle(0x222034, 0.85).fillRoundedRect(0, 0, this.mapNameText.width + 48, 76, 14);
+    this.tweens.killTweensOf(this.mapName);
+    this.mapName.y = -100;
+    this.tweens.chain({
+      targets: this.mapName,
+      tweens: [
+        { y: 20, duration: 250, ease: 'Quad.easeOut' },
+        { y: -100, duration: 250, delay: 1400, ease: 'Quad.easeIn' },
+      ],
+    });
   }
 
   showToast(message: string): void {

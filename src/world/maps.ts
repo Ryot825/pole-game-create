@@ -1,0 +1,440 @@
+import type { Direction } from '../input/direction';
+
+export type MapId =
+  | 'town1'
+  | 'home'
+  | 'lab'
+  | 'center1'
+  | 'shop1'
+  | 'route1'
+  | 'town2'
+  | 'center2'
+  | 'shop2'
+  | 'gym';
+
+/** このマスに乗ると別のマップへ移動する */
+export interface Warp {
+  x: number;
+  y: number;
+  to: MapId;
+  tx: number;
+  ty: number;
+  facing: Direction;
+}
+
+export interface NpcDef {
+  id: string;
+  x: number;
+  y: number;
+  facing: Direction;
+  /** 見た目（pixelArt.ts の PEOPLE のキー） */
+  sprite: string;
+  name: string;
+  /** 話しかけたときのセリフ（1 要素 = 1 ページ） */
+  lines: string[];
+}
+
+export interface SignDef {
+  x: number;
+  y: number;
+  lines: string[];
+}
+
+export interface GameMap {
+  id: MapId;
+  /** 入ったときに画面に出す名前 */
+  name: string;
+  rows: string[];
+  warps: Warp[];
+  npcs: NpcDef[];
+  signs: SignDef[];
+}
+
+// 記号の意味は tiles.ts を参照
+// 屋外: T=竹 .=草地 ,=草むら ==道 *=花 ~=池 F=柵 S=看板
+// 建物: r/p/o/b/g/h=屋根(色違い) W=壁 O=窓 D=ドア
+// 屋内: w=壁 f=床 m=出口マット c=カウンター k=本棚 t=机 x=機械 P=植木
+
+const town1: GameMap = {
+  id: 'town1',
+  name: 'ささのは村',
+  rows: [
+    'TTTTTTTTTT==TTTTTTTTTT',
+    'T........S==.........T',
+    'T.rrrr....==..pppppp.T',
+    'T.rrrr....==..pppppp.T',
+    'T.WDOW....==..WOWDOW.T',
+    'T..=......==.....=...T',
+    'T..=================.T',
+    'T.........==.........T',
+    'T.*.......==......*..T',
+    'T.ooooo...==...bbbb..T',
+    'T.ooooo...==...bbbb..T',
+    'T.WODOW...==...WODW..T',
+    'T...=.....==.....=...T',
+    'T...==============...T',
+    'T.....S...........*..T',
+    'T..~~~~..............T',
+    'T..~~~~..............T',
+    'TTTTTTTTTTTTTTTTTTTTTT',
+  ],
+  warps: [
+    { x: 10, y: 0, to: 'route1', tx: 10, ty: 28, facing: 'up' },
+    { x: 11, y: 0, to: 'route1', tx: 11, ty: 28, facing: 'up' },
+    { x: 3, y: 4, to: 'home', tx: 4, ty: 6, facing: 'up' },
+    { x: 17, y: 4, to: 'lab', tx: 5, ty: 8, facing: 'up' },
+    { x: 4, y: 11, to: 'center1', tx: 5, ty: 6, facing: 'up' },
+    { x: 17, y: 11, to: 'shop1', tx: 4, ty: 5, facing: 'up' },
+  ],
+  npcs: [
+    {
+      id: 'town1-girl',
+      x: 7,
+      y: 8,
+      facing: 'down',
+      sprite: 'girl',
+      name: 'おんなのこ',
+      lines: ['きたの みちを すすむと\nくさむらが あるよ。', 'くさむらには やせいの\nタケモンが いるんだって！'],
+    },
+    {
+      id: 'town1-oldman',
+      x: 14,
+      y: 14,
+      facing: 'left',
+      sprite: 'oldman',
+      name: 'おじいさん',
+      lines: ['この むらの いけには\nむかしから タケモンが\nすんで おったそうじゃ。'],
+    },
+  ],
+  signs: [
+    { x: 9, y: 1, lines: ['きた： 1ばんどうろ\nその さき： たけのこシティ'] },
+    { x: 6, y: 14, lines: ['ささのは村\nタケモンと ひとが\nなかよく くらす むら'] },
+  ],
+};
+
+const home: GameMap = {
+  id: 'home',
+  name: 'じぶんの いえ',
+  rows: [
+    'wwwwwwwwww',
+    'wkkffffffw',
+    'wffffffffw',
+    'wffttffffw',
+    'wffttffffw',
+    'wffffffPfw',
+    'wffffffffw',
+    'wwwwmwwwww',
+  ],
+  warps: [{ x: 4, y: 7, to: 'town1', tx: 3, ty: 5, facing: 'down' }],
+  npcs: [
+    {
+      id: 'mom',
+      x: 6,
+      y: 3,
+      facing: 'left',
+      sprite: 'mom',
+      name: 'おかあさん',
+      lines: [
+        'おはよう！\nきょうは タケモンはかせの\nけんきゅうじょに いく ひでしょ？',
+        'はかせの けんきゅうじょは\nいえを でて みぎの\nむらさきの やねの たてものよ。',
+      ],
+    },
+  ],
+  signs: [],
+};
+
+const lab: GameMap = {
+  id: 'lab',
+  name: 'タケモンけんきゅうじょ',
+  rows: [
+    'wwwwwwwwwwww',
+    'wkkkkffkkkkw',
+    'wffffffffffw',
+    'wffxxffttffw',
+    'wffffffffffw',
+    'wffffffffffw',
+    'wttffffffttw',
+    'wffffffffffw',
+    'wffffffffffw',
+    'wwwwwmwwwwww',
+  ],
+  warps: [{ x: 5, y: 9, to: 'town1', tx: 17, ty: 5, facing: 'down' }],
+  npcs: [
+    {
+      id: 'prof',
+      x: 5,
+      y: 2,
+      facing: 'down',
+      sprite: 'prof',
+      name: 'タケモンはかせ',
+      lines: [
+        'おお、きたか！\nわしは タケモンはかせじゃ。',
+        'この せかいには\nタケモンと よばれる\nふしぎな いきものが いる。',
+        'きみに さいしょの あいぼうを\nわたしたいのじゃが……\nいま じゅんびちゅう なのじゃ。',
+        '（あいぼうえらびは\nつぎの アップデートで\nできるように なります）',
+      ],
+    },
+    {
+      id: 'assistant',
+      x: 2,
+      y: 7,
+      facing: 'right',
+      sprite: 'assistant',
+      name: 'じょしゅ',
+      lines: ['はかせは タケモンの\nけんきゅうで いつも\nいそがしいんだ。'],
+    },
+  ],
+  signs: [],
+};
+
+/** 回復センター（2 つの街で同じ間取り） */
+function makeCenter(id: MapId, town: MapId, doorX: number, doorY: number): GameMap {
+  return {
+    id,
+    name: 'タケモンかいふくセンター',
+    rows: [
+      'wwwwwwwwwww',
+      'wPffxxxffPw',
+      'wfffffffffw',
+      'wfcccccccfw',
+      'wfffffffffw',
+      'wfffffffffw',
+      'wfffffffffw',
+      'wwwwwmwwwww',
+    ],
+    warps: [{ x: 5, y: 7, to: town, tx: doorX, ty: doorY + 1, facing: 'down' }],
+    npcs: [
+      {
+        id: `${id}-nurse`,
+        x: 5,
+        y: 2,
+        facing: 'down',
+        sprite: 'nurse',
+        name: 'かいふくセンターの おねえさん',
+        lines: [
+          'タケモンかいふくセンターへ\nようこそ！',
+          '（タケモンの かいふくは\nバトルが できるように\nなってから つかえます）',
+        ],
+      },
+    ],
+    signs: [],
+  };
+}
+
+/** ショップ（2 つの街で同じ間取り） */
+function makeShop(id: MapId, town: MapId, doorX: number, doorY: number): GameMap {
+  return {
+    id,
+    name: 'タケモンショップ',
+    rows: [
+      'wwwwwwwww',
+      'wkkkkkkkw',
+      'wfffffffw',
+      'wcccffffw',
+      'wfffffffw',
+      'wfffffffw',
+      'wwwwmwwww',
+    ],
+    warps: [{ x: 4, y: 6, to: town, tx: doorX, ty: doorY + 1, facing: 'down' }],
+    npcs: [
+      {
+        id: `${id}-clerk`,
+        x: 2,
+        y: 2,
+        facing: 'down',
+        sprite: 'clerk',
+        name: 'てんいん',
+        lines: ['いらっしゃいませ！', '（かいものは あとの\nアップデートで できるように\nなります）'],
+      },
+    ],
+    signs: [],
+  };
+}
+
+const route1: GameMap = {
+  id: 'route1',
+  name: '1ばんどうろ',
+  rows: [
+    'TTTTTTTTT==TTTTTTTTT',
+    'T........==........T',
+    'T.......S==...,,,,.T',
+    'T,,,,....==...,,,,.T',
+    'T,,,,....==...,,,,.T',
+    'T,,,,....==........T',
+    'T........==..TT....T',
+    'TTTTTT...==..TT....T',
+    'T,,,,,,,,,,,,,,,,,,T',
+    'T,,,,,,,,,,,,,,,,,,T',
+    'T,,,,,,,,,,,,,,,,,,T',
+    'T...TTT..==...TTT..T',
+    'T.......====.......T',
+    'T.....====...,,,,,.T',
+    'T.....==.....,,,,,.T',
+    'T.....==.....,,,,,.T',
+    'T.....==......FFFF.T',
+    'T.....=====........T',
+    'T.........==.......T',
+    'T,,,,,....==...*...T',
+    'T,,,,,....==.......T',
+    'T,,,,,....==..TTT..T',
+    'T.........==..TTT..T',
+    'T..*......==.......T',
+    'T.........==.......T',
+    'T........S==.......T',
+    'T,,,,,,,,,==,,,,,,,T',
+    'T,,,,,,,,,==,,,,,,,T',
+    'T.........==.......T',
+    'TTTTTTTTTT==TTTTTTTT',
+  ],
+  warps: [
+    { x: 9, y: 0, to: 'town2', tx: 10, ty: 18, facing: 'up' },
+    { x: 10, y: 0, to: 'town2', tx: 11, ty: 18, facing: 'up' },
+    { x: 10, y: 29, to: 'town1', tx: 10, ty: 1, facing: 'down' },
+    { x: 11, y: 29, to: 'town1', tx: 11, ty: 1, facing: 'down' },
+  ],
+  npcs: [
+    {
+      id: 'route1-trainer1',
+      x: 4,
+      y: 12,
+      facing: 'right',
+      sprite: 'boy',
+      name: 'たんけんしょうねん',
+      lines: ['きみも タケモントレーナー？\nいつか しょうぶ しようね！'],
+    },
+    {
+      id: 'route1-trainer2',
+      x: 13,
+      y: 24,
+      facing: 'left',
+      sprite: 'girl',
+      name: 'ミニスカート',
+      lines: ['くさむらを あるくと\nタケモンが とびだして くるわ。\nきを つけてね！'],
+    },
+  ],
+  signs: [
+    { x: 8, y: 2, lines: ['1ばんどうろ\nきた： たけのこシティ'] },
+    { x: 9, y: 25, lines: ['1ばんどうろ\nみなみ： ささのは村'] },
+  ],
+};
+
+const town2: GameMap = {
+  id: 'town2',
+  name: 'たけのこシティ',
+  rows: [
+    'TTTTTTTTTTTTTTTTTTTTTT',
+    'T.....gggggggg.......T',
+    'T.....gggggggg.......T',
+    'T.....gggggggg.......T',
+    'T.....WOWWDWOW.......T',
+    'T.......S.=..........T',
+    'T.........==.........T',
+    'T.ooooo...==...bbbb..T',
+    'T.ooooo...==...bbbb..T',
+    'T.WODOW...==...WODW..T',
+    'T...=.....==.....=...T',
+    'T...==============...T',
+    'T.........==.........T',
+    'T.hhhh....==....hhhh.T',
+    'T.hhhh....==....hhhh.T',
+    'T.WOOW....==....WOOW.T',
+    'T..*......==......*..T',
+    'T.........==.........T',
+    'T.........==.........T',
+    'TTTTTTTTTT==TTTTTTTTTT',
+  ],
+  warps: [
+    { x: 10, y: 19, to: 'route1', tx: 9, ty: 1, facing: 'down' },
+    { x: 11, y: 19, to: 'route1', tx: 10, ty: 1, facing: 'down' },
+    { x: 10, y: 4, to: 'gym', tx: 5, ty: 12, facing: 'up' },
+    { x: 4, y: 9, to: 'center2', tx: 5, ty: 6, facing: 'up' },
+    { x: 17, y: 9, to: 'shop2', tx: 4, ty: 5, facing: 'up' },
+  ],
+  npcs: [
+    {
+      id: 'town2-boy',
+      x: 13,
+      y: 12,
+      facing: 'down',
+      sprite: 'boy',
+      name: 'しょうねん',
+      lines: ['この まちの ジムリーダーは\nとっても つよいんだ！', 'でんきタイプの タケモンを\nつかうって うわさだよ。'],
+    },
+  ],
+  signs: [{ x: 8, y: 5, lines: ['たけのこシティ タケモンジム\nジムリーダー： ライゾウ\n「いなずまの たけやり」'] }],
+};
+
+const gym: GameMap = {
+  id: 'gym',
+  name: 'たけのこジム',
+  rows: [
+    'wwwwwwwwwww',
+    'wPfffffffPw',
+    'wfffffffffw',
+    'wfffffffffw',
+    'wPPPfffPPPw',
+    'wfffffffffw',
+    'wfffffffffw',
+    'wPPPfffPPPw',
+    'wfffffffffw',
+    'wfffffffffw',
+    'wfffffffffw',
+    'wfffffffffw',
+    'wfffffffffw',
+    'wwwwwmwwwww',
+  ],
+  warps: [{ x: 5, y: 13, to: 'town2', tx: 10, ty: 5, facing: 'down' }],
+  npcs: [
+    {
+      id: 'gym-leader',
+      x: 5,
+      y: 2,
+      facing: 'down',
+      sprite: 'leader',
+      name: 'ジムリーダー ライゾウ',
+      lines: [
+        'よく きたな！\nおれが この ジムの\nリーダー ライゾウだ！',
+        '……だが きみは まだ\nタケモンを もって いないな。\nあいぼうを つれて また こい！',
+      ],
+    },
+    {
+      id: 'gym-trainer1',
+      x: 7,
+      y: 5,
+      facing: 'left',
+      sprite: 'gymtrainer',
+      name: 'ジムトレーナー',
+      lines: ['リーダーに いどむなら\nまず おれたちを たおしてからだ！'],
+    },
+    {
+      id: 'gym-trainer2',
+      x: 3,
+      y: 9,
+      facing: 'right',
+      sprite: 'gymtrainer',
+      name: 'ジムトレーナー',
+      lines: ['ほのおタイプの タケモンで\nあいてを する ぜ！'],
+    },
+  ],
+  signs: [],
+};
+
+export const MAPS: Record<MapId, GameMap> = {
+  town1,
+  home,
+  lab,
+  center1: makeCenter('center1', 'town1', 4, 11),
+  shop1: makeShop('shop1', 'town1', 17, 11),
+  route1,
+  town2,
+  center2: makeCenter('center2', 'town2', 4, 9),
+  shop2: makeShop('shop2', 'town2', 17, 9),
+  gym,
+};
+
+/** ゲーム開始地点：自分の家 */
+export const START_POSITION = { mapId: 'home' as MapId, x: 3, y: 2, facing: 'down' as Direction };
+
+export function tileAt(map: GameMap, x: number, y: number): string | undefined {
+  return map.rows[y]?.[x];
+}

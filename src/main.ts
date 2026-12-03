@@ -3,7 +3,7 @@ import { registerSW } from 'virtual:pwa-register';
 import { GAME_WIDTH, computeGameHeight } from './config/layout';
 import { BootScene } from './scenes/BootScene';
 import { TitleScene } from './scenes/TitleScene';
-import { FieldTestScene } from './scenes/FieldTestScene';
+import { WorldScene } from './scenes/WorldScene';
 import { UIScene } from './scenes/UIScene';
 
 const parent = document.getElementById('game')!;
@@ -24,7 +24,7 @@ const game = new Phaser.Game({
   },
   input: { activePointers: 4 },
   // UIScene は最後に置き、常にいちばん手前に描画する
-  scene: [BootScene, TitleScene, FieldTestScene, UIScene],
+  scene: [BootScene, TitleScene, WorldScene, UIScene],
 });
 
 // 動作確認（自動テスト）用に参照できるようにしておく

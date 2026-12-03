@@ -20,9 +20,9 @@ npm run icons      # アプリアイコン（public/icons）を作り直す
 
 ### iPhone で遊ぶ
 
-1. PC で `npm run dev` を実行し、表示された `Network: http://192.168.x.x:5173/` を iPhone の Safari で開く
-2. 公開後（HTTPS）は Safari の共有ボタン →「ホーム画面に追加」で、アプリのように全画面で起動できる
-   （オフライン動作は HTTPS で公開したときに有効になる）
+- 公開版: https://ryot825.github.io/pole-game-create/ （`gh-pages` ブランチの中身が公開される）
+- Safari の共有ボタン →「ホーム画面に追加」で、アプリのように全画面で起動できる
+- 開発中は PC で `npm run dev` を実行し、表示された `Network: http://192.168.x.x:5173/` を同じ Wi-Fi の iPhone で開いても確認できる
 
 ### 操作
 
@@ -39,9 +39,10 @@ src/
   main.ts            Phaser の起動設定
   config/layout.ts   画面サイズ・レイアウトの定数
   input/             十字キー・ボタン入力のまとめ役（タッチとキーボード共通）
-  ui/VirtualPad.ts   画面下部の仮想パッド
   gfx/               文字で描いた仮のドット絵とテクスチャ生成
-  scenes/            タイトル・テストフィールド・UI などの画面
+  world/             マップデータ（maps.ts）とタイルの種類（tiles.ts）
+  ui/                会話ウィンドウ・仮想パッド
+  scenes/            タイトル・マップ画面（WorldScene）・UI などの画面
 tests/               Vitest のテスト
 scripts/             アイコン生成スクリプト
 ```
