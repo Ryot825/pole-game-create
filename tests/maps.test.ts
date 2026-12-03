@@ -124,3 +124,41 @@ describe('歩いてたどり着けるか', () => {
     });
   }
 });
+
+describe('コタローの いずみへの よりみち', () => {
+  const map = MAPS.route2;
+  const open = (x: number, y: number) =>
+    y >= 0 && y < map.rows.length && x >= 0 && x < map.rows[0].length &&
+    !TILES[map.rows[y][x]].blocking && !map.npcs.some((n) => n.x === x && n.y === y);
+  const dist = () => {
+    const d = new Map<string, number>([['1,9', 0]]);
+    const q: [number, number][] = [[1, 9]];
+    while (q.length) {
+      const [x, y] = q.shift()!;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const k = `${x + dx},${y + dy}`;
+        if (!d.has(k) && open(x + dx, y + dy)) { d.set(k, d.get(`${x},${y}`)! + 1); q.push([x + dx, y + dy]); }
+      }
+    }
+    return d;
+  };
+
+  it('いずみの いりぐちには 歩いて いける', () => {
+    const d = dist();
+    for (const w of map.warps.filter((w) => w.to === 'izumi')) expect(d.has(`${w.x},${w.y}`)).toBe(true);
+  });
+
+  it('いりぐちは みちから はなれていて、よりみちが ひつよう', () => {
+    const d = dist();
+    const izumi = Math.min(...map.warps.filter((w) => w.to === 'izumi').map((w) => d.get(`${w.x},${w.y}`)!));
+    const town3 = map.warps.find((w) => w.to === 'town3')!;
+    // まっすぐ すみやきタウンへ むかうより ずっと とおい
+    expect(izumi).toBeGreaterThan(d.get(`${town3.x},${town3.y}`)! + 10);
+    // みちから 画面に うつる はんい（上下 およそ 6 マス）には いりぐちも その てまえの みちも ない
+    for (const w of map.warps.filter((w) => w.to === 'izumi')) expect(town3.y - (w.y + 1)).toBeGreaterThan(7);
+  });
+
+  it('かんばんに いずみの ばしょは かかない', () => {
+    expect(map.signs.flatMap((s) => s.lines).join('')).not.toContain('いずみ');
+  });
+});

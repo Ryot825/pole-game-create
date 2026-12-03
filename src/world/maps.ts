@@ -370,7 +370,7 @@ const town2: GameMap = {
     { x: 10, y: 4, to: 'gym', tx: 5, ty: 12, facing: 'up' },
     { x: 4, y: 9, to: 'center2', tx: 5, ty: 6, facing: 'up' },
     { x: 17, y: 9, to: 'shop2', tx: 4, ty: 5, facing: 'up' },
-    { x: 21, y: 11, to: 'route2', tx: 1, ty: 5, facing: 'right', requires: 'beatGymLeader1', blockedLines: TOWN2_GATE },
+    { x: 21, y: 11, to: 'route2', tx: 1, ty: 9, facing: 'right', requires: 'beatGymLeader1', blockedLines: TOWN2_GATE },
   ],
   npcs: [
     {
@@ -489,11 +489,15 @@ const route2: GameMap = {
   id: 'route2',
   name: '2ばんどうろ',
   rows: [
-    'TTTTTTTTTTTTT==TTTTTTTTTTTTTTT',
-    'T,,,,,,,,,,T.==.T,,,,,,,,,,..T',
-    'T,,,,,,,,,,T.==.T,,,,,,,,,,..T',
-    'T,,,,,,,,,,..==..,,,,,,,,,,..T',
-    'T,,,,,,......==......,,,,,,..T',
+    'TTTTTTTTTTTTTTTTTTTTTTTTT==TTT',
+    'TT,,,,,,,,,,..,,,,,,,,,,,..TTT',
+    'TT,TTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'TT,TTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'TT,TTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'TT,TTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'TT,,,,,.,,,TTTTTTTTTTTTTTTTTTT',
+    'TTTTTTTTTT,TTTTTTTTTTTTTTTTTTT',
+    'T,,,,,,...,..........,,,,,,..T',
     '==============================',
     'T....,,,,,,.....S.....,,,,,..T',
     'T...,,,,,,,,..........,,,,,,.T',
@@ -503,16 +507,16 @@ const route2: GameMap = {
     'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
   ],
   warps: [
-    { x: 0, y: 5, to: 'town2', tx: 20, ty: 11, facing: 'left' },
-    { x: 29, y: 5, to: 'town3', tx: 1, ty: 11, facing: 'right' },
-    { x: 13, y: 0, to: 'izumi', tx: 6, ty: 9, facing: 'up' },
-    { x: 14, y: 0, to: 'izumi', tx: 7, ty: 9, facing: 'up' },
+    { x: 0, y: 9, to: 'town2', tx: 20, ty: 11, facing: 'left' },
+    { x: 29, y: 9, to: 'town3', tx: 1, ty: 11, facing: 'right' },
+    { x: 25, y: 0, to: 'izumi', tx: 6, ty: 9, facing: 'up' },
+    { x: 26, y: 0, to: 'izumi', tx: 7, ty: 9, facing: 'up' },
   ],
   npcs: [
     {
       id: 'route2-trainer1',
       x: 8,
-      y: 4,
+      y: 8,
       facing: 'down',
       sprite: 'boy',
       name: 'たんけんしょうねん リク',
@@ -522,7 +526,7 @@ const route2: GameMap = {
     {
       id: 'route2-trainer2',
       x: 20,
-      y: 6,
+      y: 10,
       facing: 'up',
       sprite: 'girl',
       name: 'ピクニックガール ハナ',
@@ -532,7 +536,7 @@ const route2: GameMap = {
     {
       id: 'route2-trainer3',
       x: 27,
-      y: 4,
+      y: 8,
       facing: 'down',
       sprite: 'oldman',
       name: 'やまおとこ ゲン',
@@ -540,10 +544,10 @@ const route2: GameMap = {
       trainer: 'route2-trainer3',
     },
   ],
-  signs: [{ x: 16, y: 6, lines: ['2ばんどうろ', 'ひがし： すみやきタウン\nにし： たけのこシティ\nきた： コタローの いずみ'] }],
+  signs: [{ x: 16, y: 10, lines: ['2ばんどうろ', 'ひがし： すみやきタウン\nにし： たけのこシティ'] }],
 };
 
-/** 2ばんどうろの きたの よこみちの おく。コタローが すむ */
+/** 2ばんどうろの 竹やぶの すきまから 草むらを ぬけた おく。コタローが すむ */
 const izumi: GameMap = {
   id: 'izumi',
   name: 'コタローの いずみ',
@@ -561,8 +565,8 @@ const izumi: GameMap = {
     'TTTTTT==TTTTTT',
   ],
   warps: [
-    { x: 6, y: 10, to: 'route2', tx: 13, ty: 1, facing: 'down' },
-    { x: 7, y: 10, to: 'route2', tx: 14, ty: 1, facing: 'down' },
+    { x: 6, y: 10, to: 'route2', tx: 25, ty: 1, facing: 'down' },
+    { x: 7, y: 10, to: 'route2', tx: 26, ty: 1, facing: 'down' },
   ],
   npcs: [
     {
@@ -604,7 +608,7 @@ const town3: GameMap = {
     'TTTTTTTTTTTTTTTTTTTTTT',
   ],
   warps: [
-    { x: 0, y: 11, to: 'route2', tx: 28, ty: 5, facing: 'left' },
+    { x: 0, y: 11, to: 'route2', tx: 28, ty: 9, facing: 'left' },
     { x: 11, y: 4, to: 'gym2', tx: 5, ty: 12, facing: 'up' },
     { x: 4, y: 9, to: 'center3', tx: 5, ty: 6, facing: 'up' },
     { x: 17, y: 9, to: 'shop3', tx: 4, ty: 5, facing: 'up' },
