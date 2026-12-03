@@ -131,8 +131,8 @@ describe('コタローの いずみへの よりみち', () => {
     y >= 0 && y < map.rows.length && x >= 0 && x < map.rows[0].length &&
     !TILES[map.rows[y][x]].blocking && !map.npcs.some((n) => n.x === x && n.y === y);
   const dist = () => {
-    const d = new Map<string, number>([['1,9', 0]]);
-    const q: [number, number][] = [[1, 9]];
+    const d = new Map<string, number>([['1,10', 0]]);
+    const q: [number, number][] = [[1, 10]];
     while (q.length) {
       const [x, y] = q.shift()!;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -154,8 +154,15 @@ describe('コタローの いずみへの よりみち', () => {
     const town3 = map.warps.find((w) => w.to === 'town3')!;
     // まっすぐ すみやきタウンへ むかうより ずっと とおい
     expect(izumi).toBeGreaterThan(d.get(`${town3.x},${town3.y}`)! + 10);
-    // みちから 画面に うつる はんい（上下 およそ 6 マス）には いりぐちも その てまえの みちも ない
-    for (const w of map.warps.filter((w) => w.to === 'izumi')) expect(town3.y - (w.y + 1)).toBeGreaterThan(7);
+    // みち（すみやきタウンへの '=' ）の どこに たっても、いりぐちと その てまえ 3 マスは 画面（よこ ±6・たて ±7）に うつらない
+    const goal = map.warps.find((w) => w.to === 'izumi')!;
+    map.rows.forEach((r, y) => [...r].forEach((ch, x) => {
+      if (ch !== '=' || (x >= goal.x - 1 && y === goal.y)) return;
+      for (let k = 0; k <= 3; k++) {
+        const far = Math.abs(goal.x - k - x) > 6 || Math.abs(goal.y - y) > 7;
+        expect(far, `みち (${x},${y}) から 見える`).toBe(true);
+      }
+    }));
   });
 
   it('かんばんに いずみの ばしょは かかない', () => {
