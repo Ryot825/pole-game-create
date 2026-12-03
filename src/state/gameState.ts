@@ -97,12 +97,25 @@ export class GameState {
     return lost;
   }
 
+  /** 最初に もらった あいぼう（りくもん／りつもん） */
+  starter?: 'rikumon' | 'ritsumon';
+
+  /** あいぼうの 系統（古い セーブデータでは 手持ちから 調べる） */
+  get starterLine(): 'rikumon' | 'ritsumon' | undefined {
+    if (this.starter) return this.starter;
+    const all = [...this.party, ...this.box].map((t) => t.species);
+    if (all.some((s) => s === 'rikumon' || s === 'rikutokong')) return 'rikumon';
+    if (all.some((s) => s === 'ritsumon' || s === 'ritsukikong')) return 'ritsumon';
+    return undefined;
+  }
+
   /** 持っているバッジ */
   badges: string[] = [];
 
   /** あいぼうを受け取る（Lv5 で、たけボール 5 こ つき） */
   receiveStarter(speciesId: string): TakemonInstance {
     const t = createTakemon(speciesId, 5);
+    if (speciesId === 'rikumon' || speciesId === 'ritsumon') this.starter = speciesId;
     this.addTakemon(t);
     this.addItem('takeball', 5);
     this.set('gotStarter');

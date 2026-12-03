@@ -27,6 +27,7 @@ export interface SaveData {
   money: number;
   respawn: SavePosition;
   badges: string[];
+  starter?: 'rikumon' | 'ritsumon';
 }
 
 /** 保存先（テストでは差し替える） */
@@ -57,6 +58,7 @@ export function toSaveData(state: GameState, position: SavePosition, now = Date.
     money: state.money,
     respawn: copy(state.respawn),
     badges: [...state.badges],
+    ...(state.starter ? { starter: state.starter } : {}),
   };
 }
 
@@ -94,6 +96,7 @@ export function fromSaveData(raw: unknown): { state: GameState; position: SavePo
   for (const [id, n] of Object.entries(d.bag ?? {})) if (id in ITEMS && Number.isInteger(n) && n > 0) s.bag[id] = n;
   s.money = Number.isFinite(d.money) ? Math.max(0, Math.floor(d.money)) : 0;
   if (validPos(d.respawn)) s.respawn = d.respawn;
+  if (d.starter === 'rikumon' || d.starter === 'ritsumon') s.starter = d.starter;
   s.badges = Array.isArray(d.badges) ? d.badges.filter((b) => typeof b === 'string') : [];
   return { state: s, position: d.position };
 }

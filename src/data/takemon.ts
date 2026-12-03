@@ -27,7 +27,7 @@ export interface SpeciesDef {
 const list: SpeciesDef[] = [
   {
     id: 'rikumon', no: 1, name: 'りくもん', type: 'grass',
-    base: { hp: 50, atk: 49, def: 60, spd: 40 }, catchRate: 45, baseExp: 64,
+    base: { hp: 56, atk: 56, def: 62, spd: 45 }, catchRate: 45, baseExp: 64,
     learnset: [
       { level: 1, move: 'tackle' }, { level: 1, move: 'growl' }, { level: 5, move: 'leaf-cutter' },
       { level: 9, move: 'harden' }, { level: 14, move: 'bamboo-spear' }, { level: 19, move: 'takenoko-attack' },
@@ -37,7 +37,7 @@ const list: SpeciesDef[] = [
   },
   {
     id: 'ritsumon', no: 2, name: 'りつもん', type: 'water',
-    base: { hp: 44, atk: 52, def: 44, spd: 62 }, catchRate: 45, baseExp: 64,
+    base: { hp: 52, atk: 56, def: 50, spd: 64 }, catchRate: 45, baseExp: 64,
     learnset: [
       { level: 1, move: 'tackle' }, { level: 1, move: 'tail-whip' }, { level: 5, move: 'water-gun' },
       { level: 9, move: 'quick-attack' }, { level: 13, move: 'bubble' }, { level: 18, move: 'water-blade' },
@@ -114,10 +114,11 @@ const list: SpeciesDef[] = [
   },
   {
     id: 'kingryou', no: 13, name: 'キングりょう', type: 'electric',
-    base: { hp: 72, atk: 70, def: 62, spd: 75 }, catchRate: 30, baseExp: 130,
+    base: { hp: 72, atk: 70, def: 62, spd: 75 }, catchRate: 150, baseExp: 130,
+    // つかまえて なかまに すると すぐ でんきの わざを おぼえる（村では でんきの わざを つかってこない）
     learnset: [
-      { level: 1, move: 'thunder-shock' }, { level: 1, move: 'growl' }, { level: 6, move: 'quick-attack' },
-      { level: 9, move: 'takenoko-attack' }, { level: 15, move: 'discharge' },
+      { level: 1, move: 'growl' }, { level: 1, move: 'tail-whip' }, { level: 5, move: 'quick-attack' },
+      { level: 10, move: 'thunder-shock' }, { level: 13, move: 'takenoko-attack' }, { level: 16, move: 'discharge' },
     ],
     description: 'たけりょう村の いけの そばに すむという\nいかずちの りゅうの おう。つよい あいてを まっている。',
   },
