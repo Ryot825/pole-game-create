@@ -1,0 +1,38 @@
+import Phaser from 'phaser';
+import { registerSW } from 'virtual:pwa-register';
+import { GAME_WIDTH, computeGameHeight } from './config/layout';
+import { BootScene } from './scenes/BootScene';
+import { TitleScene } from './scenes/TitleScene';
+import { FieldTestScene } from './scenes/FieldTestScene';
+import { UIScene } from './scenes/UIScene';
+
+const parent = document.getElementById('game')!;
+const height = computeGameHeight(parent.clientWidth, parent.clientHeight);
+
+const game = new Phaser.Game({
+  type: Phaser.AUTO,
+  parent,
+  backgroundColor: '#1b2a1b',
+  // 文字をなめらかに表示するためアンチエイリアスは有効。ドット絵は個別に最近傍補間にしている
+  antialias: true,
+  roundPixels: true,
+  scale: {
+    mode: Phaser.Scale.FIT,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+    width: GAME_WIDTH,
+    height,
+  },
+  input: { activePointers: 4 },
+  // UIScene は最後に置き、常にいちばん手前に描画する
+  scene: [BootScene, TitleScene, FieldTestScene, UIScene],
+});
+
+// 動作確認（自動テスト）用に参照できるようにしておく
+(window as unknown as { __game: Phaser.Game }).__game = game;
+
+// オフラインでも遊べるように Service Worker を登録する
+registerSW({ immediate: true });
+
+// iOS Safari のダブルタップ拡大・ピンチ拡大を防ぐ
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+document.addEventListener('dblclick', (e) => e.preventDefault());
