@@ -11,7 +11,8 @@ export type MapId =
   | 'town2'
   | 'center2'
   | 'shop2'
-  | 'gym';
+  | 'gym'
+  | 'kinglair';
 
 /** このマスに乗ると別のマップへ移動する */
 export interface Warp {
@@ -90,7 +91,7 @@ const town1: GameMap = {
     'T...==============...T',
     'T.....S...........*..T',
     'T..~~~~..............T',
-    'T..~~~~..............T',
+    '=..~~~~..............T',
     'TTTTTTTTTTTTTTTTTTTTTT',
   ],
   warps: [
@@ -100,6 +101,7 @@ const town1: GameMap = {
     { x: 17, y: 4, to: 'lab', tx: 5, ty: 8, facing: 'up' },
     { x: 4, y: 11, to: 'center1', tx: 5, ty: 6, facing: 'up' },
     { x: 17, y: 11, to: 'shop1', tx: 4, ty: 5, facing: 'up' },
+    { x: 0, y: 16, to: 'kinglair', tx: 14, ty: 8, facing: 'left' },
   ],
   npcs: [
     {
@@ -118,22 +120,12 @@ const town1: GameMap = {
       facing: 'left',
       sprite: 'oldman',
       name: 'おじいさん',
-      lines: ['この むらの いけの そばには\nむかしから キングりょうという\nタケモンが すんで おるそうじゃ。', 'とても つよいが ボールを\nなげれば なかまに なって\nくれるかも しれん。', 'でんきの タケモンは\nでんきの わざに つよい。\nきっと たよりに なるぞ！'],
-    },
-    {
-      id: 'town1-kingryou',
-      x: 1,
-      y: 16,
-      facing: 'down',
-      sprite: 'takemon-kingryou',
-      name: 'キングりょう',
-      lines: ['ビリリッ……！'],
-      symbol: { species: 'kingryou', level: 9, flag: 'metKingRyou' },
+      lines: ['むらの ひだりしたの\nちくりんの おくは\nキングりょうの すみかじゃ。', 'とても つよいが ボールを\nなげれば なかまに なって\nくれるかも しれん。', 'でんきの タケモンは\nでんきの わざに つよい。\nきっと たよりに なるぞ！'],
     },
   ],
   signs: [
     { x: 9, y: 1, lines: ['きた： 1ばんどうろ\nその さき： たけのこシティ'] },
-    { x: 6, y: 14, lines: ['たけりょう村\nタケモンと ひとが\nなかよく くらす むら'] },
+    { x: 6, y: 14, lines: ['たけりょう村\nタケモンと ひとが\nなかよく くらす むら', 'ひだり： キングりょうの すみか'] },
   ],
 };
 
@@ -434,6 +426,40 @@ const gym: GameMap = {
   signs: [],
 };
 
+/** 村の ひだりしたの ちくりんの おく。キングりょうが すむ */
+const kinglair: GameMap = {
+  id: 'kinglair',
+  name: 'キングりょうの すみか',
+  rows: [
+    'TTTTTTTTTTTTTTTT',
+    'TTTT~~~~~~~TTTTT',
+    'TTT~~~~~~~~~TTTT',
+    'TT*~~~~~~~~~*TTT',
+    'TT**.......**TTT',
+    'TT*.........*TTT',
+    'TT...........TTT',
+    'TT.....=.....TTT',
+    'TT....S=========',
+    'TT...........TTT',
+    'TTT*.......*TTTT',
+    'TTTTTTTTTTTTTTTT',
+  ],
+  warps: [{ x: 15, y: 8, to: 'town1', tx: 1, ty: 16, facing: 'right' }],
+  npcs: [
+    {
+      id: 'kinglair-kingryou',
+      x: 7,
+      y: 4,
+      facing: 'down',
+      sprite: 'takemon-kingryou',
+      name: 'キングりょう',
+      lines: ['ビリリッ……！'],
+      symbol: { species: 'kingryou', level: 9, flag: 'metKingRyou' },
+    },
+  ],
+  signs: [{ x: 6, y: 8, lines: ['キングりょうの すみか', 'ここに ちかづく ものは\nちからを しめせ'] }],
+};
+
 export const MAPS: Record<MapId, GameMap> = {
   town1,
   home,
@@ -445,6 +471,7 @@ export const MAPS: Record<MapId, GameMap> = {
   center2: makeCenter('center2', 'town2', 4, 9),
   shop2: makeShop('shop2', 'town2', 17, 9),
   gym,
+  kinglair,
 };
 
 /** ゲーム開始地点：自分の家 */

@@ -18,7 +18,7 @@ export function expReward(enemy: TakemonInstance, kind: 'wild' | 'trainer'): num
 
 /** 野生の タケモンを 倒したときに もらえる お金 */
 export function wildMoney(enemy: TakemonInstance): number {
-  return enemy.level * 10;
+  return enemy.level * 100;
 }
 
 /** 経験値を足し、上がったレベルの一覧を返す（HP は最大 HP が増えたぶん回復する） */

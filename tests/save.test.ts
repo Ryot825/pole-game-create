@@ -108,3 +108,18 @@ describe('マップでの 道具・買い物・ならびかえ', () => {
     expect(gameState.party.map((t) => t.species)).toEqual(['koromon', 'rikumon']);
   });
 });
+
+describe('お金', () => {
+  beforeEach(() => newGame());
+
+  it('全滅すると おかねが 4 ぶんの 1 へる', async () => {
+    gameState.money = 2000;
+    expect(gameState.blackout()).toBe(500);
+    expect(gameState.money).toBe(1500);
+  });
+
+  it('野生の タケモンに かつと レベル×100えん', async () => {
+    const { wildMoney } = await import('../src/state/growth');
+    expect(wildMoney(createTakemon('koromon', 3))).toBe(300);
+  });
+});

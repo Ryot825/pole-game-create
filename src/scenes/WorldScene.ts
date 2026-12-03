@@ -34,6 +34,7 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   center2: 'center',
   shop2: 'town',
   gym: 'route',
+  kinglair: 'center',
 };
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 

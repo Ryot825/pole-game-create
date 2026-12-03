@@ -102,6 +102,16 @@ describe('ストーリーのイベント', () => {
     expect(seen.some((p) => p.includes('たりない'))).toBe(true);
   });
 
+  it('キングりょうは 村の ひだりしたから いける すみかに いる', () => {
+    const exit = MAPS.town1.warps.find((w) => w.to === 'kinglair')!;
+    expect(exit.x).toBe(0);
+    expect(exit.y).toBe(MAPS.town1.rows.length - 2);
+    expect(MAPS.town1.npcs.some((n) => n.symbol)).toBe(false);
+    const king = MAPS.kinglair.npcs.find((n) => n.symbol)!;
+    expect(king.symbol).toEqual({ species: 'kingryou', level: 9, flag: 'metKingRyou' });
+    expect(MAPS.kinglair.warps.some((w) => w.to === 'town1')).toBe(true);
+  });
+
   it('村の北の出口は あいぼうを もらうまで 通れない', () => {
     const exits = MAPS.town1.warps.filter((w) => w.to === 'route1');
     expect(exits.length).toBeGreaterThan(0);

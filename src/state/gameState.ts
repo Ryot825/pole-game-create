@@ -89,9 +89,9 @@ export class GameState {
     return this.party.some((t) => t.hp > 0);
   }
 
-  /** 全滅：お金が半分になり、最後の回復センターで全回復 */
+  /** 全滅：お金が 4 ぶんの 1 へり、最後の回復センターで全回復 */
   blackout(): number {
-    const lost = Math.floor(this.money / 2);
+    const lost = Math.floor(this.money / 4);
     this.money -= lost;
     this.healParty();
     return lost;
