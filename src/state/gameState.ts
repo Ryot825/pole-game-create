@@ -11,7 +11,8 @@ export type StoryFlag =
   | 'beatGymTrainer1'
   | 'beatGymTrainer2'
   | 'beatGymLeader1' // ジムリーダーに 1 回目 勝った
-  | 'beatGymLeader2'; // 2 回目 勝った（ゲームクリア）
+  | 'beatGymLeader2' // 2 回目 勝った（ゲームクリア）
+  | 'metKingRyou'; // 村の キングりょうを 倒した・つかまえた
 
 export const PARTY_MAX = 6;
 

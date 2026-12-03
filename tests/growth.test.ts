@@ -72,10 +72,14 @@ describe('進化', () => {
     expect(pendingEvolution(createTakemon('koromon', 30))).toBeNull();
   });
 
-  it('りくもん・りつもんは Lv14 で 進化する', () => {
-    expect(pendingEvolution(createTakemon('rikumon', 13))).toBeNull();
-    expect(pendingEvolution(createTakemon('rikumon', 14))).toBe('rikutokong');
-    expect(pendingEvolution(createTakemon('ritsumon', 14))).toBe('ritsukikong');
+  it('りくもん・りつもんは Lv10 で 進化する', () => {
+    expect(pendingEvolution(createTakemon('rikumon', 9))).toBeNull();
+    expect(pendingEvolution(createTakemon('rikumon', 10))).toBe('rikutokong');
+    expect(pendingEvolution(createTakemon('ritsumon', 10))).toBe('ritsukikong');
+  });
+
+  it('キングりょうは でんきタイプで 進化しない', () => {
+    expect(pendingEvolution(createTakemon('kingryou', 30))).toBeNull();
   });
 
   it('はじめの ころは 野生を 2 回 倒すと レベルが 上がる', () => {

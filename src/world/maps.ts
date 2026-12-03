@@ -38,6 +38,8 @@ export interface NpcDef {
   lines: string[];
   /** トレーナー（trainers.ts の ID）。目が合うと勝負になる */
   trainer?: string;
+  /** マップに 姿が 見えている 野生の タケモン（しらべると 勝負） */
+  symbol?: { species: string; level: number; flag: StoryFlag };
 }
 
 export interface SignDef {
@@ -116,7 +118,17 @@ const town1: GameMap = {
       facing: 'left',
       sprite: 'oldman',
       name: 'おじいさん',
-      lines: ['この むらの いけには\nむかしから タケモンが\nすんで おったそうじゃ。'],
+      lines: ['この むらの いけの そばには\nむかしから キングりょうという\nタケモンが すんで おるそうじゃ。', 'ちからだめしを したいなら\nいってみると よい。\nただし とても つよいぞ！'],
+    },
+    {
+      id: 'town1-kingryou',
+      x: 1,
+      y: 16,
+      facing: 'down',
+      sprite: 'takemon-kingryou',
+      name: 'キングりょう',
+      lines: ['ビリリッ……！'],
+      symbol: { species: 'kingryou', level: 9, flag: 'metKingRyou' },
     },
   ],
   signs: [

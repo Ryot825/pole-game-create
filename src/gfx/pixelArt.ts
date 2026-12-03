@@ -704,6 +704,44 @@ SPRITES['takemon-ritsukikong'] = {
   ],
 };
 
+SPRITES['takemon-kingryou'] = {
+  palette: { K: '#1a1a30', B: '#4a78d8', b: '#2a4a98', L: '#cfe4ff', D: '#7a5a20', O: '#f0b020', R: '#e83a3a', V: '#c83a3a', v: '#e8706a', E: '#fff04a', W: '#f4f4f4' },
+  rows: [
+    '................................',
+    '......K........KK........K......',
+    '.....KWK....K.KOOK.K....KWKKK...',
+    '......KWK..KOKKOOKKOK..KWEEEEK..',
+    '.......KWKKKOOORROOOKKKWEEEEK...',
+    '.......KWWWKOOORROOOKWWWEEEK....',
+    '........KWWKOOOOOOOOKWWEEEEKK...',
+    '.........KKBBBBBBBBBBKKEEEEEEK..',
+    '.........KBBBBBBBBBBBBKKKEEEK...',
+    '........KBBKKBBBBBBKKBBKKEEK....',
+    '........KBBBKRBBBBRKBBBKKEDK....',
+    '........KBBBKKBBBBKKBBBKEDDK....',
+    '.....KKKVBBBBLLLLLLBBBBVKDDK....',
+    '....KEEEEEBBLLLLLLLLBBVEEEEEK...',
+    '.....KKVVVBBLLLKLKLLBBVVVDDK....',
+    '......KVVBBBBLKKKKKBBBBVVDDK....',
+    '.....KVVVBBBBBLLLLBBBBBVVDDK....',
+    '.....KVVBBBBBLLLLLLBBBBBVDDK....',
+    '.....KVVBBBBLLLEEELLBBBBVDDK....',
+    '....KVVVBBBBLLEEELLLBBBBVDDK....',
+    '....KVVVBBBBLLEEELLLBBBBVDDK....',
+    '....KVVvBBBBLLEEEELLBBBBVDDK....',
+    '...KVVVvBBBBLLLEELLLBBBBvDDVK...',
+    '...KVVVvvBBBLLLEELLLBBBvvDDVK...',
+    '...KVVvvvBBBLLLELLLLBBBvvDDVK...',
+    '..KVVVvvvvBBLLLLLLLLBBvvvDDVVK..',
+    '..KVVVvvvvvBBLLLLLLBBvvvvDDVVK..',
+    '..KVVvvvvvvvBBLLLLBBvvvvvvvVVK..',
+    '.KVVVVVVVVbbbbVVVVbbbbVVVVVVVVK.',
+    '..KKKKKKKbbbbbbKKbbbbbbKKKKKKK..',
+    '.........KbbbbK..KbbbbK.........',
+    '..........KKKK....KKKK..........',
+  ],
+};
+
 SPRITES['takemon-koromon'] = {
   palette: { K: '#3a2a1a', W: '#ffffff', N: '#e8d0a0', n: '#b8946a', L: '#fff4dc', P: '#f0a0a0' },
   rows: [

@@ -32,7 +32,7 @@ const list: SpeciesDef[] = [
       { level: 1, move: 'tackle' }, { level: 1, move: 'growl' }, { level: 5, move: 'leaf-cutter' },
       { level: 9, move: 'harden' }, { level: 14, move: 'bamboo-spear' }, { level: 19, move: 'takenoko-attack' },
     ],
-    evolvesTo: { species: 'rikutokong', level: 14 },
+    evolvesTo: { species: 'rikutokong', level: 10 },
     description: 'だいちに ねを はる たけのこの タケモン。\nからだが じょうぶで まけずぎらい。',
   },
   {
@@ -42,7 +42,7 @@ const list: SpeciesDef[] = [
       { level: 1, move: 'tackle' }, { level: 1, move: 'tail-whip' }, { level: 5, move: 'water-gun' },
       { level: 9, move: 'quick-attack' }, { level: 13, move: 'bubble' }, { level: 18, move: 'water-blade' },
     ],
-    evolvesTo: { species: 'ritsukikong', level: 14 },
+    evolvesTo: { species: 'ritsukikong', level: 10 },
     description: 'りんと たつ しずくの タケモン。\nすばやく うごき みずを あやつる。',
   },
   {
@@ -111,6 +111,15 @@ const list: SpeciesDef[] = [
       { level: 14, move: 'bubble' }, { level: 18, move: 'water-blade' }, { level: 24, move: 'bamboo-sweep' },
     ],
     description: 'りつもんが せいちょうした すがた。\nしずくの かんむりを かかげ たきを のぼるほど すばやい。',
+  },
+  {
+    id: 'kingryou', no: 13, name: 'キングりょう', type: 'electric',
+    base: { hp: 72, atk: 70, def: 62, spd: 75 }, catchRate: 30, baseExp: 130,
+    learnset: [
+      { level: 1, move: 'thunder-shock' }, { level: 1, move: 'growl' }, { level: 6, move: 'quick-attack' },
+      { level: 9, move: 'takenoko-attack' }, { level: 15, move: 'discharge' },
+    ],
+    description: 'たけりょう村の いけの そばに すむという\nいかずちの りゅうの おう。つよい あいてを まっている。',
   },
 ];
 

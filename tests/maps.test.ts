@@ -45,7 +45,8 @@ describe('マップデータ', () => {
       it('人は歩けるマスに立っていて、看板は看板マスにある', () => {
         for (const npc of map.npcs) {
           expect(walkable(map.id, npc.x, npc.y), npc.id).toBe(true);
-          expect(PERSON_KINDS).toContain(npc.sprite);
+          if (npc.symbol) expect(npc.sprite).toBe(`takemon-${npc.symbol.species}`);
+          else expect(PERSON_KINDS).toContain(npc.sprite);
           expect(npc.lines.length).toBeGreaterThan(0);
         }
         for (const sign of map.signs) expect(tileAt(map, sign.x, sign.y)).toBe('S');

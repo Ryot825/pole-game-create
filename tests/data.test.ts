@@ -6,9 +6,9 @@ import { calcStats, createTakemon, expForLevel, movesAtLevel } from '../src/stat
 import { GameState, PARTY_MAX } from '../src/state/gameState';
 
 describe('タケモンのデータ', () => {
-  it('全部で 12 体、図鑑番号は 1〜12', () => {
-    expect(SPECIES_LIST).toHaveLength(12);
-    expect(SPECIES_LIST.map((s) => s.no)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  it('全部で 13 体、図鑑番号は 1〜13', () => {
+    expect(SPECIES_LIST).toHaveLength(13);
+    expect(SPECIES_LIST.map((s) => s.no)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
   });
   it('りくもん と りつもん がいて、最初の相棒になる', () => {
     expect(SPECIES.rikumon.name).toBe('りくもん');
@@ -72,7 +72,7 @@ describe('GameState', () => {
 });
 
 describe('タケモンの絵', () => {
-  it('12 体すべてに絵がある', async () => {
+  it('13 体すべてに絵がある', async () => {
     const { SPRITES } = await import('../src/gfx/pixelArt');
     for (const s of SPECIES_LIST) expect(SPRITES[`takemon-${s.id}`], s.name).toBeDefined();
   });

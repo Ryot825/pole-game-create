@@ -4,7 +4,8 @@ import { DIR_VECTORS, Direction } from '../input/direction';
 import { PAD_AREA_HEIGHT, TILE_SIZE, WORLD_ZOOM } from '../config/layout';
 import { GameMap, MAPS, MapId, NpcDef, START_POSITION, tileAt } from '../world/maps';
 import { TILES } from '../world/tiles';
-import { dialog, say } from '../ui/dialog';
+import { ask, dialog, say } from '../ui/dialog';
+import { SPECIES } from '../data/takemon';
 import { EventContext, NPC_SCRIPTS } from '../world/events';
 import { gameState } from '../state/gameState';
 import type { StarterSceneData } from './StarterScene';
@@ -101,6 +102,15 @@ export class WorldScene extends Phaser.Scene {
     });
 
     for (const def of map.npcs) {
+      if (def.symbol) {
+        // 姿の 見えている 野生の タケモン（倒すか つかまえると いなくなる）
+        if (gameState.has(def.symbol.flag)) continue;
+        const [cx, cy] = center(def.x, def.y);
+        const sprite = this.add.sprite(cx, cy + TILE_SIZE / 2, def.sprite).setOrigin(0.5, 1).setScale(0.75);
+        this.tweens.add({ targets: sprite, scaleY: 0.7, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+        this.npcs.push({ def, sprite, x: def.x, y: def.y });
+        continue;
+      }
       const sprite = this.add.sprite(0, 0, `${def.sprite}-down`).setPosition(...center(def.x, def.y));
       const npc = { def, sprite, x: def.x, y: def.y };
       setFacingTexture(sprite, def.sprite, def.facing);
@@ -253,6 +263,30 @@ export class WorldScene extends Phaser.Scene {
     );
   }
 
+  /** マップに いる 野生の タケモン（キングりょう）を しらべた */
+  private async symbolEncounter(n: Npc): Promise<void> {
+    const sym = n.def.symbol!;
+    const name = SPECIES[sym.species].name;
+    if (!gameState.canFight) {
+      await say([`${name}が こちらを にらんで いる……！`, '（タケモンを もたずに\nちかづくのは あぶない！）']);
+      return;
+    }
+    const ok = await ask([`${name}が こちらを\nにらんで いる……！`, 'しょうぶを いどみますか？'], ['はい', 'いいえ']);
+    if (ok !== 0) return;
+    sfx('spotted');
+    await new Promise<void>((resolve) =>
+      this.tweens.add({ targets: n.sprite, x: '+=2', duration: 50, yoyo: true, repeat: 5, onComplete: () => resolve() }),
+    );
+    await say(['ビリリリッ……！！', `${name}が おそいかかって きた！`]);
+    const result = await this.battle([createTakemon(sym.species, sym.level)], 'wild', undefined, 'trainer');
+    if (result === 'win' || result === 'caught') {
+      gameState.set(sym.flag);
+      n.sprite.destroy();
+      this.npcs = this.npcs.filter((o) => o !== n);
+      this.autoSave();
+    }
+  }
+
   /** 野生のタケモンとのバトルを始める */
   startBattle(enemy: TakemonInstance): void {
     this.runEvent(async () => {
@@ -261,9 +295,9 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** バトル画面を開き、結果を返す。負けたら回復センターへ戻す */
-  private battle(enemies: TakemonInstance[], kind: 'wild' | 'trainer', trainer?: TrainerDef): Promise<BattleResult> {
+  private battle(enemies: TakemonInstance[], kind: 'wild' | 'trainer', trainer?: TrainerDef, music?: SongId): Promise<BattleResult> {
     controls.reset();
-    playMusic(kind === 'trainer' ? 'trainer' : 'battle');
+    playMusic(music ?? (kind === 'trainer' ? 'trainer' : 'battle'));
     sfx('encounter');
     const cam = this.cameras.main;
     cam.flash(150, 255, 255, 255);
@@ -363,6 +397,10 @@ export class WorldScene extends Phaser.Scene {
     }
 
     const npc = this.npcs.find((n) => n.x === tx && n.y === ty);
+    if (npc?.def.symbol) {
+      this.runEvent(() => this.symbolEncounter(npc));
+      return;
+    }
     if (npc) {
       const { def } = npc;
       setFacingTexture(npc.sprite, def.sprite, OPPOSITE[this.facing]);
