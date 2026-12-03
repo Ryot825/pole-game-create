@@ -51,3 +51,9 @@ export function createTakemon(speciesId: string, level: number): TakemonInstance
     moves: movesAtLevel(speciesId, level),
   };
 }
+
+/** HP と PP を全回復する（回復センター・全滅したとき） */
+export function fullHeal(t: TakemonInstance): void {
+  t.hp = calcStats(t.species, t.level).hp;
+  for (const m of t.moves) m.pp = MOVES[m.id].pp;
+}

@@ -1,6 +1,7 @@
 import { SPECIES } from '../data/takemon';
-import { gameState } from '../state/gameState';
-import { say } from '../ui/dialog';
+import { gameState, PLAYER_NAME } from '../state/gameState';
+import { ask, say } from '../ui/dialog';
+import type { MapId } from './maps';
 
 /** イベントの中でマップ画面に頼むこと */
 export interface EventContext {
@@ -16,12 +17,30 @@ const starterName = () => (gameState.party[0] ? SPECIES[gameState.party[0].speci
  * 話しかけたときに特別なことが起きる住人（ID ごと）。
  * ここにない住人は maps.ts の lines をそのまま話す。
  */
+async function nurse(mapId: MapId, speaker: string): Promise<void> {
+  const i = await ask(['タケモンかいふくセンターへ\nようこそ！', 'ここでは タケモンの\nたいりょくを かいふく します。\nあなたの タケモンを やすませますか？'], ['はい', 'いいえ'], speaker);
+  if (i !== 0) {
+    await say(['また どうぞ！'], speaker);
+    return;
+  }
+  if (gameState.party.length === 0) {
+    await say(['あら？ タケモンを\nもって いないようですね。'], speaker);
+    return;
+  }
+  gameState.healParty();
+  gameState.respawn = { mapId, x: 5, y: 4, facing: 'up' };
+  await say(['それでは おあずかり します！', '……………', 'おまちどうさま！\nあなたの タケモンは\nみんな げんきに なりましたよ！', 'また どうぞ！'], speaker);
+}
+
 export const NPC_SCRIPTS: Record<string, NpcScript> = {
+  'center1-nurse': (_ctx, speaker) => nurse('center1', speaker),
+  'center2-nurse': (_ctx, speaker) => nurse('center2', speaker),
+
   async prof(ctx, speaker) {
     if (gameState.has('gotStarter')) {
       await say(
         [
-          `${starterName()}とは なかよく やっとるかね？`,
+          `${PLAYER_NAME}、${starterName()}とは\nなかよく やっとるかね？`,
           'きたの 1ばんどうろの くさむらで\nタケモンを つかまえて\nなかまを ふやすのじゃ。',
           'そして たけのこシティの\nジムリーダーに いどんで みなさい！',
         ],
@@ -31,9 +50,9 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
     }
     await say(
       [
-        'おお、きたか！\nわしは タケモンはかせじゃ。',
+        `おお、${PLAYER_NAME}！ よく きたな。\nわしは タケモンはかせじゃ。`,
         'この せかいには\nタケモンと よばれる\nふしぎな いきものが いる。',
-        'きょうは きみに\nさいしょの あいぼうを\nあげようと おもってな。',
+        `きょうは ${PLAYER_NAME}に\nさいしょの あいぼうを\nあげようと おもってな。`,
         'この 2ひきの どちらかを\nえらぶのじゃ！',
       ],
       speaker,
@@ -41,7 +60,7 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
     const id = await ctx.chooseStarter();
     gameState.receiveStarter(id);
     const name = SPECIES[id].name;
-    await say([`${name}は きみの\nあいぼうに なった！`]);
+    await say([`${name}は ${PLAYER_NAME}の\nあいぼうに なった！`]);
     await say(
       [
         `${name}か！ いい めを しておる。`,
@@ -49,7 +68,7 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       ],
       speaker,
     );
-    await say(['たけボールを 5こ もらった！']);
+    await say([`${PLAYER_NAME}は たけボールを\n5こ もらった！`]);
     await say(
       [
         'たけボールを やせいの タケモンに\nなげると つかまえられるぞ。',
@@ -64,14 +83,14 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
     if (!gameState.has('gotStarter')) {
       await say(
         [
-          'おはよう！\nきょうは タケモンはかせの\nけんきゅうじょに いく ひでしょ？',
+          `おはよう、${PLAYER_NAME}！\nきょうは タケモンはかせの\nけんきゅうじょに いく ひでしょ？`,
           'はかせの けんきゅうじょは\nいえを でて みぎの\nむらさきの やねの たてものよ。',
         ],
         speaker,
       );
       return;
     }
-    await say([`まあ！ ${starterName()}って いうのね。\nかわいい あいぼうだこと！`, 'きを つけて\nいってらっしゃい！'], speaker);
+    await say([`まあ！ ${starterName()}って いうのね。\nかわいい あいぼうだこと！`, `きを つけて いってらっしゃい、\n${PLAYER_NAME}！`], speaker);
   },
 
   async 'gym-leader'(_ctx, speaker) {

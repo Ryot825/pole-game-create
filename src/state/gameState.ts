@@ -1,4 +1,6 @@
-import { createTakemon, TakemonInstance } from './takemon';
+import { createTakemon, fullHeal, TakemonInstance } from './takemon';
+import type { MapId } from '../world/maps';
+import type { Direction } from '../input/direction';
 
 /** ストーリーの進み具合を表すフラグ */
 export type StoryFlag =
@@ -10,6 +12,9 @@ export type StoryFlag =
 
 export const PARTY_MAX = 6;
 
+/** 主人公の名前 */
+export const PLAYER_NAME = 'たけお';
+
 /** 進行状況・手持ち・持ち物（M9 で端末に保存する） */
 export class GameState {
   flags = new Set<StoryFlag>();
@@ -17,6 +22,8 @@ export class GameState {
   box: TakemonInstance[] = [];
   bag: Record<string, number> = {};
   money = 3000;
+  /** 全滅したときに戻る場所（最後に使った回復センター） */
+  respawn: { mapId: MapId; x: number; y: number; facing: Direction } = { mapId: 'center1', x: 5, y: 4, facing: 'up' };
 
   has(flag: StoryFlag): boolean {
     return this.flags.has(flag);
@@ -38,6 +45,23 @@ export class GameState {
 
   addItem(id: string, count = 1): void {
     this.bag[id] = (this.bag[id] ?? 0) + count;
+  }
+
+  healParty(): void {
+    for (const t of this.party) fullHeal(t);
+  }
+
+  /** 戦えるタケモンがいるか */
+  get canFight(): boolean {
+    return this.party.some((t) => t.hp > 0);
+  }
+
+  /** 全滅：お金が半分になり、最後の回復センターで全回復 */
+  blackout(): number {
+    const lost = Math.floor(this.money / 2);
+    this.money -= lost;
+    this.healParty();
+    return lost;
   }
 
   /** あいぼうを受け取る（Lv5 で、たけボール 5 こ つき） */

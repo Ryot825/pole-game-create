@@ -214,10 +214,7 @@ function makeCenter(id: MapId, town: MapId, doorX: number, doorY: number): GameM
         facing: 'down',
         sprite: 'nurse',
         name: 'かいふくセンターの おねえさん',
-        lines: [
-          'タケモンかいふくセンターへ\nようこそ！',
-          '（タケモンの かいふくは\nバトルが できるように\nなってから つかえます）',
-        ],
+        lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
       },
     ],
     signs: [],

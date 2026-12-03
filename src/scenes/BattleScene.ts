@@ -1,0 +1,333 @@
+import Phaser from 'phaser';
+import { FONT_FAMILY, PAD_AREA_HEIGHT } from '../config/layout';
+import { Battle, BattleEvent, BattleResult, PlayerAction, Side } from '../battle/engine';
+import { SPECIES } from '../data/takemon';
+import { MOVES } from '../data/moves';
+import { ITEMS } from '../data/items';
+import { TYPE_COLORS, TYPE_NAMES } from '../data/types';
+import { gameState, PLAYER_NAME } from '../state/gameState';
+import { calcStats, TakemonInstance } from '../state/takemon';
+import { ask, dialog, say } from '../ui/dialog';
+import { ButtonGrid, GridItem } from '../ui/ButtonGrid';
+import { controls } from '../input/Controls';
+
+export interface BattleSceneData {
+  enemy: TakemonInstance;
+  kind: 'wild' | 'trainer';
+  onEnd: (result: BattleResult) => void;
+}
+
+interface InfoBox {
+  name: Phaser.GameObjects.Text;
+  level: Phaser.GameObjects.Text;
+  bar: Phaser.GameObjects.Graphics;
+  hpText?: Phaser.GameObjects.Text;
+  shown: number;
+  x: number;
+  y: number;
+}
+
+const BAR_W = 240;
+
+/** タケモン同士が戦う画面 */
+export class BattleScene extends Phaser.Scene {
+  private battle!: Battle;
+  private data_!: BattleSceneData;
+  private sprites!: Record<Side, Phaser.GameObjects.Image>;
+  private homes!: Record<Side, { x: number; y: number; scale: number }>;
+  private info!: Record<Side, InfoBox>;
+  private menu?: ButtonGrid;
+  private viewH = 0;
+
+  constructor() {
+    super('BattleScene');
+  }
+
+  init(data: BattleSceneData): void {
+    this.data_ = data;
+    this.menu = undefined;
+  }
+
+  create(): void {
+    const { width, height } = this.scale;
+    this.viewH = height - PAD_AREA_HEIGHT;
+    this.cameras.main.setViewport(0, 0, width, this.viewH);
+    this.battle = new Battle(gameState.party, this.data_.enemy, {
+      kind: this.data_.kind,
+      playerName: PLAYER_NAME,
+      bag: gameState.bag,
+    });
+
+    const arenaH = this.viewH - 260;
+    // 背景：空と草原
+    const bg = this.add.graphics();
+    bg.fillGradientStyle(0xbfe8ff, 0xbfe8ff, 0xeaf8e0, 0xeaf8e0, 1).fillRect(0, 0, width, arenaH * 0.55);
+    bg.fillGradientStyle(0x9ad86a, 0x9ad86a, 0x6ab84a, 0x6ab84a, 1).fillRect(0, arenaH * 0.55, width, this.viewH);
+    this.homes = {
+      enemy: { x: 510, y: arenaH * 0.42, scale: 6 },
+      player: { x: 190, y: arenaH * 0.9, scale: 7 },
+    };
+    for (const side of ['enemy', 'player'] as Side[]) {
+      const h = this.homes[side];
+      bg.fillStyle(0x4f9a3a, 1).fillEllipse(h.x, h.y + 10, side === 'enemy' ? 260 : 300, 56);
+      bg.fillStyle(0x7cc95a, 1).fillEllipse(h.x, h.y + 4, side === 'enemy' ? 240 : 280, 46);
+    }
+
+    this.sprites = {
+      enemy: this.add.image(this.homes.enemy.x, this.homes.enemy.y, `takemon-${this.battle.enemy.mon.species}`).setOrigin(0.5, 1),
+      player: this.add.image(this.homes.player.x, this.homes.player.y, `takemon-${this.battle.player.mon.species}`).setOrigin(0.5, 1).setFlipX(true),
+    };
+    this.sprites.enemy.setScale(this.homes.enemy.scale);
+    this.sprites.player.setScale(this.homes.player.scale);
+
+    this.info = {
+      enemy: this.makeInfo(24, 24, false),
+      player: this.makeInfo(width - 24 - 380, arenaH - 150, true),
+    };
+    this.refreshInfo('enemy', true);
+    this.refreshInfo('player', true);
+
+    // コマンド欄の下地（会話ウィンドウと同じ場所）
+    const panel = this.add.graphics();
+    panel.fillStyle(0x222034, 1).fillRect(0, this.viewH - 262, width, 262);
+
+    this.cameras.main.fadeIn(300);
+    this.run().catch((e) => console.error(e));
+  }
+
+  update(): void {
+    if (!dialog.isOpen) this.menu?.update();
+  }
+
+  private async run(): Promise<void> {
+    const b = this.battle;
+    this.sprites.player.setVisible(false);
+    this.info.player.name.parentContainer?.setVisible(false);
+    await this.wait(300);
+    await say([`あっ！ ${b.name('enemy')}が\nとびだして きた！`]);
+    await this.sendOut();
+
+    while (!b.result) {
+      const action = await this.chooseAction();
+      if (!action) continue;
+      await this.play(b.turn(action));
+      if (b.needSwitch) {
+        const idx = await this.chooseParty(true);
+        await this.play(b.sendOutAfterFaint(idx));
+      }
+    }
+    await this.finish(b.result);
+  }
+
+  private async finish(result: BattleResult): Promise<void> {
+    if (result === 'caught' && this.battle.caught) {
+      const name = SPECIES[this.battle.caught.species].name;
+      const where = gameState.addTakemon(this.battle.caught);
+      if (where === 'box') await say([`てもちが いっぱいなので\n${name}は ボックスに おくられた！`]);
+      else await say([`${name}が なかまに くわわった！`]);
+    }
+    controls.reset();
+    this.cameras.main.fadeOut(300, 0, 0, 0);
+    await this.wait(320);
+    this.scene.stop();
+    this.data_.onEnd(result);
+  }
+
+  /** プレイヤーの行動をえらぶ（やめたら null） */
+  private async chooseAction(): Promise<PlayerAction | null> {
+    const b = this.battle;
+    const cmd = await this.openMenu(
+      [{ label: 'たたかう' }, { label: 'バッグ' }, { label: 'タケモン' }, { label: 'にげる' }],
+      false,
+      `${b.name('player')}は どうする？`,
+    );
+    if (cmd === 0) {
+      const moves = b.player.mon.moves;
+      const items: GridItem[] = moves.map((m) => {
+        const def = MOVES[m.id];
+        return { label: def.name, sub: `${TYPE_NAMES[def.type]}　PP ${m.pp}/${def.pp}`, color: TYPE_COLORS[def.type], disabled: m.pp <= 0 };
+      });
+      const i = await this.openMenu(items, true, 'どの わざを つかう？');
+      return i < 0 ? null : { type: 'move', index: i };
+    }
+    if (cmd === 1) {
+      const ids = Object.keys(gameState.bag).filter((id) => gameState.bag[id] > 0 && ITEMS[id]);
+      if (ids.length === 0) {
+        await say(['バッグに なにも はいって いない！']);
+        return null;
+      }
+      const i = await ask(
+        ['どれを つかう？'],
+        [...ids.map((id) => `${ITEMS[id].name} ×${gameState.bag[id]}`), 'やめる'],
+      );
+      return i >= ids.length ? null : { type: 'item', itemId: ids[i] };
+    }
+    if (cmd === 2) {
+      const idx = await this.chooseParty(false);
+      return idx < 0 ? null : { type: 'switch', partyIndex: idx };
+    }
+    return { type: 'run' };
+  }
+
+  /** 手持ちから選ぶ。forced（倒れた後）はやめられない */
+  private async chooseParty(forced: boolean): Promise<number> {
+    const b = this.battle;
+    for (;;) {
+      const labels = gameState.party.map((t, i) => {
+        const max = calcStats(t.species, t.level).hp;
+        const mark = i === b.playerIndex ? '（たたかいちゅう）' : t.hp <= 0 ? '（ひんし）' : '';
+        return `${SPECIES[t.species].name} Lv${t.level} HP${t.hp}/${max}${mark}`;
+      });
+      const i = await ask([forced ? 'つぎに だす タケモンを\nえらんでください' : 'だれと こうたいする？'], forced ? labels : [...labels, 'やめる']);
+      if (i >= gameState.party.length) return -1;
+      if (b.canSwitchTo(i)) return i;
+      await say([gameState.party[i].hp <= 0 ? 'その タケモンは\nたたかえない！' : 'すでに たたかって いる！']);
+      if (!forced) return -1;
+    }
+  }
+
+  private async openMenu(items: GridItem[], allowCancel: boolean, prompt: string): Promise<number> {
+    const { width } = this.scale;
+    const top = this.viewH - 250;
+    const title = this.add
+      .text(32, top, prompt, { fontFamily: FONT_FAMILY, fontSize: '30px', color: '#ffffff' })
+      .setResolution(2);
+    this.menu = new ButtonGrid(this, items, { x: 24, y: top + 50, w: width - 48, h: 184 }, allowCancel);
+    const i = await this.menu.choose();
+    this.menu.destroy();
+    this.menu = undefined;
+    title.destroy();
+    return i;
+  }
+
+  /** 出来事を順番に再生する */
+  private async play(events: BattleEvent[]): Promise<void> {
+    for (const e of events) {
+      switch (e.type) {
+        case 'text':
+          await say([e.text]);
+          break;
+        case 'attack':
+          await this.animateAttack(e.side);
+          break;
+        case 'hp':
+          await this.animateHp(e.side, e.hp);
+          break;
+        case 'faint':
+          await this.tween({ targets: this.sprites[e.side], y: '+=60', alpha: 0, duration: 400 });
+          break;
+        case 'ball':
+          await this.animateBall(e.shakes, e.caught);
+          break;
+        case 'sendOut':
+          await this.sendOut(true);
+          break;
+      }
+    }
+  }
+
+  private async sendOut(silent = false): Promise<void> {
+    const b = this.battle;
+    const s = this.sprites.player;
+    s.setTexture(`takemon-${b.player.mon.species}`);
+    this.refreshInfo('player', true);
+    if (!silent) await say([`ゆけっ！ ${b.name('player')}！`]);
+    const h = this.homes.player;
+    s.setPosition(h.x, h.y).setAlpha(1).setVisible(true).setScale(0);
+    this.info.player.name.parentContainer?.setVisible(true);
+    await this.tween({ targets: s, scale: h.scale, duration: 300, ease: 'Back.easeOut' });
+  }
+
+  private async animateAttack(side: Side): Promise<void> {
+    const me = this.sprites[side];
+    const foe = this.sprites[side === 'player' ? 'enemy' : 'player'];
+    const dx = side === 'player' ? 40 : -40;
+    await this.tween({ targets: me, x: `+=${dx}`, y: `${side === 'player' ? '-' : '+'}=20`, duration: 120, yoyo: true });
+    await this.tween({ targets: foe, alpha: 0.2, duration: 70, yoyo: true, repeat: 2 });
+  }
+
+  private async animateHp(side: Side, hp: number): Promise<void> {
+    const box = this.info[side];
+    const max = this.battle.maxHp(side);
+    const from = box.shown;
+    await new Promise<void>((resolve) => {
+      this.tweens.addCounter({
+        from,
+        to: hp,
+        duration: Math.min(800, 40 * Math.abs(from - hp) + 200),
+        onUpdate: (t) => this.drawBar(box, Math.round(t.getValue() ?? hp), max),
+        onComplete: () => resolve(),
+      });
+    });
+    this.drawBar(box, hp, max);
+  }
+
+  private async animateBall(shakes: number, caught: boolean): Promise<void> {
+    const enemy = this.sprites.enemy;
+    const h = this.homes.enemy;
+    const ball = this.add.image(80, this.viewH - 300, 'takeball').setScale(4);
+    await this.tween({ targets: ball, x: h.x, y: h.y - 120, duration: 450, ease: 'Quad.easeOut' });
+    await this.tween({ targets: enemy, scale: 0, alpha: 0, duration: 250 });
+    await this.tween({ targets: ball, y: h.y - 20, duration: 250, ease: 'Bounce.easeOut' });
+    for (let i = 0; i < shakes; i++) {
+      await this.wait(300);
+      await this.tween({ targets: ball, angle: 25, duration: 110, yoyo: true });
+      await this.tween({ targets: ball, angle: -25, duration: 110, yoyo: true });
+    }
+    await this.wait(300);
+    if (caught) {
+      await this.tween({ targets: ball, alpha: 0.4, duration: 150, yoyo: true, repeat: 1 });
+      return;
+    }
+    ball.destroy();
+    await this.tween({ targets: enemy, scale: h.scale, alpha: 1, duration: 250 });
+  }
+
+  private makeInfo(x: number, y: number, withNumbers: boolean): InfoBox {
+    const w = 380;
+    const h = withNumbers ? 150 : 120;
+    const g = this.add.graphics();
+    g.fillStyle(0x222034, 1).fillRoundedRect(-5, -5, w + 10, h + 10, 20);
+    g.fillStyle(0xfffaf0, 1).fillRoundedRect(0, 0, w, h, 16);
+    const style = { fontFamily: FONT_FAMILY, color: '#222034' };
+    const name = this.add.text(22, 14, '', { ...style, fontSize: '32px' }).setResolution(2);
+    const level = this.add.text(w - 20, 18, '', { ...style, fontSize: '28px' }).setOrigin(1, 0).setResolution(2);
+    const hpLabel = this.add.text(22, 72, 'HP', { ...style, fontSize: '24px', color: '#d8a020', fontStyle: 'bold' }).setResolution(2);
+    const bar = this.add.graphics();
+    const parts: Phaser.GameObjects.GameObject[] = [g, name, level, hpLabel, bar];
+    let hpText: Phaser.GameObjects.Text | undefined;
+    if (withNumbers) {
+      hpText = this.add.text(w - 20, 104, '', { ...style, fontSize: '28px' }).setOrigin(1, 0).setResolution(2);
+      parts.push(hpText);
+    }
+    this.add.container(x, y, parts);
+    return { name, level, bar, hpText, shown: 0, x: 70, y: 76 };
+  }
+
+  private refreshInfo(side: Side, resetBar: boolean): void {
+    const f = side === 'player' ? this.battle.player : this.battle.enemy;
+    const box = this.info[side];
+    box.name.setText(SPECIES[f.mon.species].name);
+    box.level.setText(`Lv${f.mon.level}`);
+    if (resetBar) this.drawBar(box, f.mon.hp, f.stats.hp);
+  }
+
+  private drawBar(box: InfoBox, hp: number, max: number): void {
+    box.shown = hp;
+    const rate = Math.max(0, hp / max);
+    const color = rate > 0.5 ? 0x4ad04a : rate > 0.2 ? 0xf0c020 : 0xe84a3a;
+    box.bar.clear();
+    box.bar.fillStyle(0x222034, 1).fillRoundedRect(box.x - 4, box.y - 4, BAR_W + 8, 26, 10);
+    box.bar.fillStyle(0xdedede, 1).fillRoundedRect(box.x, box.y, BAR_W, 18, 8);
+    if (rate > 0) box.bar.fillStyle(color, 1).fillRoundedRect(box.x, box.y, Math.max(8, BAR_W * rate), 18, 8);
+    box.hpText?.setText(`${hp} / ${max}`);
+  }
+
+  private tween(config: Phaser.Types.Tweens.TweenBuilderConfig): Promise<void> {
+    return new Promise((resolve) => this.tweens.add({ ...config, onComplete: () => resolve() }));
+  }
+
+  private wait(ms: number): Promise<void> {
+    return new Promise((resolve) => this.time.delayedCall(ms, resolve));
+  }
+}

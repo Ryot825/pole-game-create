@@ -9,6 +9,10 @@ import { EventContext, NPC_SCRIPTS } from '../world/events';
 import { gameState } from '../state/gameState';
 import { SPECIES } from '../data/takemon';
 import type { StarterSceneData } from './StarterScene';
+import type { BattleSceneData } from './BattleScene';
+import { rollEncounter } from '../world/encounters';
+import { calcStats, createTakemon } from '../state/takemon';
+import type { BattleResult } from '../battle/engine';
 
 const STEP_MS = 180;
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
@@ -18,6 +22,8 @@ export interface WorldSceneData {
   x: number;
   y: number;
   facing: Direction;
+  /** 全滅して戻ってきたとき（なくしたお金） */
+  afterBlackout?: number;
 }
 
 interface Npc {
@@ -44,8 +50,11 @@ export class WorldScene extends Phaser.Scene {
     super('WorldScene');
   }
 
+  private afterBlackout?: number;
+
   init(data: Partial<WorldSceneData>): void {
     const start = data.mapId ? (data as WorldSceneData) : START_POSITION;
+    this.afterBlackout = data.afterBlackout;
     this.map = MAPS[start.mapId];
     this.tileX = start.x;
     this.tileY = start.y;
@@ -98,6 +107,14 @@ export class WorldScene extends Phaser.Scene {
     cam.fadeIn(250);
 
     this.game.events.emit('ui:mapname', map.name);
+
+    if (this.afterBlackout !== undefined) {
+      const lost = this.afterBlackout;
+      this.runEvent(async () => {
+        await say([`${lost}えん なくして しまった……`]);
+        await say(['タケモンを げんきに\nして おきましたよ！', 'むりは しないでね！'], 'かいふくセンターの おねえさん');
+      });
+    }
   }
 
   update(): void {
@@ -109,7 +126,7 @@ export class WorldScene extends Phaser.Scene {
     }
     if (controls.consume('B') && !this.moving) {
       // メニューは M9 で実装。いまは手持ちを表示するだけ
-      const party = gameState.party.map((t) => `${SPECIES[t.species].name} Lv${t.level}`);
+      const party = gameState.party.map((t) => `${SPECIES[t.species].name} Lv${t.level} HP${t.hp}/${calcStats(t.species, t.level).hp}`);
       this.game.events.emit('ui:toast', party.length ? `てもち： ${party.join('、')}` : 'まだ タケモンを もっていない');
     }
 
@@ -165,7 +182,41 @@ export class WorldScene extends Phaser.Scene {
         this.scene.restart(next);
       });
     }
-    // 草むらでの野生タケモン出現は M5 で実装
+    if (warp) return;
+
+    // 草むらで野生のタケモンが出る
+    const ch = tileAt(this.map, this.tileX, this.tileY);
+    if (ch && TILES[ch].tallGrass && gameState.canFight) {
+      const found = rollEncounter(this.map.id, Math.random);
+      if (found) this.startBattle(createTakemon(found.species, found.level));
+    }
+  }
+
+  private startBattle(enemy: ReturnType<typeof createTakemon>): void {
+    this.busy = true;
+    controls.reset();
+    const cam = this.cameras.main;
+    cam.flash(150, 255, 255, 255);
+    this.time.delayedCall(180, () => cam.flash(150, 255, 255, 255));
+    this.time.delayedCall(420, () => {
+      const data: BattleSceneData = { enemy, kind: 'wild', onEnd: (r) => this.onBattleEnd(r) };
+      this.scene.launch('BattleScene', data);
+      this.scene.pause();
+    });
+  }
+
+  private onBattleEnd(result: BattleResult): void {
+    this.scene.resume();
+    controls.reset();
+    if (result !== 'lose') {
+      this.busy = false;
+      this.cameras.main.fadeIn(250);
+      return;
+    }
+    // 全滅：最後に使った回復センターへ戻る
+    const lost = gameState.blackout();
+    const r = gameState.respawn;
+    this.scene.restart({ mapId: r.mapId, x: r.x, y: r.y, facing: r.facing, afterBlackout: lost } as WorldSceneData);
   }
 
   /** 目の前の人や看板を調べる */

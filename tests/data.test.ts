@@ -70,3 +70,10 @@ describe('GameState', () => {
     expect(g.box).toHaveLength(1);
   });
 });
+
+describe('タケモンの絵', () => {
+  it('10 体すべてに絵がある', async () => {
+    const { SPRITES } = await import('../src/gfx/pixelArt');
+    for (const s of SPECIES_LIST) expect(SPRITES[`takemon-${s.id}`], s.name).toBeDefined();
+  });
+});

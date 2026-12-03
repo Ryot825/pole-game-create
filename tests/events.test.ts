@@ -26,7 +26,8 @@ describe('ストーリーのイベント', () => {
     expect(gameState.party[0].level).toBe(5);
     expect(gameState.bag.takeball).toBe(5);
     expect(gameState.has('gotStarter')).toBe(true);
-    expect(seen.some((p) => p.includes('りつもんは きみの'))).toBe(true);
+    expect(seen.some((p) => p.includes('りつもんは たけおの'))).toBe(true);
+    expect(seen.some((p) => p.includes('たけおは たけボールを'))).toBe(true);
   });
 
   it('2 回目に話しかけても もう 1 体は もらえない', async () => {

@@ -1,0 +1,38 @@
+import type { MapId } from './maps';
+
+export interface EncounterSlot {
+  species: string;
+  /** 出やすさ（合計 100） */
+  weight: number;
+  minLevel: number;
+  maxLevel: number;
+}
+
+/** 草むらを 1 歩あるくごとに野生のタケモンが出る確率 */
+export const ENCOUNTER_RATE = 0.1;
+
+export const ENCOUNTERS: Partial<Record<MapId, EncounterSlot[]>> = {
+  route1: [
+    { species: 'koromon', weight: 40, minLevel: 2, maxLevel: 4 },
+    { species: 'happane', weight: 25, minLevel: 3, maxLevel: 5 },
+    { species: 'shizukumo', weight: 20, minLevel: 3, maxLevel: 5 },
+    { species: 'hinotake', weight: 10, minLevel: 4, maxLevel: 6 },
+    { species: 'piritake', weight: 5, minLevel: 5, maxLevel: 6 },
+  ],
+};
+
+/** 1 歩ぶんの出現判定。出なければ null */
+export function rollEncounter(mapId: MapId, rng: () => number): { species: string; level: number } | null {
+  const table = ENCOUNTERS[mapId];
+  if (!table || rng() >= ENCOUNTER_RATE) return null;
+  const total = table.reduce((s, e) => s + e.weight, 0);
+  let r = rng() * total;
+  for (const slot of table) {
+    r -= slot.weight;
+    if (r < 0) {
+      const level = slot.minLevel + Math.floor(rng() * (slot.maxLevel - slot.minLevel + 1));
+      return { species: slot.species, level };
+    }
+  }
+  return null;
+}
