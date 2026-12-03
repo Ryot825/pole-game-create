@@ -50,6 +50,11 @@ export class Controls {
     return true;
   }
 
+  /** 新しいメッセージやメニューを出すとき、それより前に押されたボタンを捨てる（押しっぱなしの状態は残す） */
+  clearPresses(): void {
+    this.pressedQueue = [];
+  }
+
   /** シーン切り替え時などに、残っている入力を捨てる */
   reset(): void {
     this.keyDirs.clear();

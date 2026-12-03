@@ -22,7 +22,7 @@ export type PlayerAction =
   | { type: 'item'; itemId: string }
   | { type: 'run' };
 
-interface Fighter {
+export interface Fighter {
   mon: TakemonInstance;
   stats: BaseStats;
   stages: Record<StatId, number>;

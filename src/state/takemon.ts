@@ -30,9 +30,9 @@ export function calcStats(speciesId: string, level: number): BaseStats {
   };
 }
 
-/** そのレベルに必要な累計経験値（レベルの 3 乗） */
+/** そのレベルに必要な累計経験値（レベルの 3 乗の 8 割） */
 export function expForLevel(level: number): number {
-  return level ** 3;
+  return Math.floor(0.8 * level ** 3);
 }
 
 /** そのレベルまでに覚える技のうち、新しいもの 4 つ */

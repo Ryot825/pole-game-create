@@ -7,6 +7,7 @@ import { ITEMS } from '../data/items';
 import { TYPE_COLORS, TYPE_NAMES } from '../data/types';
 import { gameState, PLAYER_NAME } from '../state/gameState';
 import { calcStats, TakemonInstance } from '../state/takemon';
+import { addExp, evolve, expProgress, expReward, pendingEvolution, replaceMove, tryLearn } from '../state/growth';
 import { ask, dialog, say } from '../ui/dialog';
 import { ButtonGrid, GridItem } from '../ui/ButtonGrid';
 import { controls } from '../input/Controls';
@@ -22,6 +23,7 @@ interface InfoBox {
   level: Phaser.GameObjects.Text;
   bar: Phaser.GameObjects.Graphics;
   hpText?: Phaser.GameObjects.Text;
+  expBar?: Phaser.GameObjects.Graphics;
   shown: number;
   x: number;
   y: number;
@@ -111,6 +113,7 @@ export class BattleScene extends Phaser.Scene {
       const action = await this.chooseAction();
       if (!action) continue;
       await this.play(b.turn(action));
+      if (b.result === 'win') await this.awardExp();
       if (b.needSwitch) {
         const idx = await this.chooseParty(true);
         await this.play(b.sendOutAfterFaint(idx));
@@ -126,11 +129,100 @@ export class BattleScene extends Phaser.Scene {
       if (where === 'box') await say([`てもちが いっぱいなので\n${name}は ボックスに おくられた！`]);
       else await say([`${name}が なかまに くわわった！`]);
     }
+    if (result === 'win' || result === 'caught') await this.evolveParty();
     controls.reset();
     this.cameras.main.fadeOut(300, 0, 0, 0);
     await this.wait(320);
     this.scene.stop();
     this.data_.onEnd(result);
+  }
+
+  /** 相手を倒したときの経験値・レベルアップ・技おぼえ */
+  private async awardExp(): Promise<void> {
+    const b = this.battle;
+    const mon = b.player.mon;
+    const name = SPECIES[mon.species].name;
+    const amount = expReward(b.enemy.mon, b.kind);
+    await say([`${name}は ${amount}\nけいけんちを もらった！`]);
+    const ups = addExp(mon, amount);
+    if (ups.length === 0) {
+      await this.animateExp(expProgress(mon));
+      return;
+    }
+    for (const up of ups) {
+      await this.animateExp(1);
+      // ステータスの表示を新しいレベルに合わせる
+      b.player.stats = up.after;
+      this.refreshInfo('player', true);
+      this.drawExp(0);
+      this.cameras.main.flash(200, 255, 255, 200);
+      const diff = (k: keyof typeof up.after) => up.after[k] - up.before[k];
+      await say([
+        `${name}の レベルが\n${up.level}に あがった！`,
+        `HP +${diff('hp')}　こうげき +${diff('atk')}\nぼうぎょ +${diff('def')}　すばやさ +${diff('spd')}`,
+      ]);
+      for (const moveId of up.newMoves) await this.learnMove(mon, moveId);
+    }
+    await this.animateExp(expProgress(mon));
+  }
+
+  private async learnMove(mon: TakemonInstance, moveId: string): Promise<void> {
+    const name = SPECIES[mon.species].name;
+    const move = MOVES[moveId].name;
+    const r = tryLearn(mon, moveId);
+    if (r === 'known') return;
+    if (r === 'learned') {
+      await say([`${name}は あたらしく\n${move}を おぼえた！`]);
+      return;
+    }
+    for (;;) {
+      const yes = await ask(
+        [`${name}は ${move}を\nおぼえたがって いる……`, 'しかし わざを 4つ\nおぼえて いるので これいじょう\nおぼえられない！', `${move}の かわりに\nほかの わざを わすれさせますか？`],
+        ['はい', 'いいえ'],
+      );
+      if (yes === 0) {
+        const i = await ask(['どの わざを\nわすれさせますか？'], [...mon.moves.map((m) => MOVES[m.id].name), 'やめる']);
+        if (i < mon.moves.length) {
+          const old = replaceMove(mon, i, moveId);
+          await say(['1、 2の…… ポカン！', `${name}は ${MOVES[old].name}の\nつかいかたを きれいに わすれた！`, `そして……\n${name}は あたらしく\n${move}を おぼえた！`]);
+          return;
+        }
+      }
+      const give = await ask([`それでは……\n${move}を おぼえるのを\nあきらめますか？`], ['はい', 'いいえ']);
+      if (give === 0) {
+        await say([`${name}は ${move}を\nおぼえずに おわった！`]);
+        return;
+      }
+    }
+  }
+
+  /** 進化できるタケモンを進化させる */
+  private async evolveParty(): Promise<void> {
+    for (const mon of gameState.party) {
+      const to = pendingEvolution(mon);
+      if (!to || mon.hp <= 0) continue;
+      const from = SPECIES[mon.species].name;
+      const s = this.sprites.player;
+      const h = this.homes.player;
+      s.setTexture(`takemon-${mon.species}`).setPosition(h.x, h.y).setScale(h.scale).setAlpha(1).setVisible(true);
+      await say([`おや……？\n${from}の ようすが……！`]);
+      for (let i = 0; i < 6; i++) {
+        s.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
+        await this.tween({ targets: s, scaleX: h.scale * 0.8, duration: 120 - i * 10, yoyo: true });
+        s.setTexture(`takemon-${i % 2 === 0 ? to : mon.species}`);
+      }
+      evolve(mon, to);
+      s.setTexture(`takemon-${to}`).clearTint();
+      if (mon === this.battle.player.mon) {
+        this.battle.player.stats = calcStats(mon.species, mon.level);
+        this.refreshInfo('player', true);
+      } else {
+        this.info.player.name.setText(SPECIES[to].name);
+        this.info.player.level.setText(`Lv${mon.level}`);
+      }
+      this.cameras.main.flash(400, 255, 255, 255);
+      await say([`おめでとう！ ${from}は\n${SPECIES[to].name}に しんかした！`]);
+    }
   }
 
   /** プレイヤーの行動をえらぶ（やめたら null） */
@@ -285,7 +377,7 @@ export class BattleScene extends Phaser.Scene {
 
   private makeInfo(x: number, y: number, withNumbers: boolean): InfoBox {
     const w = 380;
-    const h = withNumbers ? 150 : 120;
+    const h = withNumbers ? 156 : 120;
     const g = this.add.graphics();
     g.fillStyle(0x222034, 1).fillRoundedRect(-5, -5, w + 10, h + 10, 20);
     g.fillStyle(0xfffaf0, 1).fillRoundedRect(0, 0, w, h, 16);
@@ -296,12 +388,14 @@ export class BattleScene extends Phaser.Scene {
     const bar = this.add.graphics();
     const parts: Phaser.GameObjects.GameObject[] = [g, name, level, hpLabel, bar];
     let hpText: Phaser.GameObjects.Text | undefined;
+    let expBar: Phaser.GameObjects.Graphics | undefined;
     if (withNumbers) {
-      hpText = this.add.text(w - 20, 104, '', { ...style, fontSize: '28px' }).setOrigin(1, 0).setResolution(2);
-      parts.push(hpText);
+      hpText = this.add.text(w - 20, 100, '', { ...style, fontSize: '28px' }).setOrigin(1, 0).setResolution(2);
+      expBar = this.add.graphics();
+      parts.push(hpText, expBar);
     }
     this.add.container(x, y, parts);
-    return { name, level, bar, hpText, shown: 0, x: 70, y: 76 };
+    return { name, level, bar, hpText, expBar, shown: 0, x: 70, y: 76 };
   }
 
   private refreshInfo(side: Side, resetBar: boolean): void {
@@ -310,6 +404,36 @@ export class BattleScene extends Phaser.Scene {
     box.name.setText(SPECIES[f.mon.species].name);
     box.level.setText(`Lv${f.mon.level}`);
     if (resetBar) this.drawBar(box, f.mon.hp, f.stats.hp);
+    if (side === 'player') this.drawExp(expProgress(f.mon));
+  }
+
+  private expShown = 0;
+
+  /** 経験値のバー（自分の情報欄の下） */
+  private drawExp(rate: number): void {
+    const g = this.info.player.expBar;
+    if (!g) return;
+    this.expShown = rate;
+    g.clear();
+    g.fillStyle(0x222034, 1).fillRect(20, 136, 340, 8);
+    g.fillStyle(0x4ab0f0, 1).fillRect(20, 136, 340 * rate, 8);
+  }
+
+  private animateExp(to: number): Promise<void> {
+    const from = this.expShown;
+    if (to <= from) {
+      this.drawExp(to);
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+      this.tweens.addCounter({
+        from,
+        to,
+        duration: 300 + 600 * (to - from),
+        onUpdate: (t) => this.drawExp(t.getValue() ?? to),
+        onComplete: () => resolve(),
+      });
+    });
   }
 
   private drawBar(box: InfoBox, hp: number, max: number): void {

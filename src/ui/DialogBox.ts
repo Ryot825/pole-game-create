@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { FONT_FAMILY } from '../config/layout';
 import { dialog, DialogState, wrapText } from './dialog';
+import { controls } from '../input/Controls';
 
 const MAX_COLS = 18; // 1 行の最大文字数（全角）
 const CHAR_MS = 28; // 1 文字を表示する間隔
@@ -76,6 +77,8 @@ export class DialogBox {
       }
       // カーソル移動だけのときは文字送りをやり直さない
       if (state.page !== lastPage) {
+        // アニメーション中などに押されたボタンで読み飛ばさない
+        controls.clearPresses();
         this.fullText = wrapText(state.page, MAX_COLS);
         this.shown = 0;
         this.elapsed = 0;

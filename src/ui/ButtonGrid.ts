@@ -66,6 +66,7 @@ export class ButtonGrid {
       this.container.add(zone);
     });
     this.lastDir = controls.direction;
+    controls.clearPresses();
     this.draw();
   }
 

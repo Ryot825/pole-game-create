@@ -47,6 +47,13 @@ describe('Controls', () => {
     c.buttonUp('A');
     expect(c.isHeld('A')).toBe(false);
   });
+  it('clearPresses は押した瞬間だけ捨て、押しっぱなしは残す', () => {
+    const c = new Controls();
+    c.buttonDown('A');
+    c.clearPresses();
+    expect(c.consume('A')).toBe(false);
+    expect(c.isHeld('A')).toBe(true);
+  });
   it('reset で入力が全部消える', () => {
     const c = new Controls();
     c.keyDown('up');
