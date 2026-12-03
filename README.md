@@ -40,7 +40,9 @@ src/
   config/layout.ts   画面サイズ・レイアウトの定数
   input/             十字キー・ボタン入力のまとめ役（タッチとキーボード共通）
   gfx/               文字で描いた仮のドット絵とテクスチャ生成
-  world/             マップデータ（maps.ts）とタイルの種類（tiles.ts）
+  world/             マップデータ（maps.ts）、タイルの種類（tiles.ts）、ストーリーのイベント（events.ts）
+  data/              タケモン10体・技・タイプ相性・アイテムのデータ
+  state/             進み具合・手持ち・持ち物（GameState）
   ui/                会話ウィンドウ・仮想パッド
   scenes/            タイトル・マップ画面（WorldScene）・UI などの画面
 tests/               Vitest のテスト

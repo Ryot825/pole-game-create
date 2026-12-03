@@ -1,0 +1,46 @@
+import type { TypeId } from './types';
+
+export type StatId = 'atk' | 'def' | 'spd';
+
+export interface MoveDef {
+  id: string;
+  name: string;
+  type: TypeId;
+  /** 0 は変化技（ダメージなし） */
+  power: number;
+  /** 命中率（%） */
+  accuracy: number;
+  pp: number;
+  /** 能力を上げ下げする効果 */
+  effect?: { stat: StatId; stages: number; target: 'self' | 'enemy' };
+  /** 先制技は 1（通常 0） */
+  priority?: number;
+  description: string;
+}
+
+const list: MoveDef[] = [
+  // ノーマル
+  { id: 'tackle', name: 'たいあたり', type: 'normal', power: 40, accuracy: 100, pp: 35, description: 'からだごと ぶつかって こうげきする。' },
+  { id: 'growl', name: 'なきごえ', type: 'normal', power: 0, accuracy: 100, pp: 40, effect: { stat: 'atk', stages: -1, target: 'enemy' }, description: 'かわいく ないて あいての こうげきを さげる。' },
+  { id: 'tail-whip', name: 'しっぽをふる', type: 'normal', power: 0, accuracy: 100, pp: 30, effect: { stat: 'def', stages: -1, target: 'enemy' }, description: 'しっぽを ふって あいての ぼうぎょを さげる。' },
+  { id: 'harden', name: 'かたくなる', type: 'normal', power: 0, accuracy: 100, pp: 30, effect: { stat: 'def', stages: 1, target: 'self' }, description: 'からだを かたくして ぼうぎょを あげる。' },
+  { id: 'quick-attack', name: 'でんこうせっか', type: 'normal', power: 40, accuracy: 100, pp: 30, priority: 1, description: 'めにも とまらぬ はやさで かならず さきに こうげきする。' },
+  { id: 'takenoko-attack', name: 'たけのこアタック', type: 'normal', power: 60, accuracy: 95, pp: 20, description: 'かたい あたまで つきあげる。' },
+  { id: 'bamboo-sweep', name: 'たけなぎ', type: 'normal', power: 90, accuracy: 90, pp: 10, description: 'おおきな たけで あたりを なぎはらう。' },
+  // くさ
+  { id: 'leaf-cutter', name: 'はっぱカッター', type: 'grass', power: 45, accuracy: 100, pp: 25, description: 'するどい はっぱを とばして きりつける。' },
+  { id: 'bamboo-spear', name: 'たけやり', type: 'grass', power: 70, accuracy: 95, pp: 15, description: 'とがった たけで ちからいっぱい つく。' },
+  // みず
+  { id: 'water-gun', name: 'みずでっぽう', type: 'water', power: 40, accuracy: 100, pp: 25, description: 'みずを いきおいよく ふきかける。' },
+  { id: 'bubble', name: 'あわ', type: 'water', power: 50, accuracy: 100, pp: 25, description: 'たくさんの あわを ぶつける。' },
+  { id: 'water-blade', name: 'みずのやいば', type: 'water', power: 75, accuracy: 95, pp: 15, description: 'みずを やいばのように して きりさく。' },
+  // ほのお
+  { id: 'ember', name: 'ひのこ', type: 'fire', power: 40, accuracy: 100, pp: 25, description: 'ちいさな ほのおを とばす。' },
+  { id: 'fire-fang', name: 'ほのおのキバ', type: 'fire', power: 65, accuracy: 95, pp: 15, description: 'ほのおを まとった キバで かみつく。' },
+  { id: 'flamethrower', name: 'かえんほうしゃ', type: 'fire', power: 90, accuracy: 100, pp: 15, description: 'はげしい ほのおを ふきつける。' },
+  // でんき
+  { id: 'thunder-shock', name: 'でんきショック', type: 'electric', power: 40, accuracy: 100, pp: 30, description: 'でんきを あびせて こうげきする。' },
+  { id: 'discharge', name: 'ほうでん', type: 'electric', power: 80, accuracy: 100, pp: 15, description: 'まわりに はげしく でんきを はなつ。' },
+];
+
+export const MOVES: Record<string, MoveDef> = Object.fromEntries(list.map((m) => [m.id, m]));

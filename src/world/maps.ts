@@ -1,4 +1,5 @@
 import type { Direction } from '../input/direction';
+import type { StoryFlag } from '../state/gameState';
 
 export type MapId =
   | 'town1'
@@ -20,6 +21,9 @@ export interface Warp {
   tx: number;
   ty: number;
   facing: Direction;
+  /** このフラグが立つまで通れない（通ろうとすると blockedLines を表示） */
+  requires?: StoryFlag;
+  blockedLines?: string[];
 }
 
 export interface NpcDef {
@@ -55,6 +59,13 @@ export interface GameMap {
 // 建物: r/p/o/b/g/h=屋根(色違い) W=壁 O=窓 D=ドア
 // 屋内: w=壁 f=床 m=出口マット c=カウンター k=本棚 t=机 x=機械 P=植木
 
+/** 相棒をもらう前に村の外へ出ようとしたとき */
+const TOWN1_GATE = [
+  '「まちなさい！」\nうしろから こえが する……',
+  'くさむらには やせいの\nタケモンが いて あぶない。\nタケモンを もたずに いくのは やめよう。',
+  '（はかせの けんきゅうじょへ\nいってみよう）',
+];
+
 const town1: GameMap = {
   id: 'town1',
   name: 'たけりょう村',
@@ -79,8 +90,8 @@ const town1: GameMap = {
     'TTTTTTTTTTTTTTTTTTTTTT',
   ],
   warps: [
-    { x: 10, y: 0, to: 'route1', tx: 10, ty: 28, facing: 'up' },
-    { x: 11, y: 0, to: 'route1', tx: 11, ty: 28, facing: 'up' },
+    { x: 10, y: 0, to: 'route1', tx: 10, ty: 28, facing: 'up', requires: 'gotStarter', blockedLines: TOWN1_GATE },
+    { x: 11, y: 0, to: 'route1', tx: 11, ty: 28, facing: 'up', requires: 'gotStarter', blockedLines: TOWN1_GATE },
     { x: 3, y: 4, to: 'home', tx: 4, ty: 6, facing: 'up' },
     { x: 17, y: 4, to: 'lab', tx: 5, ty: 8, facing: 'up' },
     { x: 4, y: 11, to: 'center1', tx: 5, ty: 6, facing: 'up' },
@@ -134,10 +145,7 @@ const home: GameMap = {
       facing: 'left',
       sprite: 'mom',
       name: 'おかあさん',
-      lines: [
-        'おはよう！\nきょうは タケモンはかせの\nけんきゅうじょに いく ひでしょ？',
-        'はかせの けんきゅうじょは\nいえを でて みぎの\nむらさきの やねの たてものよ。',
-      ],
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
     },
   ],
   signs: [],
@@ -167,12 +175,7 @@ const lab: GameMap = {
       facing: 'down',
       sprite: 'prof',
       name: 'タケモンはかせ',
-      lines: [
-        'おお、きたか！\nわしは タケモンはかせじゃ。',
-        'この せかいには\nタケモンと よばれる\nふしぎな いきものが いる。',
-        'きみに さいしょの あいぼうを\nわたしたいのじゃが……\nいま じゅんびちゅう なのじゃ。',
-        '（あいぼうえらびは\nつぎの アップデートで\nできるように なります）',
-      ],
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
     },
     {
       id: 'assistant',
@@ -392,10 +395,7 @@ const gym: GameMap = {
       facing: 'down',
       sprite: 'leader',
       name: 'ジムリーダー ライゾウ',
-      lines: [
-        'よく きたな！\nおれが この ジムの\nリーダー ライゾウだ！',
-        '……だが きみは まだ\nタケモンを もって いないな。\nあいぼうを つれて また こい！',
-      ],
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
     },
     {
       id: 'gym-trainer1',

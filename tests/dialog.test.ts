@@ -40,3 +40,34 @@ describe('wrapText（日本語の折り返し）', () => {
     expect(wrapText('あいうえ。お', 4)).toBe('あいうえ。\nお');
   });
 });
+
+describe('選択肢', () => {
+  it('最後のページでカーソルを動かして選ぶ', () => {
+    const d = new DialogController();
+    const onClose = vi.fn();
+    d.open({ pages: ['1', 'きめる？'], choices: ['はい', 'いいえ'], onClose });
+    expect(d.isChoosing).toBe(false);
+    d.next();
+    expect(d.isChoosing).toBe(true);
+    d.next(); // 選択中は A の「次へ」では閉じない
+    expect(d.isOpen).toBe(true);
+    d.moveCursor(1);
+    d.choose();
+    expect(onClose).toHaveBeenCalledWith(1);
+  });
+  it('キャンセルは最後の選択肢（いいえ）', () => {
+    const d = new DialogController();
+    const onClose = vi.fn();
+    d.open({ pages: ['きめる？'], choices: ['はい', 'いいえ'], onClose });
+    d.cancel();
+    expect(onClose).toHaveBeenCalledWith(1);
+  });
+  it('カーソルは端で反対側に回る', () => {
+    const d = new DialogController();
+    const states: number[] = [];
+    d.subscribe((s) => states.push(s.cursor));
+    d.open({ pages: ['?'], choices: ['A', 'B', 'C'] });
+    d.moveCursor(-1);
+    expect(states.at(-1)).toBe(2);
+  });
+});

@@ -4,7 +4,11 @@ import { DIR_VECTORS, Direction } from '../input/direction';
 import { PAD_AREA_HEIGHT, TILE_SIZE, WORLD_ZOOM } from '../config/layout';
 import { GameMap, MAPS, MapId, NpcDef, START_POSITION, tileAt } from '../world/maps';
 import { TILES } from '../world/tiles';
-import { dialog } from '../ui/dialog';
+import { dialog, say } from '../ui/dialog';
+import { EventContext, NPC_SCRIPTS } from '../world/events';
+import { gameState } from '../state/gameState';
+import { SPECIES } from '../data/takemon';
+import type { StarterSceneData } from './StarterScene';
 
 const STEP_MS = 180;
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
@@ -32,6 +36,8 @@ export class WorldScene extends Phaser.Scene {
   private facing: Direction = 'down';
   private moving = false;
   private warping = false;
+  /** イベント（会話や相棒選び）の最中 */
+  private busy = false;
   private stepCount = 0;
 
   constructor() {
@@ -46,6 +52,7 @@ export class WorldScene extends Phaser.Scene {
     this.facing = start.facing;
     this.moving = false;
     this.warping = false;
+    this.busy = false;
     this.npcs = [];
   }
 
@@ -94,14 +101,16 @@ export class WorldScene extends Phaser.Scene {
   }
 
   update(): void {
-    if (this.warping || dialog.isOpen) return;
+    if (this.warping || this.busy || dialog.isOpen) return;
 
     if (controls.consume('A') && !this.moving) {
       this.interact();
       return;
     }
-    if (controls.consume('B')) {
-      // メニューは M9 で実装
+    if (controls.consume('B') && !this.moving) {
+      // メニューは M9 で実装。いまは手持ちを表示するだけ
+      const party = gameState.party.map((t) => `${SPECIES[t.species].name} Lv${t.level}`);
+      this.game.events.emit('ui:toast', party.length ? `てもち： ${party.join('、')}` : 'まだ タケモンを もっていない');
     }
 
     if (this.moving) return;
@@ -115,6 +124,13 @@ export class WorldScene extends Phaser.Scene {
     const nx = this.tileX + v.x;
     const ny = this.tileY + v.y;
     if (!this.isWalkable(nx, ny)) return;
+
+    // 条件を満たすまで通れない出口
+    const gate = this.map.warps.find((w) => w.x === nx && w.y === ny && w.requires && !gameState.has(w.requires));
+    if (gate) {
+      this.runEvent(() => say(gate.blockedLines ?? ['いまは さきへ すすめない。']));
+      return;
+    }
 
     this.moving = true;
     this.tileX = nx;
@@ -166,18 +182,40 @@ export class WorldScene extends Phaser.Scene {
 
     const npc = this.npcs.find((n) => n.def.x === tx && n.def.y === ty);
     if (npc) {
-      const original = npc.def.facing;
-      setFacingTexture(npc.sprite, npc.def.sprite, OPPOSITE[this.facing]);
-      dialog.open({
-        pages: npc.def.lines,
-        speaker: npc.def.name,
-        onClose: () => setFacingTexture(npc.sprite, npc.def.sprite, original),
+      const { def } = npc;
+      setFacingTexture(npc.sprite, def.sprite, OPPOSITE[this.facing]);
+      const script = NPC_SCRIPTS[def.id];
+      this.runEvent(async () => {
+        if (script) await script(this.eventContext(), def.name);
+        else await say(def.lines, def.name);
+        setFacingTexture(npc.sprite, def.sprite, def.facing);
       });
       return;
     }
 
     const sign = this.map.signs.find((s) => s.x === tx && s.y === ty);
-    if (sign) dialog.open({ pages: sign.lines });
+    if (sign) this.runEvent(() => say(sign.lines));
+  }
+
+  /** イベントが終わるまで主人公を動かさない */
+  private runEvent(event: () => Promise<void>): void {
+    this.busy = true;
+    event()
+      .catch((e) => console.error(e))
+      .finally(() => {
+        this.busy = false;
+        controls.reset();
+      });
+  }
+
+  private eventContext(): EventContext {
+    return {
+      chooseStarter: () =>
+        new Promise((resolve) => {
+          const data: StarterSceneData = { onDone: resolve };
+          this.scene.launch('StarterScene', data);
+        }),
+    };
   }
 
   private isWalkable(x: number, y: number): boolean {

@@ -15,10 +15,12 @@ describe('computeGameHeight（画面の縦の長さ）', () => {
 
 describe('ドット絵データ', () => {
   for (const [key, art] of Object.entries(SPRITES)) {
-    it(`${key} は 16×16 で色の定義もそろっている`, () => {
+    // タケモンは 32×32、それ以外（人・タイル）は 16×16
+    const size = key.startsWith('takemon-') ? 32 : 16;
+    it(`${key} は ${size}×${size} で色の定義もそろっている`, () => {
       expect(validatePixelArt(art)).toBeNull();
-      expect(art.rows.length).toBe(16);
-      expect(art.rows[0].length).toBe(16);
+      expect(art.rows.length).toBe(size);
+      expect(art.rows[0].length).toBe(size);
     });
   }
 });

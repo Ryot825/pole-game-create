@@ -33,6 +33,7 @@ export class UIScene extends Phaser.Scene {
   private mapName?: Phaser.GameObjects.Container;
   private mapNameText?: Phaser.GameObjects.Text;
   private mapNameBg?: Phaser.GameObjects.Graphics;
+  private lastDir: Direction | null = null;
 
   constructor() {
     super('UIScene');
@@ -68,6 +69,16 @@ export class UIScene extends Phaser.Scene {
     this.game.events.on('ui:toast', this.showToast, this);
 
     this.dialogBox = new DialogBox(this, padTop, width);
+    // 会話ウィンドウ・選択肢はタップでも進められる
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (!dialog.isOpen || !this.dialogBox || p.y >= padTop) return;
+      const i = this.dialogBox.choiceAt(p.x, p.y);
+      if (i >= 0) dialog.choose(i);
+      else if (!dialog.isChoosing) {
+        controls.buttonDown('A');
+        controls.buttonUp('A');
+      }
+    });
 
     // マップに入ったときの地名表示
     const nameBg = (this.mapNameBg = this.add.graphics());
@@ -82,12 +93,26 @@ export class UIScene extends Phaser.Scene {
   update(_time: number, delta: number): void {
     if (!this.dialogBox) return;
     this.dialogBox.update(delta);
+    const dir = controls.direction;
+    const newDir = dir !== this.lastDir ? dir : null;
+    this.lastDir = dir;
     if (!dialog.isOpen) return;
-    // 会話中は A / B で文字送り・ページ送り
-    if (controls.consume('A') || controls.consume('B')) {
-      if (this.dialogBox.isTyping) this.dialogBox.finishTyping();
-      else dialog.next();
+
+    const a = controls.consume('A');
+    const b = !a && controls.consume('B');
+    if (this.dialogBox.isTyping) {
+      // 文字送り中は A / B で一気に表示
+      if (a || b) this.dialogBox.finishTyping();
+      return;
     }
+    if (dialog.isChoosing && this.dialogBox.showingChoices) {
+      if (newDir === 'up') dialog.moveCursor(-1);
+      if (newDir === 'down') dialog.moveCursor(1);
+      if (a) dialog.choose();
+      if (b) dialog.cancel();
+      return;
+    }
+    if (a || b) dialog.next();
   }
 
   private showMapName(name: string): void {
