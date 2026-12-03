@@ -7,6 +7,8 @@ export type StoryFlag =
   | 'gotStarter' // はかせから あいぼうを もらった
   | 'beatRouteTrainer1'
   | 'beatRouteTrainer2'
+  | 'beatGymTrainer1'
+  | 'beatGymTrainer2'
   | 'beatGymLeader1' // ジムリーダーに 1 回目 勝った
   | 'beatGymLeader2'; // 2 回目 勝った（ゲームクリア）
 
@@ -63,6 +65,9 @@ export class GameState {
     this.healParty();
     return lost;
   }
+
+  /** 持っているバッジ */
+  badges: string[] = [];
 
   /** あいぼうを受け取る（Lv5 で、たけボール 5 こ つき） */
   receiveStarter(speciesId: string): TakemonInstance {

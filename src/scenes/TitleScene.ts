@@ -50,7 +50,7 @@ export class TitleScene extends Phaser.Scene {
     this.tweens.add({ targets: prompt, alpha: 0.2, duration: 700, yoyo: true, repeat: -1 });
 
     this.add
-      .text(width / 2, viewH * 0.79, 'v0.5 そだてる版', { fontFamily: FONT_FAMILY, fontSize: '24px', color: '#8fb08a' })
+      .text(width / 2, viewH * 0.79, 'v0.6 ジム版', { fontFamily: FONT_FAMILY, fontSize: '24px', color: '#8fb08a' })
       .setOrigin(0.5)
       .setResolution(2);
 

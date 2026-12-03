@@ -21,9 +21,20 @@ export const ENCOUNTERS: Partial<Record<MapId, EncounterSlot[]>> = {
   ],
 };
 
+/** ジムリーダーに 1 回勝ったあと（つよい タケモンが出る） */
+export const ENCOUNTERS_AFTER_GYM1: Partial<Record<MapId, EncounterSlot[]>> = {
+  route1: [
+    { species: 'koromon', weight: 25, minLevel: 9, maxLevel: 12 },
+    { species: 'happane', weight: 25, minLevel: 10, maxLevel: 13 },
+    { species: 'shizukumo', weight: 20, minLevel: 10, maxLevel: 13 },
+    { species: 'hinotake', weight: 15, minLevel: 11, maxLevel: 14 },
+    { species: 'piritake', weight: 15, minLevel: 11, maxLevel: 14 },
+  ],
+};
+
 /** 1 歩ぶんの出現判定。出なければ null */
-export function rollEncounter(mapId: MapId, rng: () => number): { species: string; level: number } | null {
-  const table = ENCOUNTERS[mapId];
+export function rollEncounter(mapId: MapId, rng: () => number, strong = false): { species: string; level: number } | null {
+  const table = (strong ? ENCOUNTERS_AFTER_GYM1 : ENCOUNTERS)[mapId];
   if (!table || rng() >= ENCOUNTER_RATE) return null;
   const total = table.reduce((s, e) => s + e.weight, 0);
   let r = rng() * total;

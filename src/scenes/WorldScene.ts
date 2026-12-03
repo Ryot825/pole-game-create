@@ -13,6 +13,8 @@ import type { BattleSceneData } from './BattleScene';
 import { rollEncounter } from '../world/encounters';
 import { calcStats, createTakemon } from '../state/takemon';
 import type { BattleResult } from '../battle/engine';
+import { TRAINERS, TrainerDef } from '../data/trainers';
+import type { TakemonInstance } from '../state/takemon';
 
 const STEP_MS = 180;
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
@@ -29,6 +31,9 @@ export interface WorldSceneData {
 interface Npc {
   def: NpcDef;
   sprite: Phaser.GameObjects.Sprite;
+  /** いまいるマス（トレーナーは歩いてくるので def の位置から変わる） */
+  x: number;
+  y: number;
 }
 
 /** 街・草むら・建物の中を歩くマップ画面 */
@@ -79,7 +84,7 @@ export class WorldScene extends Phaser.Scene {
 
     for (const def of map.npcs) {
       const sprite = this.add.sprite(0, 0, `${def.sprite}-down`).setPosition(...center(def.x, def.y));
-      const npc = { def, sprite };
+      const npc = { def, sprite, x: def.x, y: def.y };
       setFacingTexture(sprite, def.sprite, def.facing);
       this.npcs.push(npc);
     }
@@ -184,39 +189,111 @@ export class WorldScene extends Phaser.Scene {
     }
     if (warp) return;
 
+    // トレーナーと目が合ったら勝負
+    if (gameState.canFight) {
+      const spotter = this.npcs.find((n) => this.canSeePlayer(n));
+      if (spotter) {
+        this.runEvent(() => this.trainerEncounter(spotter, true));
+        return;
+      }
+    }
+
     // 草むらで野生のタケモンが出る
     const ch = tileAt(this.map, this.tileX, this.tileY);
     if (ch && TILES[ch].tallGrass && gameState.canFight) {
-      const found = rollEncounter(this.map.id, Math.random);
+      const found = rollEncounter(this.map.id, Math.random, gameState.has('beatGymLeader1'));
       if (found) this.startBattle(createTakemon(found.species, found.level));
     }
   }
 
-  private startBattle(enemy: ReturnType<typeof createTakemon>): void {
-    this.busy = true;
+  /** 野生のタケモンとのバトルを始める */
+  startBattle(enemy: TakemonInstance): void {
+    this.runEvent(async () => {
+      await this.battle([enemy], 'wild');
+    });
+  }
+
+  /** バトル画面を開き、結果を返す。負けたら回復センターへ戻す */
+  private battle(enemies: TakemonInstance[], kind: 'wild' | 'trainer', trainer?: TrainerDef): Promise<BattleResult> {
     controls.reset();
     const cam = this.cameras.main;
     cam.flash(150, 255, 255, 255);
     this.time.delayedCall(180, () => cam.flash(150, 255, 255, 255));
-    this.time.delayedCall(420, () => {
-      const data: BattleSceneData = { enemy, kind: 'wild', onEnd: (r) => this.onBattleEnd(r) };
-      this.scene.launch('BattleScene', data);
-      this.scene.pause();
+    return new Promise((resolve) => {
+      this.time.delayedCall(420, () => {
+        const data: BattleSceneData = {
+          enemies,
+          kind,
+          trainer,
+          onEnd: (result) => {
+            this.scene.resume();
+            controls.reset();
+            if (result === 'lose') this.blackout();
+            else this.cameras.main.fadeIn(250);
+            resolve(result);
+          },
+        };
+        this.scene.launch('BattleScene', data);
+        this.scene.pause();
+      });
     });
   }
 
-  private onBattleEnd(result: BattleResult): void {
-    this.scene.resume();
-    controls.reset();
-    if (result !== 'lose') {
-      this.busy = false;
-      this.cameras.main.fadeIn(250);
-      return;
-    }
-    // 全滅：最後に使った回復センターへ戻る
+  /** 全滅：最後に使った回復センターへ戻る */
+  private blackout(): void {
     const lost = gameState.blackout();
     const r = gameState.respawn;
     this.scene.restart({ mapId: r.mapId, x: r.x, y: r.y, facing: r.facing, afterBlackout: lost } as WorldSceneData);
+  }
+
+  private trainerOf(n: Npc): TrainerDef | undefined {
+    return n.def.trainer ? TRAINERS[n.def.trainer] : undefined;
+  }
+
+  /** トレーナーの視線の先に主人公がいるか */
+  private canSeePlayer(n: Npc): boolean {
+    const tr = this.trainerOf(n);
+    if (!tr || tr.sight <= 0 || gameState.has(tr.flag)) return false;
+    const v = DIR_VECTORS[n.def.facing];
+    for (let k = 1; k <= tr.sight; k++) {
+      const x = n.x + v.x * k;
+      const y = n.y + v.y * k;
+      if (x === this.tileX && y === this.tileY) return true;
+      const ch = tileAt(this.map, x, y);
+      if (ch === undefined || TILES[ch].blocking || this.npcs.some((o) => o.x === x && o.y === y)) return false;
+    }
+    return false;
+  }
+
+  /** トレーナーとの勝負（walk: 主人公の前まで歩いてくる） */
+  private async trainerEncounter(n: Npc, walk: boolean): Promise<void> {
+    const tr = this.trainerOf(n)!;
+    const mark = this.add
+      .text(n.sprite.x, n.sprite.y - 14, '！', { fontFamily: 'sans-serif', fontSize: '14px', color: '#d83a3a', fontStyle: 'bold', backgroundColor: '#ffffff' })
+      .setOrigin(0.5, 1)
+      .setResolution(8)
+      .setDepth(10000);
+    await new Promise((r) => this.time.delayedCall(700, r));
+    mark.destroy();
+
+    if (walk) {
+      const v = DIR_VECTORS[n.def.facing];
+      while (Math.abs(this.tileX - n.x) + Math.abs(this.tileY - n.y) > 1) {
+        n.x += v.x;
+        n.y += v.y;
+        await new Promise<void>((resolve) =>
+          this.tweens.add({ targets: n.sprite, x: center(n.x, n.y)[0], y: center(n.x, n.y)[1], duration: STEP_MS, onUpdate: () => this.sortDepth(), onComplete: () => resolve() }),
+        );
+      }
+      this.setFacing(OPPOSITE[n.def.facing]);
+    }
+    await say(tr.intro, tr.name);
+    await this.battleTrainer(tr.id);
+  }
+
+  private battleTrainer(id: string): Promise<BattleResult> {
+    const tr = TRAINERS[id];
+    return this.battle(tr.team.map((t) => createTakemon(t.species, t.level)), 'trainer', tr);
   }
 
   /** 目の前の人や看板を調べる */
@@ -231,15 +308,18 @@ export class WorldScene extends Phaser.Scene {
       ty += v.y;
     }
 
-    const npc = this.npcs.find((n) => n.def.x === tx && n.def.y === ty);
+    const npc = this.npcs.find((n) => n.x === tx && n.y === ty);
     if (npc) {
       const { def } = npc;
       setFacingTexture(npc.sprite, def.sprite, OPPOSITE[this.facing]);
       const script = NPC_SCRIPTS[def.id];
+      const tr = this.trainerOf(npc);
       this.runEvent(async () => {
-        if (script) await script(this.eventContext(), def.name);
+        if (tr && !gameState.has(tr.flag) && gameState.canFight) await this.trainerEncounter(npc, false);
+        else if (tr) await say(gameState.has(tr.flag) ? tr.after : def.lines, def.name);
+        else if (script) await script(this.eventContext(), def.name);
         else await say(def.lines, def.name);
-        setFacingTexture(npc.sprite, def.sprite, def.facing);
+        if (npc.sprite.active) setFacingTexture(npc.sprite, def.sprite, def.facing);
       });
       return;
     }
@@ -266,13 +346,32 @@ export class WorldScene extends Phaser.Scene {
           const data: StarterSceneData = { onDone: resolve };
           this.scene.launch('StarterScene', data);
         }),
+      battleTrainer: (id) => this.battleTrainer(id),
+      leaveGym: () =>
+        new Promise((resolve) => {
+          this.warping = true;
+          this.cameras.main.fadeOut(400, 0, 0, 0);
+          this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+            this.scene.restart({ mapId: 'town2', x: 10, y: 5, facing: 'down' } as WorldSceneData);
+            resolve();
+          });
+        }),
+      ending: () =>
+        new Promise((resolve) => {
+          this.warping = true;
+          this.cameras.main.fadeOut(800, 255, 255, 255);
+          this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+            this.scene.start('EndingScene');
+            resolve();
+          });
+        }),
     };
   }
 
   private isWalkable(x: number, y: number): boolean {
     const ch = tileAt(this.map, x, y);
     if (ch === undefined || TILES[ch].blocking) return false;
-    return !this.npcs.some((n) => n.def.x === x && n.def.y === y);
+    return !this.npcs.some((n) => n.x === x && n.y === y);
   }
 
   private setFacing(dir: Direction): void {

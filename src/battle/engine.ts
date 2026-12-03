@@ -14,7 +14,8 @@ export type BattleEvent =
   | { type: 'hp'; side: Side; hp: number; maxHp: number }
   | { type: 'faint'; side: Side }
   | { type: 'ball'; shakes: number; caught: boolean }
-  | { type: 'sendOut'; partyIndex: number };
+  | { type: 'sendOut'; partyIndex: number }
+  | { type: 'enemyOut' };
 
 export type PlayerAction =
   | { type: 'move'; index: number }
@@ -68,7 +69,11 @@ export interface BattleOptions {
  * turn() などは、その結果起きたことを BattleEvent の配列で返す。
  */
 export class Battle {
-  readonly enemy: Fighter;
+  enemy!: Fighter;
+  /** 相手の何体目が戦っているか */
+  enemyIndex = 0;
+  /** 相手のタケモンが倒れた（経験値を渡したら false に戻す） */
+  enemyFainted = false;
   player!: Fighter;
   playerIndex = 0;
   result: BattleResult | null = null;
@@ -81,11 +86,12 @@ export class Battle {
 
   constructor(
     readonly party: TakemonInstance[],
-    enemy: TakemonInstance,
+    readonly enemies: TakemonInstance[],
     private opts: BattleOptions,
   ) {
+    if (enemies.length === 0) throw new Error('相手のタケモンがいません');
     this.rng = opts.rng ?? Math.random;
-    this.enemy = this.fighter(enemy);
+    this.enemy = this.fighter(enemies[0]);
     const first = party.findIndex((t) => t.hp > 0);
     if (first < 0) throw new Error('戦えるタケモンがいません');
     this.setPlayer(first);
@@ -138,6 +144,23 @@ export class Battle {
     return [
       { type: 'sendOut', partyIndex },
       { type: 'text', text: `ゆけっ！ ${this.name('player')}！` },
+    ];
+  }
+
+  /** トレーナー戦で、次に出てくる相手のタケモンがいるか */
+  get enemyHasNext(): boolean {
+    return this.enemies.slice(this.enemyIndex + 1).some((t) => t.hp > 0);
+  }
+
+  /** 相手が次のタケモンを出す */
+  sendNextEnemy(trainerName: string): BattleEvent[] {
+    const next = this.enemies.findIndex((t, i) => i > this.enemyIndex && t.hp > 0);
+    if (next < 0) return [];
+    this.enemyIndex = next;
+    this.enemy = this.fighter(this.enemies[next]);
+    return [
+      { type: 'text', text: `${trainerName}は\n${SPECIES[this.enemy.mon.species].name}を くりだして きた！` },
+      { type: 'enemyOut' },
     ];
   }
 
@@ -273,7 +296,8 @@ export class Battle {
       ev.push({ type: 'faint', side: foeSide });
       ev.push({ type: 'text', text: `${this.name(foeSide)}は たおれた！` });
       if (foeSide === 'enemy') {
-        this.result = 'win';
+        this.enemyFainted = true;
+        if (!this.enemyHasNext) this.result = 'win';
       } else if (this.party.some((t) => t.hp > 0)) {
         this.needSwitch = true;
       } else {
@@ -292,6 +316,16 @@ export class Battle {
   private pickEnemyMove(): string {
     const usable = this.enemy.mon.moves.filter((m) => m.pp > 0);
     if (usable.length === 0) return STRUGGLE;
+    // トレーナーは 7 割の確率で、いちばん効きそうな技を選ぶ
+    if (this.opts.kind === 'trainer' && this.rng() < 0.7) {
+      const foeType = SPECIES[this.player.mon.species].type;
+      const myType = SPECIES[this.enemy.mon.species].type;
+      const score = (id: string) => {
+        const m = MOVES[id];
+        return m.power * typeEffectiveness(m.type, foeType) * (m.type === myType ? 1.5 : 1);
+      };
+      return usable.reduce((best, m) => (score(m.id) > score(best.id) ? m : best)).id;
+    }
     return usable[Math.floor(this.rng() * usable.length)].id;
   }
 

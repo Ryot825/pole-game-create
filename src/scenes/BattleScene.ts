@@ -11,10 +11,13 @@ import { addExp, evolve, expProgress, expReward, pendingEvolution, replaceMove, 
 import { ask, dialog, say } from '../ui/dialog';
 import { ButtonGrid, GridItem } from '../ui/ButtonGrid';
 import { controls } from '../input/Controls';
+import type { TrainerDef } from '../data/trainers';
 
 export interface BattleSceneData {
-  enemy: TakemonInstance;
+  enemies: TakemonInstance[];
   kind: 'wild' | 'trainer';
+  /** トレーナー戦の相手 */
+  trainer?: TrainerDef;
   onEnd: (result: BattleResult) => void;
 }
 
@@ -40,6 +43,7 @@ export class BattleScene extends Phaser.Scene {
   private info!: Record<Side, InfoBox>;
   private menu?: ButtonGrid;
   private viewH = 0;
+  private trainerSprite?: Phaser.GameObjects.Image;
 
   constructor() {
     super('BattleScene');
@@ -54,7 +58,7 @@ export class BattleScene extends Phaser.Scene {
     const { width, height } = this.scale;
     this.viewH = height - PAD_AREA_HEIGHT;
     this.cameras.main.setViewport(0, 0, width, this.viewH);
-    this.battle = new Battle(gameState.party, this.data_.enemy, {
+    this.battle = new Battle(gameState.party, this.data_.enemies, {
       kind: this.data_.kind,
       playerName: PLAYER_NAME,
       bag: gameState.bag,
@@ -93,6 +97,16 @@ export class BattleScene extends Phaser.Scene {
     const panel = this.add.graphics();
     panel.fillStyle(0x222034, 1).fillRect(0, this.viewH - 262, width, 262);
 
+    const tr = this.data_.trainer;
+    if (tr) {
+      this.trainerSprite = this.add
+        .image(this.homes.enemy.x, this.homes.enemy.y, `${tr.sprite}-down`)
+        .setOrigin(0.5, 1)
+        .setScale(9);
+      this.sprites.enemy.setVisible(false);
+      this.info.enemy.name.parentContainer?.setVisible(false);
+    }
+
     this.cameras.main.fadeIn(300);
     this.run().catch((e) => console.error(e));
   }
@@ -106,14 +120,26 @@ export class BattleScene extends Phaser.Scene {
     this.sprites.player.setVisible(false);
     this.info.player.name.parentContainer?.setVisible(false);
     await this.wait(300);
-    await say([`あっ！ ${b.name('enemy')}が\nとびだして きた！`]);
+    const tr = this.data_.trainer;
+    if (tr) {
+      await say([`${tr.name}が\nしょうぶを しかけて きた！`]);
+      await this.tween({ targets: this.trainerSprite, x: this.scale.width + 120, duration: 400 });
+      await say([`${tr.name}は\n${SPECIES[b.enemy.mon.species].name}を くりだした！`]);
+      await this.enemyOut();
+    } else {
+      await say([`あっ！ ${b.name('enemy')}が\nとびだして きた！`]);
+    }
     await this.sendOut();
 
     while (!b.result) {
       const action = await this.chooseAction();
       if (!action) continue;
       await this.play(b.turn(action));
-      if (b.result === 'win') await this.awardExp();
+      if (b.enemyFainted) {
+        await this.awardExp();
+        b.enemyFainted = false;
+        if (!b.result && tr) await this.play(b.sendNextEnemy(tr.name));
+      }
       if (b.needSwitch) {
         const idx = await this.chooseParty(true);
         await this.play(b.sendOutAfterFaint(idx));
@@ -128,6 +154,17 @@ export class BattleScene extends Phaser.Scene {
       const where = gameState.addTakemon(this.battle.caught);
       if (where === 'box') await say([`てもちが いっぱいなので\n${name}は ボックスに おくられた！`]);
       else await say([`${name}が なかまに くわわった！`]);
+    }
+    const tr = this.data_.trainer;
+    if (result === 'win' && tr && this.trainerSprite) {
+      // 負けたトレーナーが もどってくる
+      this.trainerSprite.setX(this.scale.width + 120);
+      await this.tween({ targets: this.trainerSprite, x: this.homes.enemy.x, duration: 400 });
+      await say([`${tr.name}との\nしょうぶに かった！`]);
+      await say(tr.defeat, tr.name);
+      gameState.money += tr.reward;
+      gameState.set(tr.flag);
+      await say([`${PLAYER_NAME}は しょうきんとして\n${tr.reward}えん てにいれた！`]);
     }
     if (result === 'win' || result === 'caught') await this.evolveParty();
     controls.reset();
@@ -314,8 +351,22 @@ export class BattleScene extends Phaser.Scene {
         case 'sendOut':
           await this.sendOut(true);
           break;
+        case 'enemyOut':
+          await this.enemyOut();
+          break;
       }
     }
+  }
+
+  /** 相手のタケモンが出てくる */
+  private async enemyOut(): Promise<void> {
+    const s = this.sprites.enemy;
+    const h = this.homes.enemy;
+    s.setTexture(`takemon-${this.battle.enemy.mon.species}`);
+    this.refreshInfo('enemy', true);
+    this.info.enemy.name.parentContainer?.setVisible(true);
+    s.setPosition(h.x, h.y).setAlpha(1).setVisible(true).setScale(0);
+    await this.tween({ targets: s, scale: h.scale, duration: 300, ease: 'Back.easeOut' });
   }
 
   private async sendOut(silent = false): Promise<void> {

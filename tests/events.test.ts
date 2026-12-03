@@ -3,6 +3,17 @@ import { NPC_SCRIPTS } from '../src/world/events';
 import { gameState, newGame } from '../src/state/gameState';
 import { dialog } from '../src/ui/dialog';
 import { MAPS } from '../src/world/maps';
+import type { EventContext } from '../src/world/events';
+
+function ctxOf(over: Partial<EventContext> = {}): EventContext {
+  return {
+    chooseStarter: async () => 'rikumon',
+    battleTrainer: async () => 'win',
+    leaveGym: async () => {},
+    ending: async () => {},
+    ...over,
+  };
+}
 
 // 会話を自動で読み進める（選択肢は最初の項目）
 const seen: string[] = [];
@@ -20,7 +31,7 @@ describe('ストーリーのイベント', () => {
 
   it('はかせから あいぼうを もらえる', async () => {
     let asked = 0;
-    await NPC_SCRIPTS.prof({ chooseStarter: async () => (asked++, 'ritsumon') }, 'はかせ');
+    await NPC_SCRIPTS.prof(ctxOf({ chooseStarter: async () => (asked++, 'ritsumon') }), 'はかせ');
     expect(asked).toBe(1);
     expect(gameState.party[0].species).toBe('ritsumon');
     expect(gameState.party[0].level).toBe(5);
@@ -31,21 +42,50 @@ describe('ストーリーのイベント', () => {
   });
 
   it('2 回目に話しかけても もう 1 体は もらえない', async () => {
-    const ctx = { chooseStarter: async () => 'rikumon' };
+    const ctx = ctxOf();
     await NPC_SCRIPTS.prof(ctx, 'はかせ');
     let asked = false;
-    await NPC_SCRIPTS.prof({ chooseStarter: async () => ((asked = true), 'ritsumon') }, 'はかせ');
+    await NPC_SCRIPTS.prof(ctxOf({ chooseStarter: async () => ((asked = true), 'ritsumon') }), 'はかせ');
     expect(asked).toBe(false);
     expect(gameState.party).toHaveLength(1);
   });
 
   it('おかあさんの セリフが あいぼうを もらうと かわる', async () => {
-    await NPC_SCRIPTS.mom({ chooseStarter: async () => 'rikumon' }, 'おかあさん');
+    await NPC_SCRIPTS.mom(ctxOf({ chooseStarter: async () => 'rikumon' }), 'おかあさん');
     expect(seen.join()).toContain('けんきゅうじょ');
     seen.length = 0;
     gameState.receiveStarter('rikumon');
-    await NPC_SCRIPTS.mom({ chooseStarter: async () => 'rikumon' }, 'おかあさん');
+    await NPC_SCRIPTS.mom(ctxOf({ chooseStarter: async () => 'rikumon' }), 'おかあさん');
     expect(seen.join()).toContain('りくもん');
+  });
+
+  it('ジムリーダーには 2 回 勝つと エンディング', async () => {
+    gameState.receiveStarter('rikumon');
+    const fought: string[] = [];
+    let left = 0;
+    let ended = 0;
+    const ctx = ctxOf({
+      battleTrainer: async (id) => (fought.push(id), 'win'),
+      leaveGym: async () => void left++,
+      ending: async () => void ended++,
+    });
+    await NPC_SCRIPTS['gym-leader'](ctx, 'ライゾウ');
+    // 1 回目の勝利フラグは バトル画面が立てるので ここで立てる
+    expect(fought).toEqual(['gym-leader-1']);
+    expect(left).toBe(1);
+    expect(ended).toBe(0);
+    gameState.set('beatGymLeader1');
+    await NPC_SCRIPTS['gym-leader'](ctx, 'ライゾウ');
+    expect(fought).toEqual(['gym-leader-1', 'gym-leader-2']);
+    expect(gameState.badges).toContain('たけのこバッジ');
+    expect(ended).toBe(1);
+  });
+
+  it('ジムリーダーに 負けたら 外に 出されない', async () => {
+    gameState.receiveStarter('rikumon');
+    let left = 0;
+    await NPC_SCRIPTS['gym-leader'](ctxOf({ battleTrainer: async () => 'lose', leaveGym: async () => void left++ }), 'ライゾウ');
+    expect(left).toBe(0);
   });
 
   it('村の北の出口は あいぼうを もらうまで 通れない', () => {

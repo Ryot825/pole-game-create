@@ -42,7 +42,7 @@ describe('Battle', () => {
   const setup = (rng: () => number, bag: Record<string, number> = {}) => {
     const party = [createTakemon('ritsumon', 5)];
     const enemy = createTakemon('koromon', 3);
-    return { party, enemy, battle: new Battle(party, enemy, { kind: 'wild', playerName: 'たけお', bag, rng }) };
+    return { party, enemy, battle: new Battle(party, [enemy], { kind: 'wild', playerName: 'たけお', bag, rng }) };
   };
 
   it('技を使うと相手の HP と自分の PP が減る', () => {
@@ -92,7 +92,7 @@ describe('Battle', () => {
 
   it('トレーナー戦ではボールも逃げるも使えない', () => {
     const party = [createTakemon('ritsumon', 5)];
-    const b = new Battle(party, createTakemon('koromon', 3), { kind: 'trainer', playerName: 'たけお', bag: { takeball: 1 }, rng: seq(0) });
+    const b = new Battle(party, [createTakemon('koromon', 3)], { kind: 'trainer', playerName: 'たけお', bag: { takeball: 1 }, rng: seq(0) });
     b.turn({ type: 'run' });
     b.turn({ type: 'item', itemId: 'takeball' });
     expect(b.result).toBeNull();
@@ -106,7 +106,7 @@ describe('Battle', () => {
 
   it('倒れたら次のタケモンを出せる', () => {
     const party = [createTakemon('ritsumon', 5), createTakemon('koromon', 5)];
-    const b = new Battle(party, createTakemon('koromon', 6), { kind: 'wild', playerName: 'たけお', bag: {}, rng: seq(0.1) });
+    const b = new Battle(party, [createTakemon('koromon', 6)], { kind: 'wild', playerName: 'たけお', bag: {}, rng: seq(0.1) });
     party[0].hp = 1;
     for (let i = 0; i < 5 && !b.needSwitch; i++) b.turn({ type: 'move', index: 1 });
     expect(b.needSwitch).toBe(true);
@@ -140,5 +140,32 @@ describe('野生の出現', () => {
     expect(rollEncounter('route1', seq(0.5))).toBeNull();
     expect(rollEncounter('route1', seq(0, 0, 0))).toEqual({ species: 'koromon', level: 2 });
     expect(rollEncounter('town1', seq(0))).toBeNull();
+  });
+});
+
+describe('トレーナー戦', () => {
+  it('相手が倒れると次のタケモンが出てきて、全員倒すと勝ち', () => {
+    const party = [createTakemon('ritsumon', 20)];
+    const enemies = [createTakemon('koromon', 2), createTakemon('hinotake', 2)];
+    const b = new Battle(party, enemies, { kind: 'trainer', playerName: 'たけお', bag: {}, rng: seq(0.5) });
+    enemies[0].hp = 1;
+    b.turn({ type: 'move', index: 0 });
+    expect(b.enemyFainted).toBe(true);
+    expect(b.result).toBeNull();
+    const ev = b.sendNextEnemy('ミニスカート アヤ');
+    expect(ev[0]).toMatchObject({ type: 'text' });
+    expect(b.enemy.mon).toBe(enemies[1]);
+    b.enemyFainted = false;
+    enemies[1].hp = 1;
+    b.turn({ type: 'move', index: 0 });
+    expect(b.result).toBe('win');
+  });
+
+  it('トレーナーは効果ばつぐんの技を選びやすい', () => {
+    const party = [createTakemon('rikumon', 5)];
+    const enemy = createTakemon('hinotake', 10); // ひのこ・なきごえ
+    const b = new Battle(party, [enemy], { kind: 'trainer', playerName: 'たけお', bag: {}, rng: seq(0.1) });
+    const ev = b.turn({ type: 'move', index: 1 });
+    expect(ev.some((e) => e.type === 'text' && e.text.includes('ひのこ'))).toBe(true);
   });
 });

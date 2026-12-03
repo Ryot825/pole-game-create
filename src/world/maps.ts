@@ -36,6 +36,8 @@ export interface NpcDef {
   name: string;
   /** 話しかけたときのセリフ（1 要素 = 1 ページ） */
   lines: string[];
+  /** トレーナー（trainers.ts の ID）。目が合うと勝負になる */
+  trainer?: string;
 }
 
 export interface SignDef {
@@ -299,8 +301,9 @@ const route1: GameMap = {
       y: 12,
       facing: 'right',
       sprite: 'boy',
-      name: 'たんけんしょうねん',
-      lines: ['きみも タケモントレーナー？\nいつか しょうぶ しようね！'],
+      name: 'たんけんしょうねん ユウタ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'route1-trainer1',
     },
     {
       id: 'route1-trainer2',
@@ -308,8 +311,9 @@ const route1: GameMap = {
       y: 24,
       facing: 'left',
       sprite: 'girl',
-      name: 'ミニスカート',
-      lines: ['くさむらを あるくと\nタケモンが とびだして くるわ。\nきを つけてね！'],
+      name: 'ミニスカート アヤ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'route1-trainer2',
     },
   ],
   signs: [
@@ -400,8 +404,9 @@ const gym: GameMap = {
       y: 5,
       facing: 'left',
       sprite: 'gymtrainer',
-      name: 'ジムトレーナー',
-      lines: ['リーダーに いどむなら\nまず おれたちを たおしてからだ！'],
+      name: 'ジムトレーナー ゴウ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'gym-trainer1',
     },
     {
       id: 'gym-trainer2',
@@ -409,8 +414,9 @@ const gym: GameMap = {
       y: 9,
       facing: 'right',
       sprite: 'gymtrainer',
-      name: 'ジムトレーナー',
-      lines: ['ほのおタイプの タケモンで\nあいてを する ぜ！'],
+      name: 'ジムトレーナー マイ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'gym-trainer2',
     },
   ],
   signs: [],

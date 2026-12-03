@@ -6,6 +6,7 @@ import { TitleScene } from './scenes/TitleScene';
 import { WorldScene } from './scenes/WorldScene';
 import { StarterScene } from './scenes/StarterScene';
 import { BattleScene } from './scenes/BattleScene';
+import { EndingScene } from './scenes/EndingScene';
 import { UIScene } from './scenes/UIScene';
 import { gameState } from './state/gameState';
 
@@ -27,7 +28,7 @@ const game = new Phaser.Game({
   },
   input: { activePointers: 4 },
   // UIScene は最後に置き、常にいちばん手前に描画する
-  scene: [BootScene, TitleScene, WorldScene, StarterScene, BattleScene, UIScene],
+  scene: [BootScene, TitleScene, WorldScene, StarterScene, BattleScene, EndingScene, UIScene],
 });
 
 // 動作確認（自動テスト）用に参照できるようにしておく
