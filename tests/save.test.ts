@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { gameState, newGame } from '../src/state/gameState';
-import { fromSaveData, loadGame, peekSave, saveGame, SAVE_KEY, SaveStorage, toSaveData } from '../src/state/save';
+import { fromSaveData, loadGame, peekSave, saveGame, SAVE_KEY, SaveStorage, toSaveData, safePosition } from '../src/state/save';
 import { createTakemon } from '../src/state/takemon';
+import { MAPS } from '../src/world/maps';
+import { TILES } from '../src/world/tiles';
 
 function memory(): SaveStorage & { data: Map<string, string> } {
   const data = new Map<string, string>();
@@ -121,5 +123,36 @@ describe('お金', () => {
   it('野生の タケモンに かつと レベル×100えん', async () => {
     const { wildMoney } = await import('../src/state/growth');
     expect(wildMoney(createTakemon('koromon', 3))).toBe(300);
+  });
+});
+
+describe('マップが かわった あとの つづきから', () => {
+  it('竹の 中に セーブして いたら ちかくの 立てる マスへ うごく', () => {
+    // むかしの 2ばんどうろの いずみ への みち（いまは 竹やぶ）
+    const p = safePosition({ mapId: 'route2', x: 13, y: 1, facing: 'up' });
+    expect(p.mapId).toBe('route2');
+    expect(['T', '~', 'S']).not.toContain(MAPS.route2.rows[p.y][p.x]);
+  });
+
+  it('fromSaveData でも なおる（そとの マスでも）', () => {
+    newGame();
+    gameState.party.push(createTakemon('rikumon', 5));
+    const data = toSaveData(gameState, { mapId: 'route2', x: 40, y: 3, facing: 'up' });
+    const r = fromSaveData(JSON.parse(JSON.stringify(data)))!;
+    const { x, y } = r.position;
+    expect(TILES[MAPS.route2.rows[y][x]].blocking).toBe(false);
+  });
+
+  it('立てる マスなら そのまま', () => {
+    expect(safePosition({ mapId: 'route2', x: 5, y: 10, facing: 'right' })).toEqual({ mapId: 'route2', x: 5, y: 10, facing: 'right' });
+  });
+
+  it('どの マップの どの マスでも 立てる マスが 見つかる', () => {
+    for (const [id, map] of Object.entries(MAPS)) {
+      map.rows.forEach((r, y) => [...r].forEach((_, x) => {
+        const p = safePosition({ mapId: id as keyof typeof MAPS, x, y, facing: 'down' });
+        expect(TILES[map.rows[p.y][p.x]].blocking, `${id} (${x},${y})`).toBe(false);
+      }));
+    }
   });
 });

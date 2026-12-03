@@ -4,6 +4,7 @@ import { SPECIES } from '../data/takemon';
 import { MOVES } from '../data/moves';
 import { ITEMS } from '../data/items';
 import { MAPS, MapId } from '../world/maps';
+import { TILES } from '../world/tiles';
 import type { Direction } from '../input/direction';
 
 export const SAVE_KEY = 'takemon-save-v1';
@@ -95,12 +96,12 @@ export function fromSaveData(raw: unknown): { state: GameState; position: SavePo
   s.bag = {};
   for (const [id, n] of Object.entries(d.bag ?? {})) if (id in ITEMS && Number.isInteger(n) && n > 0) s.bag[id] = n;
   s.money = Number.isFinite(d.money) ? Math.max(0, Math.floor(d.money)) : 0;
-  if (validPos(d.respawn)) s.respawn = d.respawn;
+  if (validPos(d.respawn)) s.respawn = safePosition(d.respawn);
   if (d.starter === 'rikumon' || d.starter === 'ritsumon') s.starter = d.starter;
   s.badges = Array.isArray(d.badges) ? d.badges.filter((b) => typeof b === 'string') : [];
   // ライゾウを 2 回 たおす 時代の セーブ：1 回 かっていれば たけのこバッジを わたす
   if (s.has('beatGymLeader1') && !s.badges.includes('たけのこバッジ')) s.badges.push('たけのこバッジ');
-  return { state: s, position: d.position };
+  return { state: s, position: safePosition(d.position) };
 }
 
 /** いまの状態を端末に保存する（成功したら true） */
@@ -134,4 +135,39 @@ export function loadGame(storage = defaultStorage()): SavePosition | null {
   if (!loaded) return null;
   replaceGameState(loaded.state);
   return loaded.position;
+}
+
+/** その マスに 立てるか（通れる タイル・人や 出口の 上ではない） */
+function standable(mapId: MapId, x: number, y: number): boolean {
+  const map = MAPS[mapId];
+  const ch = map.rows[y]?.[x];
+  if (ch === undefined || !TILES[ch] || TILES[ch].blocking) return false;
+  return !map.npcs.some((n) => n.x === x && n.y === y) && !map.warps.some((w) => w.x === x && w.y === y);
+}
+
+/**
+ * マップの かたちが かわって、セーブした 場所が 竹や 水の 中に なったときは
+ * いちばん ちかい 立てる マスへ うごかす
+ */
+export function safePosition(pos: SavePosition): SavePosition {
+  if (standable(pos.mapId, pos.x, pos.y)) return pos;
+  const map = MAPS[pos.mapId];
+  const h = map.rows.length;
+  const w = map.rows[0].length;
+  const sx = Math.min(Math.max(pos.x, 0), w - 1);
+  const sy = Math.min(Math.max(pos.y, 0), h - 1);
+  const seen = new Set([`${sx},${sy}`]);
+  const q: [number, number][] = [[sx, sy]];
+  while (q.length) {
+    const [x, y] = q.shift()!;
+    if (standable(pos.mapId, x, y)) return { ...pos, x, y };
+    for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= w || ny >= h || seen.has(`${nx},${ny}`)) continue;
+      seen.add(`${nx},${ny}`);
+      q.push([nx, ny]);
+    }
+  }
+  return pos;
 }
