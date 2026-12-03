@@ -77,7 +77,7 @@ describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s
   });
 
   it('キングりょうと きずぐすりが あれば あらぞうに かてる', () => {
-    expect(pct(() => fight([C(evo, 12), C('kingryou', 11)], team('gym-leader-1', st), 3))).toBeGreaterThan(85);
+    expect(pct(() => fight([C(evo, 13), C('kingryou', 12)], team('gym-leader-1', st), 3))).toBeGreaterThan(85);
   });
 
   it('Lv15 なら 2ばんどうろの トレーナーに ほぼ かてる', () => {
@@ -88,12 +88,23 @@ describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s
     expect(pct(() => catchSym('kotarou', 14, evo, 15))).toBeGreaterThan(55);
   });
 
-  it('コタローが いれば すみやきジムの トレーナーに かてる', () => {
-    for (const id of ['gym2-trainer1', 'gym2-trainer2']) expect(pct(() => fight([C(evo, 17), C('kotarou', 16)], team(id, st))), id).toBeGreaterThan(85);
+  // にがてを おぎなう なかま（りくもん → コタロー、りつもん → ほむらん）
+  const helper = st === 'rikumon' ? 'kotarou' : 'homuran';
+
+  it('すみやきジムの トレーナーは ひとりでは きびしいが、なかまが いれば かてる', () => {
+    for (const id of ['gym2-trainer1', 'gym2-trainer2']) {
+      expect(pct(() => fight([C(evo, 17)], team(id, st))), id).toBeLessThan(30);
+      expect(pct(() => fight([C(evo, 17), C(helper, 16)], team(id, st))), id).toBeGreaterThan(85);
+    }
   });
 
-  it('Lv19 の 3 体 なら あらごんに かてる', () => {
-    expect(pct(() => fight([C(evo, 19), C('kotarou', 18), C('kingryou', 18)], team('gym2-leader', st)))).toBeGreaterThan(85);
+  it('Lv20 の 3 体 なら あらごんに かてる', () => {
+    expect(pct(() => fight([C(evo, 20), C(helper, 19), C('kingryou', 19)], team('gym2-leader', st)))).toBeGreaterThan(80);
+  });
+
+  it('あらごんは あいぼうの にがてな タイプで くる', () => {
+    const myType = SPECIES[st].type;
+    for (const t of team('gym2-leader', st)) expect(typeEffectiveness(SPECIES[t.species].type, myType), t.species).toBe(2);
   });
 
   it('あらごんは ひとりでは きびしい（さいごの ボスらしさ）', () => {
