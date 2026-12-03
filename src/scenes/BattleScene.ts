@@ -7,7 +7,8 @@ import { ITEMS } from '../data/items';
 import { TYPE_COLORS, TYPE_NAMES } from '../data/types';
 import { gameState, PLAYER_NAME } from '../state/gameState';
 import { calcStats, TakemonInstance } from '../state/takemon';
-import { addExp, evolve, expProgress, expReward, pendingEvolution, replaceMove, tryLearn } from '../state/growth';
+import { playMusic, sfx } from '../audio/sound';
+import { addExp, evolve, expProgress, expReward, wildMoney, pendingEvolution, replaceMove, tryLearn } from '../state/growth';
 import { ask, dialog, say } from '../ui/dialog';
 import { ButtonGrid, GridItem } from '../ui/ButtonGrid';
 import { controls } from '../input/Controls';
@@ -156,6 +157,7 @@ export class BattleScene extends Phaser.Scene {
       else await say([`${name}が なかまに くわわった！`]);
     }
     const tr = this.data_.trainer;
+    if (result === 'win' || result === 'caught') playMusic('victory');
     if (result === 'win' && tr && this.trainerSprite) {
       // 負けたトレーナーが もどってくる
       this.trainerSprite.setX(this.scale.width + 120);
@@ -163,8 +165,15 @@ export class BattleScene extends Phaser.Scene {
       await say([`${tr.name}との\nしょうぶに かった！`]);
       await say(tr.defeat, tr.name);
       gameState.money += tr.reward;
+      sfx('money');
       gameState.set(tr.flag);
       await say([`${PLAYER_NAME}は しょうきんとして\n${tr.reward}えん てにいれた！`]);
+    }
+    if (result === 'win' && !tr) {
+      const money = wildMoney(this.battle.enemy.mon);
+      gameState.money += money;
+      sfx('money');
+      await say([`${PLAYER_NAME}は ${money}えん ひろった！`]);
     }
     if (result === 'win' || result === 'caught') await this.evolveParty();
     controls.reset();
@@ -193,6 +202,7 @@ export class BattleScene extends Phaser.Scene {
       this.refreshInfo('player', true);
       this.drawExp(0);
       this.cameras.main.flash(200, 255, 255, 200);
+      sfx('levelup');
       const diff = (k: keyof typeof up.after) => up.after[k] - up.before[k];
       await say([
         `${name}の レベルが\n${up.level}に あがった！`,
@@ -258,6 +268,7 @@ export class BattleScene extends Phaser.Scene {
         this.info.player.level.setText(`Lv${mon.level}`);
       }
       this.cameras.main.flash(400, 255, 255, 255);
+      sfx('evolve');
       await say([`おめでとう！ ${from}は\n${SPECIES[to].name}に しんかした！`]);
     }
   }
@@ -334,6 +345,8 @@ export class BattleScene extends Phaser.Scene {
     for (const e of events) {
       switch (e.type) {
         case 'text':
+          if (e.text.includes('ばつぐん')) sfx('super');
+          else if (e.text.includes('いまひとつ')) sfx('weak');
           await say([e.text]);
           break;
         case 'attack':
@@ -343,6 +356,7 @@ export class BattleScene extends Phaser.Scene {
           await this.animateHp(e.side, e.hp);
           break;
         case 'faint':
+          sfx('faint');
           await this.tween({ targets: this.sprites[e.side], y: '+=60', alpha: 0, duration: 400 });
           break;
         case 'ball':
@@ -386,6 +400,7 @@ export class BattleScene extends Phaser.Scene {
     const foe = this.sprites[side === 'player' ? 'enemy' : 'player'];
     const dx = side === 'player' ? 40 : -40;
     await this.tween({ targets: me, x: `+=${dx}`, y: `${side === 'player' ? '-' : '+'}=20`, duration: 120, yoyo: true });
+    sfx('hit');
     await this.tween({ targets: foe, alpha: 0.2, duration: 70, yoyo: true, repeat: 2 });
   }
 
@@ -409,16 +424,19 @@ export class BattleScene extends Phaser.Scene {
     const enemy = this.sprites.enemy;
     const h = this.homes.enemy;
     const ball = this.add.image(80, this.viewH - 300, 'takeball').setScale(4);
+    sfx('ball');
     await this.tween({ targets: ball, x: h.x, y: h.y - 120, duration: 450, ease: 'Quad.easeOut' });
     await this.tween({ targets: enemy, scale: 0, alpha: 0, duration: 250 });
     await this.tween({ targets: ball, y: h.y - 20, duration: 250, ease: 'Bounce.easeOut' });
     for (let i = 0; i < shakes; i++) {
       await this.wait(300);
+      sfx('shake');
       await this.tween({ targets: ball, angle: 25, duration: 110, yoyo: true });
       await this.tween({ targets: ball, angle: -25, duration: 110, yoyo: true });
     }
     await this.wait(300);
     if (caught) {
+      sfx('catch');
       await this.tween({ targets: ball, alpha: 0.4, duration: 150, yoyo: true, repeat: 1 });
       return;
     }

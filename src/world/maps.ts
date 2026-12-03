@@ -246,7 +246,7 @@ function makeShop(id: MapId, town: MapId, doorX: number, doorY: number): GameMap
         facing: 'down',
         sprite: 'clerk',
         name: 'てんいん',
-        lines: ['いらっしゃいませ！', '（かいものは あとの\nアップデートで できるように\nなります）'],
+        lines: ['いらっしゃいませ！'],
       },
     ],
     signs: [],

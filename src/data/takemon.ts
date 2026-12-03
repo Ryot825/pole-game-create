@@ -32,6 +32,7 @@ const list: SpeciesDef[] = [
       { level: 1, move: 'tackle' }, { level: 1, move: 'growl' }, { level: 5, move: 'leaf-cutter' },
       { level: 9, move: 'harden' }, { level: 14, move: 'bamboo-spear' }, { level: 19, move: 'takenoko-attack' },
     ],
+    evolvesTo: { species: 'rikutokong', level: 14 },
     description: 'だいちに ねを はる たけのこの タケモン。\nからだが じょうぶで まけずぎらい。',
   },
   {
@@ -41,6 +42,7 @@ const list: SpeciesDef[] = [
       { level: 1, move: 'tackle' }, { level: 1, move: 'tail-whip' }, { level: 5, move: 'water-gun' },
       { level: 9, move: 'quick-attack' }, { level: 13, move: 'bubble' }, { level: 18, move: 'water-blade' },
     ],
+    evolvesTo: { species: 'ritsukikong', level: 14 },
     description: 'りんと たつ しずくの タケモン。\nすばやく うごき みずを あやつる。',
   },
   {
@@ -91,6 +93,24 @@ const list: SpeciesDef[] = [
     base: { hp: 88, atk: 90, def: 80, spd: 60 }, catchRate: 3, baseExp: 200,
     learnset: [{ level: 1, move: 'tackle' }, { level: 1, move: 'harden' }, { level: 10, move: 'takenoko-attack' }, { level: 18, move: 'bamboo-sweep' }],
     description: 'ちくりんの おう。\nいっぽんの たけで やまを ゆらすという。',
+  },
+  {
+    id: 'rikutokong', no: 11, name: 'りくとーこんぐ', type: 'grass',
+    base: { hp: 80, atk: 84, def: 82, spd: 52 }, catchRate: 45, baseExp: 142,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'leaf-cutter' }, { level: 1, move: 'harden' },
+      { level: 14, move: 'bamboo-spear' }, { level: 19, move: 'takenoko-attack' }, { level: 24, move: 'bamboo-sweep' },
+    ],
+    description: 'りくもんが せいちょうした すがた。\nたけのこの かぶとと うでの ちからで いわも くだく。',
+  },
+  {
+    id: 'ritsukikong', no: 12, name: 'りつきーこんぐ', type: 'water',
+    base: { hp: 72, atk: 82, def: 66, spd: 88 }, catchRate: 45, baseExp: 142,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'water-gun' }, { level: 1, move: 'quick-attack' },
+      { level: 14, move: 'bubble' }, { level: 18, move: 'water-blade' }, { level: 24, move: 'bamboo-sweep' },
+    ],
+    description: 'りつもんが せいちょうした すがた。\nしずくの かんむりを かかげ たきを のぼるほど すばやい。',
   },
 ];
 

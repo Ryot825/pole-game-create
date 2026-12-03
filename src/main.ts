@@ -7,8 +7,10 @@ import { WorldScene } from './scenes/WorldScene';
 import { StarterScene } from './scenes/StarterScene';
 import { BattleScene } from './scenes/BattleScene';
 import { EndingScene } from './scenes/EndingScene';
+import { MenuScene } from './scenes/MenuScene';
 import { UIScene } from './scenes/UIScene';
 import { gameState } from './state/gameState';
+import { unlockAudio } from './audio/sound';
 
 const parent = document.getElementById('game')!;
 const height = computeGameHeight(parent.clientWidth, parent.clientHeight);
@@ -27,13 +29,18 @@ const game = new Phaser.Game({
     height,
   },
   input: { activePointers: 4 },
+  // 音は src/audio で 自前で 鳴らす
+  audio: { noAudio: true },
   // UIScene は最後に置き、常にいちばん手前に描画する
-  scene: [BootScene, TitleScene, WorldScene, StarterScene, BattleScene, EndingScene, UIScene],
+  scene: [BootScene, TitleScene, WorldScene, StarterScene, BattleScene, MenuScene, EndingScene, UIScene],
 });
 
 // 動作確認（自動テスト）用に参照できるようにしておく
 (window as unknown as { __game: Phaser.Game }).__game = game;
 (window as unknown as { __state: () => typeof gameState }).__state = () => gameState;
+
+// iOS は 画面に さわったあとでないと 音が 出せない（アプリに 戻ってきたときも 再開する）
+for (const ev of ['touchend', 'pointerup', 'keydown'] as const) document.addEventListener(ev, unlockAudio, { passive: true });
 
 // オフラインでも遊べるように Service Worker を登録する
 registerSW({ immediate: true });

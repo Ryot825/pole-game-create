@@ -1,6 +1,8 @@
 import { SPECIES } from '../data/takemon';
 import { gameState, PLAYER_NAME } from '../state/gameState';
 import { ask, say } from '../ui/dialog';
+import { ITEMS } from '../data/items';
+import { sfx } from '../audio/sound';
 import type { MapId } from './maps';
 
 /** イベントの中でマップ画面に頼むこと */
@@ -34,11 +36,45 @@ async function nurse(mapId: MapId, speaker: string): Promise<void> {
     return;
   }
   gameState.healParty();
+  sfx('heal');
   gameState.respawn = { mapId, x: 5, y: 4, facing: 'up' };
   await say(['それでは おあずかり します！', '……………', 'おまちどうさま！\nあなたの タケモンは\nみんな げんきに なりましたよ！', 'また どうぞ！'], speaker);
 }
 
+/** フレンドリィショップ */
+export const SHOP_COUNTS = [1, 5, 10];
+async function shop(stock: string[], speaker: string): Promise<void> {
+  let first = true;
+  for (;;) {
+    const greet = first ? 'いらっしゃいませ！\nなにを おもとめですか？' : 'ほかにも なにか いかがですか？';
+    first = false;
+    const i = await ask(
+      [`${greet}\n（おかね ${gameState.money}えん）`],
+      [...stock.map((id) => `${ITEMS[id].name}　${ITEMS[id].price}えん`), 'やめる'],
+      speaker,
+    );
+    if (i < 0 || i >= stock.length) break;
+    const item = ITEMS[stock[i]];
+    const n = await ask(
+      [`${item.name}ですね。\n${item.description}`, 'いくつ おもとめですか？'],
+      [...SHOP_COUNTS.map((c) => `${c}こ（${item.price * c}えん）`), 'やめる'],
+      speaker,
+    );
+    if (n < 0 || n >= SHOP_COUNTS.length) continue;
+    const count = SHOP_COUNTS[n];
+    if (!gameState.buy(item.id, count)) {
+      await say(['おかねが たりない みたいです……'], speaker);
+      continue;
+    }
+    sfx('money');
+    await say([`${item.name}を ${count}こ かった！\n（のこり ${gameState.money}えん）`]);
+  }
+  await say(['まいど ありがとう ございました！'], speaker);
+}
+
 export const NPC_SCRIPTS: Record<string, NpcScript> = {
+  'shop1-clerk': (_ctx, speaker) => shop(['takeball', 'potion'], speaker),
+  'shop2-clerk': (_ctx, speaker) => shop(['takeball', 'potion', 'super-potion'], speaker),
   'center1-nurse': (_ctx, speaker) => nurse('center1', speaker),
   'center2-nurse': (_ctx, speaker) => nurse('center2', speaker),
 

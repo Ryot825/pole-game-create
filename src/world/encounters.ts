@@ -24,11 +24,11 @@ export const ENCOUNTERS: Partial<Record<MapId, EncounterSlot[]>> = {
 /** ジムリーダーに 1 回勝ったあと（つよい タケモンが出る） */
 export const ENCOUNTERS_AFTER_GYM1: Partial<Record<MapId, EncounterSlot[]>> = {
   route1: [
-    { species: 'koromon', weight: 25, minLevel: 9, maxLevel: 12 },
-    { species: 'happane', weight: 25, minLevel: 10, maxLevel: 13 },
-    { species: 'shizukumo', weight: 20, minLevel: 10, maxLevel: 13 },
-    { species: 'hinotake', weight: 15, minLevel: 11, maxLevel: 14 },
-    { species: 'piritake', weight: 15, minLevel: 11, maxLevel: 14 },
+    { species: 'koromon', weight: 25, minLevel: 8, maxLevel: 10 },
+    { species: 'happane', weight: 25, minLevel: 8, maxLevel: 11 },
+    { species: 'shizukumo', weight: 20, minLevel: 8, maxLevel: 11 },
+    { species: 'hinotake', weight: 15, minLevel: 9, maxLevel: 12 },
+    { species: 'piritake', weight: 15, minLevel: 9, maxLevel: 12 },
   ],
 };
 

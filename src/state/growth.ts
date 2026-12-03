@@ -10,10 +10,15 @@ export interface LevelUp {
   newMoves: string[];
 }
 
-/** 倒した相手からもらえる経験値（トレーナー戦は 1.5 倍） */
+/** 倒した相手からもらえる経験値（トレーナー戦は 1.5 倍）。最初のころは 野生を 2 回 倒すと 1 レベル上がる */
 export function expReward(enemy: TakemonInstance, kind: 'wild' | 'trainer'): number {
-  const base = Math.floor((SPECIES[enemy.species].baseExp * enemy.level) / 5);
+  const base = Math.floor((SPECIES[enemy.species].baseExp * enemy.level * 1.6) / 5);
   return Math.max(1, kind === 'trainer' ? Math.floor(base * 1.5) : base);
+}
+
+/** 野生の タケモンを 倒したときに もらえる お金 */
+export function wildMoney(enemy: TakemonInstance): number {
+  return enemy.level * 10;
 }
 
 /** 経験値を足し、上がったレベルの一覧を返す（HP は最大 HP が増えたぶん回復する） */

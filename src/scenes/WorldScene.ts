@@ -7,16 +7,33 @@ import { TILES } from '../world/tiles';
 import { dialog, say } from '../ui/dialog';
 import { EventContext, NPC_SCRIPTS } from '../world/events';
 import { gameState } from '../state/gameState';
-import { SPECIES } from '../data/takemon';
 import type { StarterSceneData } from './StarterScene';
 import type { BattleSceneData } from './BattleScene';
 import { rollEncounter } from '../world/encounters';
-import { calcStats, createTakemon } from '../state/takemon';
+import { createTakemon } from '../state/takemon';
 import type { BattleResult } from '../battle/engine';
 import { TRAINERS, TrainerDef } from '../data/trainers';
+import { playMusic, sfx } from '../audio/sound';
+import type { SongId } from '../audio/songs';
+import { saveGame } from '../state/save';
+import type { MenuSceneData } from './MenuScene';
 import type { TakemonInstance } from '../state/takemon';
 
 const STEP_MS = 180;
+
+/** マップごとの BGM */
+const MAP_MUSIC: Record<MapId, SongId> = {
+  town1: 'town',
+  home: 'town',
+  lab: 'town',
+  center1: 'center',
+  shop1: 'town',
+  route1: 'route',
+  town2: 'town',
+  center2: 'center',
+  shop2: 'town',
+  gym: 'route',
+};
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 
 export interface WorldSceneData {
@@ -50,6 +67,7 @@ export class WorldScene extends Phaser.Scene {
   /** イベント（会話や相棒選び）の最中 */
   private busy = false;
   private stepCount = 0;
+  private lastBump = 0;
 
   constructor() {
     super('WorldScene');
@@ -112,6 +130,9 @@ export class WorldScene extends Phaser.Scene {
     cam.fadeIn(250);
 
     this.game.events.emit('ui:mapname', map.name);
+    playMusic(MAP_MUSIC[map.id]);
+    // マップに入るたびに 自動で 記録する（アプリを とじても つづきから あそべる）
+    this.autoSave();
 
     if (this.afterBlackout !== undefined) {
       const lost = this.afterBlackout;
@@ -130,9 +151,8 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     if (controls.consume('B') && !this.moving) {
-      // メニューは M9 で実装。いまは手持ちを表示するだけ
-      const party = gameState.party.map((t) => `${SPECIES[t.species].name} Lv${t.level} HP${t.hp}/${calcStats(t.species, t.level).hp}`);
-      this.game.events.emit('ui:toast', party.length ? `てもち： ${party.join('、')}` : 'まだ タケモンを もっていない');
+      this.openMenu();
+      return;
     }
 
     if (this.moving) return;
@@ -145,7 +165,14 @@ export class WorldScene extends Phaser.Scene {
     const v = DIR_VECTORS[dir];
     const nx = this.tileX + v.x;
     const ny = this.tileY + v.y;
-    if (!this.isWalkable(nx, ny)) return;
+    if (!this.isWalkable(nx, ny)) {
+      const now = this.time.now;
+      if (now - this.lastBump > 350) {
+        this.lastBump = now;
+        sfx('bump');
+      }
+      return;
+    }
 
     // 条件を満たすまで通れない出口
     const gate = this.map.warps.find((w) => w.x === nx && w.y === ny && w.requires && !gameState.has(w.requires));
@@ -181,6 +208,7 @@ export class WorldScene extends Phaser.Scene {
     const warp = this.map.warps.find((w) => w.x === this.tileX && w.y === this.tileY);
     if (warp) {
       this.warping = true;
+      sfx('door');
       this.cameras.main.fadeOut(200, 0, 0, 0);
       this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
         const next: WorldSceneData = { mapId: warp.to, x: warp.tx, y: warp.ty, facing: warp.facing };
@@ -206,6 +234,25 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
+  private position() {
+    return { mapId: this.map.id, x: this.tileX, y: this.tileY, facing: this.facing };
+  }
+
+  private autoSave(): void {
+    if (!this.warping) saveGame(this.position());
+  }
+
+  /** B ボタンの メニュー */
+  private openMenu(): void {
+    this.runEvent(
+      () =>
+        new Promise<void>((resolve) => {
+          const data: MenuSceneData = { position: this.position(), onDone: resolve };
+          this.scene.launch('MenuScene', data);
+        }),
+    );
+  }
+
   /** 野生のタケモンとのバトルを始める */
   startBattle(enemy: TakemonInstance): void {
     this.runEvent(async () => {
@@ -216,6 +263,8 @@ export class WorldScene extends Phaser.Scene {
   /** バトル画面を開き、結果を返す。負けたら回復センターへ戻す */
   private battle(enemies: TakemonInstance[], kind: 'wild' | 'trainer', trainer?: TrainerDef): Promise<BattleResult> {
     controls.reset();
+    playMusic(kind === 'trainer' ? 'trainer' : 'battle');
+    sfx('encounter');
     const cam = this.cameras.main;
     cam.flash(150, 255, 255, 255);
     this.time.delayedCall(180, () => cam.flash(150, 255, 255, 255));
@@ -229,7 +278,11 @@ export class WorldScene extends Phaser.Scene {
             this.scene.resume();
             controls.reset();
             if (result === 'lose') this.blackout();
-            else this.cameras.main.fadeIn(250);
+            else {
+              this.cameras.main.fadeIn(250);
+              playMusic(MAP_MUSIC[this.map.id]);
+              this.autoSave();
+            }
             resolve(result);
           },
         };
@@ -273,6 +326,7 @@ export class WorldScene extends Phaser.Scene {
       .setOrigin(0.5, 1)
       .setResolution(8)
       .setDepth(10000);
+    sfx('spotted');
     await new Promise((r) => this.time.delayedCall(700, r));
     mark.destroy();
 

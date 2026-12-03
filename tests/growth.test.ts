@@ -69,6 +69,21 @@ describe('進化', () => {
     expect(t.hp).toBe(calcStats('homuran', 16).hp - 5);
   });
   it('進化しないタケモンもいる', () => {
-    expect(pendingEvolution(createTakemon('rikumon', 30))).toBeNull();
+    expect(pendingEvolution(createTakemon('koromon', 30))).toBeNull();
+  });
+
+  it('りくもん・りつもんは Lv14 で 進化する', () => {
+    expect(pendingEvolution(createTakemon('rikumon', 13))).toBeNull();
+    expect(pendingEvolution(createTakemon('rikumon', 14))).toBe('rikutokong');
+    expect(pendingEvolution(createTakemon('ritsumon', 14))).toBe('ritsukikong');
+  });
+
+  it('はじめの ころは 野生を 2 回 倒すと レベルが 上がる', () => {
+    const me = createTakemon('rikumon', 5);
+    const foe = createTakemon('koromon', 3);
+    addExp(me, expReward(foe, 'wild'));
+    expect(me.level).toBe(5);
+    addExp(me, expReward(foe, 'wild'));
+    expect(me.level).toBe(6);
   });
 });

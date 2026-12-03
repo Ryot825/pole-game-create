@@ -1,0 +1,122 @@
+/**
+ * BGM の楽譜（すべて オリジナル）。
+ * "C5:4" = ド を 16 分音符 4 つぶん、":" を省くと 2 つぶん（8 分音符）、"-" は 休み。
+ */
+export interface Track {
+  notes: string;
+  wave: OscillatorType;
+  vol: number;
+}
+
+export interface Song {
+  bpm: number;
+  loop: boolean;
+  tracks: Track[];
+}
+
+/** 根音を 低い・高いと 交互に 刻む ベース（roots は 1 つで stepsEach ぶん） */
+function bounce(roots: string[], stepsEach: number, each = 2): string {
+  const out: string[] = [];
+  for (const r of roots) {
+    const m = /^([A-G][#b]?)(\d)$/.exec(r)!;
+    const hi = `${m[1]}${Number(m[2]) + 1}`;
+    for (let i = 0; i < stepsEach / each; i++) out.push(`${i % 2 === 0 ? r : hi}:${each}`);
+  }
+  return out.join(' ');
+}
+
+const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const IDX: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+/** 楽譜を 半音 n 個ぶん ずらす */
+export function transpose(notes: string, n: number): string {
+  return notes
+    .trim()
+    .split(/\s+/)
+    .map((tok) => {
+      const [note, len] = tok.split(':');
+      if (note === '-') return tok;
+      const m = /^([A-G])([#b]?)(\d)$/.exec(note)!;
+      const v = IDX[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + Number(m[3]) * 12 + n;
+      const name = `${NAMES[((v % 12) + 12) % 12]}${Math.floor(v / 12)}`;
+      return len ? `${name}:${len}` : name;
+    })
+    .join(' ');
+}
+
+const lead = (notes: string, vol = 0.05): Track => ({ notes, wave: 'square', vol });
+const bass = (notes: string, vol = 0.11): Track => ({ notes, wave: 'triangle', vol });
+
+const BATTLE_MELODY = `
+  A5 E5 A5 C6 B5 A5 G#5:4
+  A5 E5 C5 E5 D5:4 B4:4
+  F5 A5 C6 F6 E6:4 D6 C6
+  B5:4 G#5:4 E5:4 B5:4
+  A5 E5 A5 C6 B5 A5 G#5:4
+  A5 E5 C5 E5 D5:4 B4:4
+  D6 C6 B5 A5 G#5 A5 B5:4
+  A5:12 -:4`;
+const BATTLE_BASS = bounce(['A2', 'A2', 'A2', 'A2', 'F2', 'F2', 'E2', 'E2', 'A2', 'A2', 'A2', 'A2', 'D2', 'E2', 'A2', 'A2'], 8, 1);
+
+export const SONGS = {
+  title: {
+    bpm: 116,
+    loop: true,
+    tracks: [
+      lead('C5:4 E5 G5 C6:6 B5 A5:4 G5 E5 G5:8 F5:4 A5 C6 E6:4 D6:4 C6:4 G5:4 C6:8'),
+      bass(bounce(['C3', 'A2', 'F2', 'G2'], 16, 4)),
+    ],
+  },
+  town: {
+    bpm: 112,
+    loop: true,
+    tracks: [
+      lead(`E5 G5 C6:4 B5 A5 G5:4  F5 A5 G5 F5 E5:4 C5:4  D5 F5 A5:4 G5 F5 E5:4  D5:4 E5 D5 C5:8
+            E5 G5 C6:4 D6 C6 B5:4  A5 C6 B5 A5 G5:4 E5:4  F5 A5 G5 F5 E5 G5 D5:4  C5:12 -:4`),
+      bass(bounce(['C3', 'F2', 'D3', 'G2', 'C3', 'A2', 'F2', 'C3'], 16, 4)),
+    ],
+  },
+  route: {
+    bpm: 136,
+    loop: true,
+    tracks: [
+      lead(`G4 B4 D5:4 G5:4 F#5 E5  D5:4 B4:4 G4:8  A4 C5 E5:4 A5:4 G5 F#5  E5:4 D5:4 F#5:8
+            G5 F#5 E5 D5 E5:4 B4:4  C5 D5 E5 G5 A5:8  B5:4 A5 G5 F#5:4 A5:4  G5:12 -:4`),
+      bass(bounce(['G2', 'G2', 'A2', 'D2', 'E2', 'C2', 'D2', 'G2'], 16, 2)),
+    ],
+  },
+  center: {
+    bpm: 92,
+    loop: true,
+    tracks: [
+      lead('E5:4 G5:4 C6:4 G5:4 A5:4 G5:4 E5:8 F5:4 E5:4 D5:4 G4:4 C5:16', 0.045),
+      bass('C3:8 G3:8 A2:8 E3:8 F2:8 G2:8 C3:16'),
+    ],
+  },
+  battle: {
+    bpm: 168,
+    loop: true,
+    tracks: [lead(BATTLE_MELODY), bass(BATTLE_BASS, 0.12)],
+  },
+  trainer: {
+    bpm: 178,
+    loop: true,
+    tracks: [lead(transpose(BATTLE_MELODY, 2)), bass(transpose(BATTLE_BASS, 2), 0.12)],
+  },
+  victory: {
+    bpm: 150,
+    loop: false,
+    tracks: [lead('C5 E5 G5 C6:4 G5 A5 B5 C6:12 -:4', 0.06), bass('C3:8 F3:4 G3:4 C3:12 -:4')],
+  },
+  ending: {
+    bpm: 96,
+    loop: true,
+    tracks: [
+      lead(`C5:4 E5:4 G5:6 A5  G5:8 E5:8  F5:4 A5:4 C6:6 B5  A5:8 G5:8
+            A5:4 G5:4 F5:4 E5:4  D5:4 E5:4 F5:8  E5:4 D5:4 C5:4 D5:4  C5:16`),
+      bass(bounce(['C3', 'A2', 'F2', 'C3', 'F2', 'D3', 'G2', 'C3'], 16, 4)),
+    ],
+  },
+} satisfies Record<string, Song>;
+
+export type SongId = keyof typeof SONGS;

@@ -1,10 +1,17 @@
 import Phaser from 'phaser';
 import { controls } from '../input/Controls';
 import { newGame } from '../state/gameState';
+import { loadGame, peekSave, SavePosition } from '../state/save';
+import { playMusic, unlockAudio, sfx, stopMusic } from '../audio/sound';
+import { ButtonGrid } from '../ui/ButtonGrid';
+import { ask } from '../ui/dialog';
+import { MAPS } from '../world/maps';
 import { FONT_FAMILY, PAD_AREA_HEIGHT } from '../config/layout';
 
 export class TitleScene extends Phaser.Scene {
   private started = false;
+  private grid?: ButtonGrid;
+  private prompt!: Phaser.GameObjects.Text;
 
   constructor() {
     super('TitleScene');
@@ -12,6 +19,8 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     this.started = false;
+    this.grid = undefined;
+    playMusic('title');
     const { width, height } = this.scale;
     const viewH = height - PAD_AREA_HEIGHT;
     this.cameras.main.setBackgroundColor('#1b2a1b');
@@ -39,19 +48,19 @@ export class TitleScene extends Phaser.Scene {
 
     this.add.image(width / 2, viewH * 0.52, 'trainer-down').setScale(10);
 
-    const prompt = this.add
+    const prompt = (this.prompt = this.add
       .text(width / 2, viewH * 0.7, 'タップ または Aボタンで スタート', {
         fontFamily: FONT_FAMILY,
         fontSize: '34px',
         color: '#ffffff',
       })
       .setOrigin(0.5)
-      .setResolution(2);
+      .setResolution(2));
     this.tweens.add({ targets: prompt, alpha: 0.2, duration: 700, yoyo: true, repeat: -1 });
 
     this.add
-      .text(width / 2, viewH * 0.79, 'v0.6 ジム版', { fontFamily: FONT_FAMILY, fontSize: '24px', color: '#8fb08a' })
-      .setOrigin(0.5)
+      .text(width - 20, viewH - 16, 'v1.0', { fontFamily: FONT_FAMILY, fontSize: '24px', color: '#8fb08a' })
+      .setOrigin(1, 1)
       .setResolution(2);
 
     // 画面上部のタップでも開始できる（iOS はユーザー操作があって初めて音が鳴らせる）
@@ -61,18 +70,58 @@ export class TitleScene extends Phaser.Scene {
   }
 
   update(): void {
+    if (this.grid) {
+      this.grid.update();
+      return;
+    }
     if (controls.consume('A')) this.begin();
   }
 
-  private begin(): void {
+  private async begin(): Promise<void> {
     if (this.started) return;
     this.started = true;
-    this.sound.unlock();
+    unlockAudio();
+    playMusic('title');
+    sfx('select');
+    const save = peekSave();
+    if (!save) {
+      this.startGame(null);
+      return;
+    }
+    // つづきから / さいしょから
+    this.prompt.setVisible(false);
+    const { width, height } = this.scale;
+    const viewH = height - PAD_AREA_HEIGHT;
+    const lead = save.party[0] ? `Lv${save.party[0].level}` : '';
+    const sub = `${MAPS[save.position.mapId].name}${lead ? '　' + lead : ''}`;
+    for (;;) {
+      this.grid = new ButtonGrid(this, [{ label: 'つづきから', sub }, { label: 'さいしょから' }], { x: 24, y: viewH * 0.64, w: width - 48, h: 120 }, false);
+      const i = await this.grid.choose();
+      this.grid.destroy();
+      this.grid = undefined;
+      sfx('select');
+      if (i === 0) {
+        this.startGame(loadGame());
+        return;
+      }
+      const ok = await ask(['さいしょから はじめると\nいままでの レポートは\nつぎに きろくしたとき きえます。', 'さいしょから はじめますか？'], ['はい', 'いいえ']);
+      if (ok === 0) {
+        this.startGame(null);
+        return;
+      }
+    }
+  }
+
+  private startGame(pos: SavePosition | null): void {
     this.cameras.main.fadeOut(300, 0, 0, 0);
+    stopMusic();
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       controls.reset();
-      newGame();
-      this.scene.start('WorldScene');
+      if (pos) this.scene.start('WorldScene', pos);
+      else {
+        newGame();
+        this.scene.start('WorldScene');
+      }
     });
   }
 }

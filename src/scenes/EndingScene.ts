@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { controls } from '../input/Controls';
+import { playMusic } from '../audio/sound';
 import { gameState, PLAYER_NAME } from '../state/gameState';
 import { SPECIES } from '../data/takemon';
 import { FONT_FAMILY, PAD_AREA_HEIGHT } from '../config/layout';
@@ -44,6 +45,7 @@ export class EndingScene extends Phaser.Scene {
     this.canLeave = false;
     this.leaving = false;
     controls.reset();
+    playMusic('ending');
     const { width, height } = this.scale;
     const viewH = height - PAD_AREA_HEIGHT;
     const cam = this.cameras.main;

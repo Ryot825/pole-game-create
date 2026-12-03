@@ -17,16 +17,19 @@ function ctxOf(over: Partial<EventContext> = {}): EventContext {
 
 // 会話を自動で読み進める（選択肢は最初の項目）
 const seen: string[] = [];
+/** 選択肢で えらぶ 番号（なければ 0） */
+const picks: number[] = [];
 dialog.subscribe((s) => {
   if (!s.open) return;
   seen.push(s.page);
-  queueMicrotask(() => (dialog.isChoosing ? dialog.choose(0) : dialog.next()));
+  queueMicrotask(() => (dialog.isChoosing ? dialog.choose(picks.shift() ?? 0) : dialog.next()));
 });
 
 describe('ストーリーのイベント', () => {
   beforeEach(() => {
     newGame();
     seen.length = 0;
+    picks.length = 0;
   });
 
   it('はかせから あいぼうを もらえる', async () => {
@@ -86,6 +89,17 @@ describe('ストーリーのイベント', () => {
     let left = 0;
     await NPC_SCRIPTS['gym-leader'](ctxOf({ battleTrainer: async () => 'lose', leaveGym: async () => void left++ }), 'ライゾウ');
     expect(left).toBe(0);
+  });
+
+  it('お店で たけボールを 買える', async () => {
+    gameState.money = 1000;
+    // たけボール → 1こ、たけボール → 5こ（たりない）、たけボール → 1こ、やめる
+    picks.push(0, 0, 0, 1, 0, 0, 2);
+    await NPC_SCRIPTS['shop1-clerk'](ctxOf(), 'てんいん');
+    expect(picks).toHaveLength(0);
+    expect(gameState.bag.takeball).toBe(2);
+    expect(gameState.money).toBe(600);
+    expect(seen.some((p) => p.includes('たりない'))).toBe(true);
   });
 
   it('村の北の出口は あいぼうを もらうまで 通れない', () => {

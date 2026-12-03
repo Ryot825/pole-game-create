@@ -1,4 +1,5 @@
-import { createTakemon, fullHeal, TakemonInstance } from './takemon';
+import { calcStats, createTakemon, fullHeal, TakemonInstance } from './takemon';
+import { ITEMS } from '../data/items';
 import type { MapId } from '../world/maps';
 import type { Direction } from '../input/direction';
 
@@ -49,6 +50,35 @@ export class GameState {
     this.bag[id] = (this.bag[id] ?? 0) + count;
   }
 
+  /**
+   * マップで回復アイテムを使う。回復した量を返す（使えなかったら 0）
+   */
+  useHealItem(itemId: string, mon: TakemonInstance): number {
+    const item = ITEMS[itemId];
+    if (!item?.heal || (this.bag[itemId] ?? 0) <= 0 || mon.hp <= 0) return 0;
+    const max = calcStats(mon.species, mon.level).hp;
+    const healed = Math.min(item.heal, max - mon.hp);
+    if (healed <= 0) return 0;
+    mon.hp += healed;
+    this.bag[itemId]--;
+    return healed;
+  }
+
+  /** お店で買う。お金が足りなければ false */
+  buy(itemId: string, count: number): boolean {
+    const cost = ITEMS[itemId].price * count;
+    if (count <= 0 || cost > this.money) return false;
+    this.money -= cost;
+    this.addItem(itemId, count);
+    return true;
+  }
+
+  /** 手持ちの並びを入れかえる（先頭が最初に戦う） */
+  moveToFront(index: number): void {
+    const [t] = this.party.splice(index, 1);
+    if (t) this.party.unshift(t);
+  }
+
   healParty(): void {
     for (const t of this.party) fullHeal(t);
   }
@@ -83,4 +113,9 @@ export let gameState = new GameState();
 
 export function newGame(): void {
   gameState = new GameState();
+}
+
+/** 読み込んだデータで置きかえる */
+export function replaceGameState(s: GameState): void {
+  gameState = s;
 }
