@@ -1,0 +1,142 @@
+import { calcStats, createTakemon, fullHeal, TakemonInstance } from './takemon';
+import { ITEMS } from '../data/items';
+import type { MapId } from '../world/maps';
+import type { Direction } from '../input/direction';
+
+/** ストーリーの進み具合を表すフラグ */
+export type StoryFlag =
+  | 'gotStarter' // はかせから あいぼうを もらった
+  | 'beatRouteTrainer1'
+  | 'beatRouteTrainer2'
+  | 'beatGymTrainer1'
+  | 'beatGymTrainer2'
+  | 'beatGymLeader1' // たけのこジムの あらぞうに 勝った（たけのこバッジ）
+  | 'beatGymLeader2' // むかしの セーブデータ用（ライゾウ 2 回目）。いまは つかわない
+  | 'metKingRyou' // 村の キングりょうを 倒した・つかまえた
+  | 'beatRoute2Trainer1'
+  | 'beatRoute2Trainer2'
+  | 'beatRoute2Trainer3'
+  | 'metKotarou' // いずみの コタローを 倒した・つかまえた
+  | 'beatGym2Trainer1'
+  | 'beatGym2Trainer2'
+  | 'beatGym2Leader'; // すみやきジムの あらごんに 勝った（すみびバッジ・ゲームクリア）
+
+export const PARTY_MAX = 6;
+
+/** 主人公の名前 */
+export const PLAYER_NAME = 'たけお';
+
+/** 進行状況・手持ち・持ち物（M9 で端末に保存する） */
+export class GameState {
+  flags = new Set<StoryFlag>();
+  party: TakemonInstance[] = [];
+  box: TakemonInstance[] = [];
+  bag: Record<string, number> = {};
+  money = 3000;
+  /** 全滅したときに戻る場所（最後に使った回復センター） */
+  respawn: { mapId: MapId; x: number; y: number; facing: Direction } = { mapId: 'center1', x: 5, y: 4, facing: 'up' };
+
+  has(flag: StoryFlag): boolean {
+    return this.flags.has(flag);
+  }
+
+  set(flag: StoryFlag): void {
+    this.flags.add(flag);
+  }
+
+  /** 手持ちに加える。いっぱいならボックスへ送り、送り先を返す */
+  addTakemon(t: TakemonInstance): 'party' | 'box' {
+    if (this.party.length < PARTY_MAX) {
+      this.party.push(t);
+      return 'party';
+    }
+    this.box.push(t);
+    return 'box';
+  }
+
+  addItem(id: string, count = 1): void {
+    this.bag[id] = (this.bag[id] ?? 0) + count;
+  }
+
+  /**
+   * マップで回復アイテムを使う。回復した量を返す（使えなかったら 0）
+   */
+  useHealItem(itemId: string, mon: TakemonInstance): number {
+    const item = ITEMS[itemId];
+    if (!item?.heal || (this.bag[itemId] ?? 0) <= 0 || mon.hp <= 0) return 0;
+    const max = calcStats(mon.species, mon.level).hp;
+    const healed = Math.min(item.heal, max - mon.hp);
+    if (healed <= 0) return 0;
+    mon.hp += healed;
+    this.bag[itemId]--;
+    return healed;
+  }
+
+  /** お店で買う。お金が足りなければ false */
+  buy(itemId: string, count: number): boolean {
+    const cost = ITEMS[itemId].price * count;
+    if (count <= 0 || cost > this.money) return false;
+    this.money -= cost;
+    this.addItem(itemId, count);
+    return true;
+  }
+
+  /** 手持ちの並びを入れかえる（先頭が最初に戦う） */
+  moveToFront(index: number): void {
+    const [t] = this.party.splice(index, 1);
+    if (t) this.party.unshift(t);
+  }
+
+  healParty(): void {
+    for (const t of this.party) fullHeal(t);
+  }
+
+  /** 戦えるタケモンがいるか */
+  get canFight(): boolean {
+    return this.party.some((t) => t.hp > 0);
+  }
+
+  /** 全滅：お金が 4 ぶんの 1 へり、最後の回復センターで全回復 */
+  blackout(): number {
+    const lost = Math.floor(this.money / 4);
+    this.money -= lost;
+    this.healParty();
+    return lost;
+  }
+
+  /** 最初に もらった あいぼう（りくもん／りつもん） */
+  starter?: 'rikumon' | 'ritsumon';
+
+  /** あいぼうの 系統（古い セーブデータでは 手持ちから 調べる） */
+  get starterLine(): 'rikumon' | 'ritsumon' | undefined {
+    if (this.starter) return this.starter;
+    const all = [...this.party, ...this.box].map((t) => t.species);
+    if (all.some((s) => s === 'rikumon' || s === 'rikutokong')) return 'rikumon';
+    if (all.some((s) => s === 'ritsumon' || s === 'ritsukikong')) return 'ritsumon';
+    return undefined;
+  }
+
+  /** 持っているバッジ */
+  badges: string[] = [];
+
+  /** あいぼうを受け取る（Lv5 で、たけボール 5 こ つき） */
+  receiveStarter(speciesId: string): TakemonInstance {
+    const t = createTakemon(speciesId, 5);
+    if (speciesId === 'rikumon' || speciesId === 'ritsumon') this.starter = speciesId;
+    this.addTakemon(t);
+    this.addItem('takeball', 5);
+    this.set('gotStarter');
+    return t;
+  }
+}
+
+export let gameState = new GameState();
+
+export function newGame(): void {
+  gameState = new GameState();
+}
+
+/** 読み込んだデータで置きかえる */
+export function replaceGameState(s: GameState): void {
+  gameState = s;
+}

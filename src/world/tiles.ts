@@ -1,0 +1,41 @@
+/** マップの 1 文字が何のタイルかを表す */
+export interface TileDef {
+  texture: string;
+  /** 通れない */
+  blocking: boolean;
+  /** 野生のタケモンが出る草むら */
+  tallGrass?: boolean;
+  /** カウンター：向こう側の人と話せる */
+  counter?: boolean;
+}
+
+export const TILES: Record<string, TileDef> = {
+  // 屋外
+  '.': { texture: 'tile-grass', blocking: false },
+  ',': { texture: 'tile-tallgrass', blocking: false, tallGrass: true },
+  '=': { texture: 'tile-path', blocking: false },
+  '*': { texture: 'tile-flower', blocking: false },
+  T: { texture: 'tile-bamboo', blocking: true },
+  '~': { texture: 'tile-water', blocking: true },
+  F: { texture: 'tile-fence', blocking: true },
+  S: { texture: 'tile-sign', blocking: true },
+  // 建物の外観
+  r: { texture: 'tile-roof-red', blocking: true },
+  p: { texture: 'tile-roof-purple', blocking: true },
+  o: { texture: 'tile-roof-orange', blocking: true },
+  b: { texture: 'tile-roof-blue', blocking: true },
+  g: { texture: 'tile-roof-green', blocking: true },
+  h: { texture: 'tile-roof-brown', blocking: true },
+  W: { texture: 'tile-wall', blocking: true },
+  O: { texture: 'tile-window', blocking: true },
+  D: { texture: 'tile-door', blocking: false },
+  // 建物の中
+  f: { texture: 'tile-floor', blocking: false },
+  w: { texture: 'tile-inwall', blocking: true },
+  m: { texture: 'tile-mat', blocking: false },
+  c: { texture: 'tile-counter', blocking: true, counter: true },
+  k: { texture: 'tile-shelf', blocking: true },
+  t: { texture: 'tile-table', blocking: true },
+  x: { texture: 'tile-machine', blocking: true },
+  P: { texture: 'tile-plant', blocking: true },
+};

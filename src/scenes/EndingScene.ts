@@ -1,0 +1,152 @@
+import Phaser from 'phaser';
+import { controls } from '../input/Controls';
+import { playMusic } from '../audio/sound';
+import { gameState, PLAYER_NAME } from '../state/gameState';
+import { SPECIES } from '../data/takemon';
+import { FONT_FAMILY, PAD_AREA_HEIGHT } from '../config/layout';
+
+const CREDITS = [
+  'タケモン',
+  '',
+  `${PLAYER_NAME}は あらぞうと あらごん、`,
+  '2 人の ジムリーダーに かち',
+  'たけのこバッジと すみびバッジを',
+  'てに いれた！',
+  '',
+  'たけりょう村から はじまった',
+  'ちいさな ぼうけんは',
+  'ここで いったん おわり。',
+  '',
+  'でも タケモンたちとの たびは',
+  'まだまだ つづく……',
+  '',
+  '',
+  '― とうじょう した タケモン ―',
+  'りくもん  りつもん',
+  'りくとーこんぐ  りつきーこんぐ',
+  'ころもん  はっぱね  しずくも',
+  'ひのたけ  ほむらん  ぴりたけ',
+  'いなずもん  たけキング',
+  'キングりょう  コタロー',
+  'すみっこ  かわたけ',
+  '',
+  '― ジムリーダー ―',
+  'あらぞう（たけのこジム）',
+  'あらごん（すみやきジム）',
+  '',
+  '',
+  'おわり',
+  '',
+  'プレイしてくれて ありがとう！',
+];
+
+/** 2 つめの バッジ（すみびバッジ）を もらったあとの エンディング */
+export class EndingScene extends Phaser.Scene {
+  private canLeave = false;
+  private leaving = false;
+
+  constructor() {
+    super('EndingScene');
+  }
+
+  create(): void {
+    this.canLeave = false;
+    this.leaving = false;
+    controls.reset();
+    playMusic('ending');
+    const { width, height } = this.scale;
+    const viewH = height - PAD_AREA_HEIGHT;
+    const cam = this.cameras.main;
+    cam.setBackgroundColor('#10203a');
+    cam.fadeIn(800, 255, 255, 255);
+
+    // 星
+    for (let i = 0; i < 40; i++) {
+      const star = this.add.rectangle((i * 97) % width, (i * 53) % viewH, 4, 4, 0xffffff).setAlpha(0.3 + (i % 4) * 0.15).setDepth(-2);
+      this.tweens.add({ targets: star, alpha: 0.1, duration: 600 + (i % 5) * 200, yoyo: true, repeat: -1 });
+    }
+
+    this.add
+      .text(width / 2, 70, 'おめでとう！', {
+        fontFamily: FONT_FAMILY,
+        fontSize: '64px',
+        fontStyle: 'bold',
+        color: '#ffe066',
+        stroke: '#7a4a10',
+        strokeThickness: 10,
+      })
+      .setOrigin(0.5)
+      .setResolution(2);
+
+    this.add
+      .text(width / 2, 138, gameState.badges.map((b) => `★${b}`).join('  '), { fontFamily: FONT_FAMILY, fontSize: '26px', color: '#ffe066' })
+      .setOrigin(0.5)
+      .setResolution(2);
+
+    // 主人公と パーティ
+    this.add.image(width / 2, 222, 'trainer-down').setScale(7);
+    const party = gameState.party;
+    const gap = Math.min(200, (width - 40) / Math.max(1, party.length));
+    const nameSize = Math.min(22, Math.floor(gap / 7.2));
+    party.forEach((mon, i) => {
+      const x = width / 2 + (i - (party.length - 1) / 2) * gap;
+      const img = this.add.image(x, 382, `takemon-${mon.species}`).setScale(3).setOrigin(0.5, 1);
+      this.tweens.add({ targets: img, y: 370, duration: 400, yoyo: true, repeat: -1, delay: i * 120, ease: 'Sine.easeInOut' });
+      this.add
+        .text(x, 388, `${SPECIES[mon.species].name}\nLv${mon.level}`, { fontFamily: FONT_FAMILY, fontSize: `${nameSize}px`, color: '#ffffff', align: 'center' })
+        .setOrigin(0.5, 0)
+        .setResolution(2);
+    });
+
+    // 下から流れるスタッフロール
+    const top = 450;
+    const credits = this.add
+      .text(width / 2, viewH, CREDITS.join('\n'), {
+        fontFamily: FONT_FAMILY,
+        fontSize: '30px',
+        color: '#ffffff',
+        align: 'center',
+        lineSpacing: 12,
+      })
+      .setOrigin(0.5, 0)
+      .setResolution(2)
+      .setDepth(-1);
+    // 上の部分は 背景色の板で かくし、スタッフロールが その下に すべりこむ
+    this.add.rectangle(0, 0, width, top, 0x10203a).setOrigin(0).setDepth(-0.5);
+    this.add.rectangle(0, viewH, width, height - viewH, 0x10203a).setOrigin(0).setDepth(-0.5);
+    const endY = top + (viewH - top) / 2 - credits.height + 60;
+    this.tweens.add({
+      targets: credits,
+      y: endY,
+      duration: Math.max(4000, (viewH - endY) * 13),
+      onComplete: () => this.showPrompt(width, viewH),
+    });
+
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (p.y < viewH) this.leave();
+    });
+  }
+
+  private showPrompt(width: number, viewH: number): void {
+    this.canLeave = true;
+    const t = this.add
+      .text(width / 2, viewH - 40, 'Aボタンで タイトルへ', { fontFamily: FONT_FAMILY, fontSize: '28px', color: '#ffe066' })
+      .setOrigin(0.5)
+      .setResolution(2);
+    this.tweens.add({ targets: t, alpha: 0.2, duration: 700, yoyo: true, repeat: -1 });
+  }
+
+  update(): void {
+    if (controls.consume('A')) this.leave();
+  }
+
+  private leave(): void {
+    if (!this.canLeave || this.leaving) return;
+    this.leaving = true;
+    this.cameras.main.fadeOut(600, 0, 0, 0);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      controls.reset();
+      this.scene.start('TitleScene');
+    });
+  }
+}

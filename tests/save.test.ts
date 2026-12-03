@@ -1,0 +1,158 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { gameState, newGame } from '../src/state/gameState';
+import { fromSaveData, loadGame, peekSave, saveGame, SAVE_KEY, SaveStorage, toSaveData, safePosition } from '../src/state/save';
+import { createTakemon } from '../src/state/takemon';
+import { MAPS } from '../src/world/maps';
+import { TILES } from '../src/world/tiles';
+
+function memory(): SaveStorage & { data: Map<string, string> } {
+  const data = new Map<string, string>();
+  return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v), removeItem: (k) => void data.delete(k) };
+}
+
+const POS = { mapId: 'route1' as const, x: 5, y: 9, facing: 'down' as const };
+
+describe('セーブ・ロード', () => {
+  beforeEach(() => newGame());
+
+  it('保存して 読み込むと 同じ 状態に もどる', () => {
+    gameState.receiveStarter('ritsumon');
+    gameState.party[0].level = 12;
+    gameState.addTakemon(createTakemon('koromon', 4));
+    gameState.money = 1234;
+    gameState.set('beatGymLeader1');
+    gameState.badges.push('たけのこバッジ');
+    gameState.respawn = { mapId: 'center2', x: 5, y: 4, facing: 'up' };
+    const st = memory();
+    expect(saveGame(POS, st)).toBe(true);
+    const before = toSaveData(gameState, POS, 0);
+
+    newGame();
+    expect(gameState.party).toHaveLength(0);
+    const pos = loadGame(st);
+    expect(pos).toEqual(POS);
+    expect(toSaveData(gameState, POS, 0)).toEqual(before);
+    expect(gameState.has('beatGymLeader1')).toBe(true);
+    expect(gameState.bag.takeball).toBe(5);
+  });
+
+  it('保存した あとの 変更は 保存データに 影響しない', () => {
+    gameState.receiveStarter('rikumon');
+    const st = memory();
+    saveGame(POS, st);
+    gameState.party[0].level = 30;
+    expect(peekSave(st)!.party[0].level).toBe(5);
+  });
+
+  it('保存データが ない・壊れていると 読み込まない', () => {
+    const st = memory();
+    expect(peekSave(st)).toBeNull();
+    expect(loadGame(st)).toBeNull();
+    st.setItem(SAVE_KEY, '{こわれた');
+    expect(loadGame(st)).toBeNull();
+    st.setItem(SAVE_KEY, JSON.stringify({ version: 1, position: { mapId: 'nowhere', x: 0, y: 0, facing: 'up' }, party: [] }));
+    expect(loadGame(st)).toBeNull();
+  });
+
+  it('知らない タケモンや 道具は 取りのぞく', () => {
+    const raw = toSaveData(gameState, POS, 0);
+    raw.box = [{ species: 'unknown', level: 3, exp: 0, hp: 1, moves: [] }, createTakemon('koromon', 3)];
+    raw.bag = { takeball: 3, 'mystery-item': 9 };
+    const r = fromSaveData(JSON.parse(JSON.stringify(raw)))!;
+    expect(r.state.box).toHaveLength(1);
+    expect(r.state.bag).toEqual({ takeball: 3 });
+  });
+
+  it('保存先が 使えなくても こわれない', () => {
+    const broken: SaveStorage = { getItem: () => { throw new Error('x'); }, setItem: () => { throw new Error('x'); }, removeItem: () => {} };
+    expect(saveGame(POS, broken)).toBe(false);
+    expect(peekSave(broken)).toBeNull();
+    expect(saveGame(POS, null)).toBe(false);
+  });
+});
+
+describe('マップでの 道具・買い物・ならびかえ', () => {
+  beforeEach(() => newGame());
+
+  it('きずぐすりで HPが 回復し、1こ へる', () => {
+    const t = gameState.receiveStarter('rikumon');
+    gameState.addItem('potion', 2);
+    const max = t.hp;
+    t.hp = 3;
+    expect(gameState.useHealItem('potion', t)).toBe(Math.min(20, max - 3));
+    expect(t.hp).toBe(Math.min(max, 23));
+    expect(gameState.bag.potion).toBe(1);
+  });
+
+  it('HPが まんたん・ひんし・道具なし では 使えない', () => {
+    const t = gameState.receiveStarter('rikumon');
+    gameState.addItem('potion', 1);
+    expect(gameState.useHealItem('potion', t)).toBe(0);
+    t.hp = 0;
+    expect(gameState.useHealItem('potion', t)).toBe(0);
+    t.hp = 1;
+    expect(gameState.useHealItem('takeball', t)).toBe(0);
+    expect(gameState.bag.potion).toBe(1);
+  });
+
+  it('おかねが たりれば 買える', () => {
+    gameState.money = 1000;
+    expect(gameState.buy('takeball', 6)).toBe(false);
+    expect(gameState.buy('takeball', 3)).toBe(true);
+    expect(gameState.money).toBe(400);
+    expect(gameState.bag.takeball).toBe(3);
+  });
+
+  it('せんとうに する と 先頭に くる', () => {
+    gameState.receiveStarter('rikumon');
+    gameState.addTakemon(createTakemon('koromon', 3));
+    gameState.moveToFront(1);
+    expect(gameState.party.map((t) => t.species)).toEqual(['koromon', 'rikumon']);
+  });
+});
+
+describe('お金', () => {
+  beforeEach(() => newGame());
+
+  it('全滅すると おかねが 4 ぶんの 1 へる', async () => {
+    gameState.money = 2000;
+    expect(gameState.blackout()).toBe(500);
+    expect(gameState.money).toBe(1500);
+  });
+
+  it('野生の タケモンに かつと レベル×100えん', async () => {
+    const { wildMoney } = await import('../src/state/growth');
+    expect(wildMoney(createTakemon('koromon', 3))).toBe(300);
+  });
+});
+
+describe('マップが かわった あとの つづきから', () => {
+  it('竹の 中に セーブして いたら ちかくの 立てる マスへ うごく', () => {
+    // むかしの 2ばんどうろの いずみ への みち（いまは 竹やぶ）
+    const p = safePosition({ mapId: 'route2', x: 13, y: 1, facing: 'up' });
+    expect(p.mapId).toBe('route2');
+    expect(['T', '~', 'S']).not.toContain(MAPS.route2.rows[p.y][p.x]);
+  });
+
+  it('fromSaveData でも なおる（そとの マスでも）', () => {
+    newGame();
+    gameState.party.push(createTakemon('rikumon', 5));
+    const data = toSaveData(gameState, { mapId: 'route2', x: 40, y: 3, facing: 'up' });
+    const r = fromSaveData(JSON.parse(JSON.stringify(data)))!;
+    const { x, y } = r.position;
+    expect(TILES[MAPS.route2.rows[y][x]].blocking).toBe(false);
+  });
+
+  it('立てる マスなら そのまま', () => {
+    expect(safePosition({ mapId: 'route2', x: 5, y: 10, facing: 'right' })).toEqual({ mapId: 'route2', x: 5, y: 10, facing: 'right' });
+  });
+
+  it('どの マップの どの マスでも 立てる マスが 見つかる', () => {
+    for (const [id, map] of Object.entries(MAPS)) {
+      map.rows.forEach((r, y) => [...r].forEach((_, x) => {
+        const p = safePosition({ mapId: id as keyof typeof MAPS, x, y, facing: 'down' });
+        expect(TILES[map.rows[p.y][p.x]].blocking, `${id} (${x},${y})`).toBe(false);
+      }));
+    }
+  });
+});
