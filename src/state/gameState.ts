@@ -10,9 +10,16 @@ export type StoryFlag =
   | 'beatRouteTrainer2'
   | 'beatGymTrainer1'
   | 'beatGymTrainer2'
-  | 'beatGymLeader1' // ジムリーダーに 1 回目 勝った
-  | 'beatGymLeader2' // 2 回目 勝った（ゲームクリア）
-  | 'metKingRyou'; // 村の キングりょうを 倒した・つかまえた
+  | 'beatGymLeader1' // たけのこジムの あらぞうに 勝った（たけのこバッジ）
+  | 'beatGymLeader2' // むかしの セーブデータ用（ライゾウ 2 回目）。いまは つかわない
+  | 'metKingRyou' // 村の キングりょうを 倒した・つかまえた
+  | 'beatRoute2Trainer1'
+  | 'beatRoute2Trainer2'
+  | 'beatRoute2Trainer3'
+  | 'metKotarou' // いずみの コタローを 倒した・つかまえた
+  | 'beatGym2Trainer1'
+  | 'beatGym2Trainer2'
+  | 'beatGym2Leader'; // すみやきジムの あらごんに 勝った（すみびバッジ・ゲームクリア）
 
 export const PARTY_MAX = 6;
 

@@ -8,8 +8,10 @@ import { FONT_FAMILY, PAD_AREA_HEIGHT } from '../config/layout';
 const CREDITS = [
   'タケモン',
   '',
-  `${PLAYER_NAME}は ジムリーダー ライゾウに かち`,
-  'たけのこバッジを てに いれた！',
+  `${PLAYER_NAME}は あらぞうと あらごん、`,
+  '2 人の ジムリーダーに かち',
+  'たけのこバッジと すみびバッジを',
+  'てに いれた！',
   '',
   'たけりょう村から はじまった',
   'ちいさな ぼうけんは',
@@ -21,10 +23,16 @@ const CREDITS = [
   '',
   '― とうじょう した タケモン ―',
   'りくもん  りつもん',
-  'ひのたけ  ほむらん',
-  'しずくも  はっぱね',
-  'ころもん  ぴりたけ',
+  'りくとーこんぐ  りつきーこんぐ',
+  'ころもん  はっぱね  しずくも',
+  'ひのたけ  ほむらん  ぴりたけ',
   'いなずもん  たけキング',
+  'キングりょう  コタロー',
+  'すみっこ  かわたけ',
+  '',
+  '― ジムリーダー ―',
+  'あらぞう（たけのこジム）',
+  'あらごん（すみやきジム）',
   '',
   '',
   'おわり',
@@ -32,7 +40,7 @@ const CREDITS = [
   'プレイしてくれて ありがとう！',
 ];
 
-/** ジムリーダーに 2 回目に勝ったあとのエンディング */
+/** 2 つめの バッジ（すみびバッジ）を もらったあとの エンディング */
 export class EndingScene extends Phaser.Scene {
   private canLeave = false;
   private leaving = false;
@@ -70,16 +78,22 @@ export class EndingScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setResolution(2);
 
+    this.add
+      .text(width / 2, 138, gameState.badges.map((b) => `★${b}`).join('  '), { fontFamily: FONT_FAMILY, fontSize: '26px', color: '#ffe066' })
+      .setOrigin(0.5)
+      .setResolution(2);
+
     // 主人公と パーティ
-    this.add.image(width / 2, 210, 'trainer-down').setScale(8);
+    this.add.image(width / 2, 222, 'trainer-down').setScale(7);
     const party = gameState.party;
-    const gap = Math.min(110, (width - 80) / Math.max(1, party.length));
+    const gap = Math.min(200, (width - 40) / Math.max(1, party.length));
+    const nameSize = Math.min(22, Math.floor(gap / 7.2));
     party.forEach((mon, i) => {
       const x = width / 2 + (i - (party.length - 1) / 2) * gap;
-      const img = this.add.image(x, 370, `takemon-${mon.species}`).setScale(3).setOrigin(0.5, 1);
-      this.tweens.add({ targets: img, y: 355, duration: 400, yoyo: true, repeat: -1, delay: i * 120, ease: 'Sine.easeInOut' });
+      const img = this.add.image(x, 382, `takemon-${mon.species}`).setScale(3).setOrigin(0.5, 1);
+      this.tweens.add({ targets: img, y: 370, duration: 400, yoyo: true, repeat: -1, delay: i * 120, ease: 'Sine.easeInOut' });
       this.add
-        .text(x, 380, `${SPECIES[mon.species].name}\nLv${mon.level}`, { fontFamily: FONT_FAMILY, fontSize: '20px', color: '#ffffff', align: 'center' })
+        .text(x, 388, `${SPECIES[mon.species].name}\nLv${mon.level}`, { fontFamily: FONT_FAMILY, fontSize: `${nameSize}px`, color: '#ffffff', align: 'center' })
         .setOrigin(0.5, 0)
         .setResolution(2);
     });

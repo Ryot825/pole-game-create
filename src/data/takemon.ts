@@ -122,6 +122,28 @@ const list: SpeciesDef[] = [
     ],
     description: 'たけりょう村の いけの そばに すむという\nいかずちの りゅうの おう。つよい あいてを まっている。',
   },
+  {
+    id: 'kotarou', no: 14, name: 'コタロー', type: 'water',
+    base: { hp: 70, atk: 66, def: 70, spd: 72 }, catchRate: 150, baseExp: 140,
+    // いずみでは みずの わざを つかってこない（なかまに すると Lv15 で おぼえる）
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'tail-whip' }, { level: 8, move: 'quick-attack' },
+      { level: 12, move: 'harden' }, { level: 15, move: 'bubble' }, { level: 19, move: 'water-blade' },
+    ],
+    description: 'いずみに すむ ちいさな みずの りゅう。\nキングりょうを おにいさんと したって いる。',
+  },
+  {
+    id: 'sumikko', no: 15, name: 'すみっこ', type: 'fire',
+    base: { hp: 50, atk: 60, def: 54, spd: 52 }, catchRate: 120, baseExp: 72,
+    learnset: [{ level: 1, move: 'ember' }, { level: 1, move: 'growl' }, { level: 10, move: 'harden' }, { level: 14, move: 'fire-fang' }, { level: 22, move: 'flamethrower' }],
+    description: 'たけずみの かたまりの タケモン。\nおなかの ひびから あかい ひが みえる。',
+  },
+  {
+    id: 'kawatake', no: 16, name: 'かわたけ', type: 'water',
+    base: { hp: 55, atk: 52, def: 60, spd: 50 }, catchRate: 140, baseExp: 68,
+    learnset: [{ level: 1, move: 'water-gun' }, { level: 1, move: 'tail-whip' }, { level: 12, move: 'bubble' }, { level: 18, move: 'water-blade' }],
+    description: 'かわべりの たけの タケモン。\nたけづつから みずを いきおいよく ふきだす。',
+  },
 ];
 
 export const SPECIES: Record<string, SpeciesDef> = Object.fromEntries(list.map((s) => [s.id, s]));

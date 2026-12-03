@@ -9,7 +9,6 @@ function ctxOf(over: Partial<EventContext> = {}): EventContext {
   return {
     chooseStarter: async () => 'rikumon',
     battleTrainer: async () => 'win',
-    leaveGym: async () => {},
     ending: async () => {},
     ...over,
   };
@@ -62,33 +61,42 @@ describe('ストーリーのイベント', () => {
     expect(seen.join()).toContain('りくもん');
   });
 
-  it('ジムリーダーには 2 回 勝つと エンディング', async () => {
+  it('あらぞうに 1 回 かつと たけのこバッジ（エンディングは まだ）', async () => {
     gameState.receiveStarter('rikumon');
     const fought: string[] = [];
-    let left = 0;
     let ended = 0;
-    const ctx = ctxOf({
-      battleTrainer: async (id) => (fought.push(id), 'win'),
-      leaveGym: async () => void left++,
-      ending: async () => void ended++,
-    });
-    await NPC_SCRIPTS['gym-leader'](ctx, 'ライゾウ');
-    // 1 回目の勝利フラグは バトル画面が立てるので ここで立てる
+    const ctx = ctxOf({ battleTrainer: async (id) => (fought.push(id), 'win'), ending: async () => void ended++ });
+    await NPC_SCRIPTS['gym-leader'](ctx, 'あらぞう');
     expect(fought).toEqual(['gym-leader-1']);
-    expect(left).toBe(1);
+    expect(gameState.badges).toEqual(['たけのこバッジ']);
     expect(ended).toBe(0);
+    expect(seen.some((p) => p.includes('すみやきタウン'))).toBe(true);
+    // 勝利フラグは バトル画面が 立てる
     gameState.set('beatGymLeader1');
-    await NPC_SCRIPTS['gym-leader'](ctx, 'ライゾウ');
-    expect(fought).toEqual(['gym-leader-1', 'gym-leader-2']);
-    expect(gameState.badges).toContain('たけのこバッジ');
+    await NPC_SCRIPTS['gym-leader'](ctx, 'あらぞう');
+    expect(fought).toHaveLength(1);
+  });
+
+  it('あらごんに かつと すみびバッジで エンディング', async () => {
+    gameState.receiveStarter('ritsumon');
+    gameState.badges.push('たけのこバッジ');
+    let ended = 0;
+    await NPC_SCRIPTS['gym2-leader'](ctxOf({ ending: async () => void ended++ }), 'あらごん');
+    expect(gameState.badges).toEqual(['たけのこバッジ', 'すみびバッジ']);
     expect(ended).toBe(1);
   });
 
-  it('ジムリーダーに 負けたら 外に 出されない', async () => {
+  it('ジムリーダーに まけたら バッジは もらえない', async () => {
     gameState.receiveStarter('rikumon');
-    let left = 0;
-    await NPC_SCRIPTS['gym-leader'](ctxOf({ battleTrainer: async () => 'lose', leaveGym: async () => void left++ }), 'ライゾウ');
-    expect(left).toBe(0);
+    await NPC_SCRIPTS['gym-leader'](ctxOf({ battleTrainer: async () => 'lose' }), 'あらぞう');
+    await NPC_SCRIPTS['gym2-leader'](ctxOf({ battleTrainer: async () => 'lose' }), 'あらごん');
+    expect(gameState.badges).toEqual([]);
+  });
+
+  it('たけのこシティの ひがしは バッジを もらうまで 通れない', () => {
+    const exit = MAPS.town2.warps.find((w) => w.to === 'route2')!;
+    expect(exit.requires).toBe('beatGymLeader1');
+    expect(exit.blockedLines?.length).toBeGreaterThan(0);
   });
 
   it('お店で たけボールを 買える', async () => {

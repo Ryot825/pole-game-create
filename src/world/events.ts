@@ -11,8 +11,6 @@ export interface EventContext {
   chooseStarter(): Promise<string>;
   /** トレーナー（trainers.ts の ID）と戦い、結果を返す */
   battleTrainer(id: string): Promise<'win' | 'lose' | 'run' | 'caught'>;
-  /** ジムの外へ出される */
-  leaveGym(): Promise<void>;
   /** エンディングへ */
   ending(): Promise<void>;
 }
@@ -75,6 +73,8 @@ async function shop(stock: string[], speaker: string): Promise<void> {
 export const NPC_SCRIPTS: Record<string, NpcScript> = {
   'shop1-clerk': (_ctx, speaker) => shop(['takeball', 'potion'], speaker),
   'shop2-clerk': (_ctx, speaker) => shop(['takeball', 'potion', 'super-potion'], speaker),
+  'shop3-clerk': (_ctx, speaker) => shop(['takeball', 'good-ball', 'potion', 'super-potion'], speaker),
+  'center3-nurse': (_ctx, speaker) => nurse('center3', speaker),
   'center1-nurse': (_ctx, speaker) => nurse('center1', speaker),
   'center2-nurse': (_ctx, speaker) => nurse('center2', speaker),
 
@@ -139,40 +139,47 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
     if (!gameState.has('gotStarter')) {
       await say(
         [
-          'よく きたな！\nおれが この ジムの\nリーダー ライゾウだ！',
+          'よく きたな！\nおれが この ジムの\nリーダー あらぞうだ！',
           '……だが きみは まだ\nタケモンを もって いないな。\nあいぼうを つれて また こい！',
         ],
         speaker,
       );
       return;
     }
-    // 1 回目
     if (!gameState.has('beatGymLeader1')) {
       await say(
         [
-          `よく きたな、${PLAYER_NAME}！\nおれが この ジムの\nリーダー ライゾウだ！`,
+          `よく きたな、${PLAYER_NAME}！\nおれが この ジムの\nリーダー あらぞうだ！`,
           'いなずまの ような おれの\nタケモンに ついて これるか？',
           'いくぞ！',
         ],
         speaker,
       );
       if ((await ctx.battleTrainer('gym-leader-1')) !== 'win') return;
+      gameState.badges.push('たけのこバッジ');
+      await say(['きみの ような トレーナーに\nであえて うれしいぞ！', 'これは おれに かった あかし……\nたけのこバッジだ！'], speaker);
+      await say([`${PLAYER_NAME}は\nたけのこバッジを もらった！`]);
       await say(
         [
-          '……ふっ、たしかに つよい。\nだが いまのは ほんきの\n3わりも だして いないぞ！',
-          `${PLAYER_NAME}！ くさむらで\nもっと タケモンを きたえて\nでなおして こい！`,
-          'つぎは おれも ほんきの\nタケモンで あいてを してやる！',
+          'ひがしの みちを すすむと\nすみやきタウンが ある。',
+          'そこの ジムリーダー あらごんは\nおれより ずっと つよいぞ。\nいって ためして みろ！',
         ],
         speaker,
       );
-      await say(['（1ばんどうろの くさむらに\nつよい タケモンが\nあらわれるように なった！）']);
-      await ctx.leaveGym();
+      await say(['（たけのこシティの ひがしの\nみちを とおれるように なった！）', '（1ばんどうろの くさむらに\nつよい タケモンが\nあらわれるように なった！）']);
       return;
     }
-    // 2 回目（本気の勝負）
-    if (!gameState.has('beatGymLeader2')) {
+    await say(['ひがしの すみやきタウンへ いけ！\nあらごんは つよいぞ！'], speaker);
+  },
+
+  async 'gym2-leader'(ctx, speaker) {
+    if (!gameState.has('beatGym2Leader')) {
       const ready = await ask(
-        [`まって いたぞ、${PLAYER_NAME}！`, 'こんどは ほんきの しょうぶだ！\nじゅんびは いいか？'],
+        [
+          `おまえが ${PLAYER_NAME}か。\nあらぞうから はなしは きいて いる。`,
+          'おれは すみやきジムの リーダー\nあらごん！ かまどの ほのおで\nきたえた タケモンが あいてだ！',
+          'じゅんびは いいか？',
+        ],
         ['はい', 'いいえ'],
         speaker,
       );
@@ -180,19 +187,17 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
         await say(['かいふくセンターで\nじゅんびを ととのえて こい！'], speaker);
         return;
       }
-      await say(['いくぞ！ これが おれの\nほんきの タケモンたちだ！'], speaker);
-      if ((await ctx.battleTrainer('gym-leader-2')) !== 'win') return;
-      gameState.badges.push('たけのこバッジ');
-      await say(
-        ['きみの ような トレーナーに\nであえて うれしいぞ！', 'これは おれに かった あかし……\nたけのこバッジだ！'],
-        speaker,
-      );
-      await say([`${PLAYER_NAME}は\nたけのこバッジを もらった！`]);
-      await say(['これからも タケモンと いっしょに\nもっと もっと つよく なれよ！'], speaker);
+      await say(['いくぞ！ もえあがれ！'], speaker);
+      if ((await ctx.battleTrainer('gym2-leader')) !== 'win') return;
+      gameState.badges.push('すみびバッジ');
+      await say(['ふっ……まけたよ。\nおまえと タケモンの きずな、\nほんものだ！', 'これが おれに かった あかし……\nすみびバッジだ！'], speaker);
+      await say([`${PLAYER_NAME}は\nすみびバッジを もらった！`]);
+      await say(['バッジ 2 つ……\nりっぱな タケモントレーナーだ！', 'これからも タケモンと いっしょに\nもっと もっと つよく なれよ！'], speaker);
       await ctx.ending();
       return;
     }
-    await say(['また いつでも かかって こい！'], speaker);
+    await say(['また いつでも かかって こい！\nかまどの ひは きえないぞ！'], speaker);
   },
+
 
 };

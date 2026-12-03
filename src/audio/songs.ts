@@ -85,6 +85,24 @@ export const SONGS = {
       bass(bounce(['G2', 'G2', 'A2', 'D2', 'E2', 'C2', 'D2', 'G2'], 16, 2)),
     ],
   },
+  route2: {
+    bpm: 140,
+    loop: true,
+    tracks: [
+      lead(`D5 F#5 A5:4 D6:4 C#6 B5  A5:4 F#5:4 D5:8  E5 G5 B5:4 E6:4 D6 C#6  B5:4 A5:4 C#6:8
+            D6 C#6 B5 A5 B5:4 F#5:4  G5 A5 B5 D6 E6:8  F#6:4 E6 D6 C#6:4 E6:4  D6:12 -:4`, 0.045),
+      bass(bounce(['D2', 'D2', 'E2', 'A2', 'B1', 'G2', 'A2', 'D2'], 16, 2)),
+    ],
+  },
+  town3: {
+    bpm: 104,
+    loop: true,
+    tracks: [
+      lead(`A4 C5 D5:4 F5 E5 D5:4  C5 D5 A4:4 G4:4 F4:4  A4 C5 D5:4 F5 G5 A5:4  G5 F5 E5:4 D5:8
+            F5 A5 G5 F5 E5:4 C5:4  D5 F5 E5 D5 C5:4 A4:4  Bb4 D5 C5 Bb4 A4 C5 G4:4  F4:12 -:4`),
+      bass(bounce(['D3', 'F2', 'D3', 'A2', 'F2', 'D3', 'Bb2', 'F2'], 16, 4)),
+    ],
+  },
   center: {
     bpm: 92,
     loop: true,

@@ -44,57 +44,68 @@ function fight(party: TakemonInstance[], enemies: TakemonInstance[], potions = 0
   }
   return b.result === 'win';
 }
-function catchKing(lv: number, starter: string, balls = 5) {
+const N = 300;
+const pct = (f: () => boolean) => {
+  seed = 1;
+  let w = 0;
+  for (let i = 0; i < N; i++) if (f()) w++;
+  return Math.round((w / N) * 100);
+};
+const team = (id: string, st: string) => trainerTeam(TRAINERS[id], st).map((t) => createTakemon(t.species, t.level));
+const C = createTakemon;
+function catchSym(species: string, slv: number, starter: string, lv: number, balls = 5) {
   const bag: Record<string, number> = { takeball: balls };
-  const b = new Battle([createTakemon(starter, lv)], [createTakemon('kingryou', 9)], { kind: 'wild', playerName: 'x', bag, rng });
+  const b = new Battle([C(starter, lv)], [C(species, slv)], { kind: 'wild', playerName: 'x', bag, rng });
   for (let t = 0; t < 100 && !b.result; t++) {
-    // 2 回 こうげきしてから ボール
     if (t < 2 || bag.takeball <= 0) b.turn({ type: 'move', index: bestMove(b) });
     else b.turn({ type: 'item', itemId: 'takeball' });
     if (b.needSwitch) break;
   }
   return b.result === 'caught' || b.result === 'win';
 }
-const N = 300;
-const pct = (f: () => boolean) => {
-  seed = 1;
-  let w = 0;
-  for (let i = 0; i < N; i++) if (f()) w++;
-  return (w / N) * 100;
-};
-const team = (id: string, st: string) => trainerTeam(TRAINERS[id], st).map((t) => createTakemon(t.species, t.level));
 const evoOf = { rikumon: 'rikutokong', ritsumon: 'ritsukikong' } as const;
 
 describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s）', (st) => {
   const evo = evoOf[st];
   it('Lv6 なら 1ばんどうろの トレーナーに ほぼ かてる', () => {
-    expect(pct(() => fight([createTakemon(st, 6)], team('route1-trainer2', st)))).toBeGreaterThan(90);
-    expect(pct(() => fight([createTakemon(st, 6)], team('route1-trainer1', st)))).toBeGreaterThan(90);
+    expect(pct(() => fight([C(st, 6)], team('route1-trainer2', st)))).toBeGreaterThan(90);
+    expect(pct(() => fight([C(st, 6)], team('route1-trainer1', st)))).toBeGreaterThan(90);
   });
 
   it('キングりょうは Lv5 でも ボール 5 こで だいたい つかまえられる', () => {
-    expect(pct(() => catchKing(5, st))).toBeGreaterThan(55);
+    expect(pct(() => catchSym('kingryou', 9, st, 5))).toBeGreaterThan(55);
   });
 
-  it('キングりょうを なかまに すれば ジムリーダー 1 回目に かてる', () => {
-    expect(pct(() => fight([createTakemon(evo, 11), createTakemon('kingryou', 10)], team('gym-leader-1', st)))).toBeGreaterThan(85);
+  it('キングりょうと きずぐすりが あれば あらぞうに かてる', () => {
+    expect(pct(() => fight([C(evo, 12), C('kingryou', 11)], team('gym-leader-1', st), 3))).toBeGreaterThan(85);
   });
 
-  it('Lv15 の 3 体 なら ジムリーダー 2 回目に かてる', () => {
-    const party = () => [createTakemon(evo, 15), createTakemon('kingryou', 14), createTakemon('koromon', 12)];
-    expect(pct(() => fight(party(), team('gym-leader-2', st)))).toBeGreaterThan(85);
+  it('Lv15 なら 2ばんどうろの トレーナーに ほぼ かてる', () => {
+    for (const id of ['route2-trainer1', 'route2-trainer2', 'route2-trainer3']) expect(pct(() => fight([C(evo, 15)], team(id, st))), id).toBeGreaterThan(80);
   });
 
-  it('ジムリーダー 2 回目は ひとりでは きびしい（さいごの ボスらしさ）', () => {
-    expect(pct(() => fight([createTakemon(evo, 13)], team('gym-leader-2', st)))).toBeLessThan(30);
+  it('コタローは ボール 5 こで だいたい つかまえられる', () => {
+    expect(pct(() => catchSym('kotarou', 14, evo, 15))).toBeGreaterThan(55);
+  });
+
+  it('コタローが いれば すみやきジムの トレーナーに かてる', () => {
+    for (const id of ['gym2-trainer1', 'gym2-trainer2']) expect(pct(() => fight([C(evo, 17), C('kotarou', 16)], team(id, st))), id).toBeGreaterThan(85);
+  });
+
+  it('Lv19 の 3 体 なら あらごんに かてる', () => {
+    expect(pct(() => fight([C(evo, 19), C('kotarou', 18), C('kingryou', 18)], team('gym2-leader', st)))).toBeGreaterThan(85);
+  });
+
+  it('あらごんは ひとりでは きびしい（さいごの ボスらしさ）', () => {
+    expect(pct(() => fight([C(evo, 17)], team('gym2-leader', st)))).toBeLessThan(30);
   });
 });
 
 describe('トレーナーの チーム', () => {
-  it('1ばんどうろの トレーナーは あいぼうの 弱点タイプを ださない', () => {
-    const weakTo = { rikumon: 'fire', ritsumon: 'grass' } as const;
-    for (const id of ['route1-trainer1', 'route1-trainer2'])
+  it('どうろの トレーナーは あいぼうの 弱点タイプを ださない', () => {
+    const weakTo = { rikumon: ['fire'], ritsumon: ['grass', 'electric'] } as const;
+    for (const id of ['route1-trainer1', 'route1-trainer2', 'route2-trainer1', 'route2-trainer2', 'route2-trainer3'])
       for (const st of ['rikumon', 'ritsumon'] as const)
-        for (const t of team(id, st)) expect(SPECIES[t.species].type).not.toBe(weakTo[st]);
+        for (const t of team(id, st)) expect(weakTo[st] as readonly string[], `${id} ${t.species}`).not.toContain(SPECIES[t.species].type);
   });
 });

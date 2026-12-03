@@ -35,6 +35,12 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   shop2: 'town',
   gym: 'route',
   kinglair: 'center',
+  route2: 'route2',
+  izumi: 'center',
+  town3: 'town3',
+  center3: 'center',
+  shop3: 'town3',
+  gym2: 'route2',
 };
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 
@@ -440,15 +446,6 @@ export class WorldScene extends Phaser.Scene {
           this.scene.launch('StarterScene', data);
         }),
       battleTrainer: (id) => this.battleTrainer(id),
-      leaveGym: () =>
-        new Promise((resolve) => {
-          this.warping = true;
-          this.cameras.main.fadeOut(400, 0, 0, 0);
-          this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-            this.scene.restart({ mapId: 'town2', x: 10, y: 5, facing: 'down' } as WorldSceneData);
-            resolve();
-          });
-        }),
       ending: () =>
         new Promise((resolve) => {
           this.warping = true;

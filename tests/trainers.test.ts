@@ -17,10 +17,10 @@ describe('トレーナー', () => {
     for (const map of Object.values(MAPS)) for (const n of map.npcs) if (n.trainer) expect(TRAINERS[n.trainer]).toBeDefined();
   });
 
-  it('2 回目の ジムリーダーは 1 回目より つよい', () => {
+  it('2 つめの ジムリーダー（あらごん）は 1 つめ（あらぞう）より つよい', () => {
     const max = (id: string) => Math.max(...TRAINERS[id].team.map((m) => m.level));
-    expect(max('gym-leader-2')).toBeGreaterThan(max('gym-leader-1'));
-    expect(TRAINERS['gym-leader-2'].team.length).toBeGreaterThan(TRAINERS['gym-leader-1'].team.length);
+    expect(max('gym2-leader')).toBeGreaterThan(max('gym-leader-1'));
+    expect(TRAINERS['gym2-leader'].team.length).toBeGreaterThan(TRAINERS['gym-leader-1'].team.length);
   });
 
   it('ジムリーダーに 1 回 勝つと 草むらの タケモンが つよくなる', () => {

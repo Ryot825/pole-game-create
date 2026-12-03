@@ -98,6 +98,8 @@ export function fromSaveData(raw: unknown): { state: GameState; position: SavePo
   if (validPos(d.respawn)) s.respawn = d.respawn;
   if (d.starter === 'rikumon' || d.starter === 'ritsumon') s.starter = d.starter;
   s.badges = Array.isArray(d.badges) ? d.badges.filter((b) => typeof b === 'string') : [];
+  // ライゾウを 2 回 たおす 時代の セーブ：1 回 かっていれば たけのこバッジを わたす
+  if (s.has('beatGymLeader1') && !s.badges.includes('たけのこバッジ')) s.badges.push('たけのこバッジ');
   return { state: s, position: d.position };
 }
 
