@@ -3,11 +3,12 @@ import { controls } from '../input/Controls';
 import { DIR_VECTORS, Direction } from '../input/direction';
 import { PAD_AREA_HEIGHT, TILE_SIZE, WORLD_ZOOM } from '../config/layout';
 import { GameMap, MAPS, MapId, NpcDef, npcPresent, START_POSITION, tileAt } from '../world/maps';
+import { currentAt, effectiveChar, passable, tileTexture } from '../world/movement';
 import { isEncounterTile, TILES } from '../world/tiles';
 import { ask, dialog, say } from '../ui/dialog';
 import { SPECIES } from '../data/takemon';
 import { ENTER_SCRIPTS, EventContext, NPC_SCRIPTS } from '../world/events';
-import { gameState } from '../state/gameState';
+import { gameState, StoryFlag } from '../state/gameState';
 import type { StarterSceneData } from './StarterScene';
 import type { BattleSceneData } from './BattleScene';
 import { rollEncounter } from '../world/encounters';
@@ -58,7 +59,10 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   island: 'town4',
   center6: 'center',
   islandgym: 'route2',
+  wreck: 'hideout',
+  islet: 'sea',
 };
+const HAS = (f: StoryFlag) => gameState.has(f);
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 
 export interface WorldSceneData {
@@ -123,7 +127,8 @@ export class WorldScene extends Phaser.Scene {
     this.tileImages = new Map();
     map.rows.forEach((row, y) => {
       [...row].forEach((ch, x) => {
-        this.tileImages.set(`${x},${y}`, this.add.image(x * TILE_SIZE, y * TILE_SIZE, TILES[ch].texture).setOrigin(0));
+        void ch;
+        this.tileImages.set(`${x},${y}`, this.add.image(x * TILE_SIZE, y * TILE_SIZE, tileTexture(map, x, y, HAS)).setOrigin(0));
       });
     });
     this.refreshTiles();
@@ -245,9 +250,45 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
+  /** ながれに おされて 1 マス すすむ（おわったら また onStep） */
+  private drift(dir: Direction, nx: number, ny: number): void {
+    this.moving = true;
+    this.setFacing(dir);
+    this.tileX = nx;
+    this.tileY = ny;
+    const [px, py] = center(nx, ny);
+    this.tweens.add({
+      targets: this.player,
+      x: px,
+      y: py,
+      duration: STEP_MS * 0.6,
+      onUpdate: () => this.sortDepth(),
+      onComplete: () => {
+        this.moving = false;
+        this.onStep();
+      },
+    });
+  }
+
   /** 1 マス歩き終わったとき */
   private onStep(): void {
     const warp = this.map.warps.find((w) => w.x === this.tileX && w.y === this.tileY);
+    if (warp?.spin) {
+      // うずしお：ぐるぐる まわって すいこまれる
+      this.warping = true;
+      const dirs: Direction[] = ['down', 'left', 'up', 'right'];
+      sfx('shake');
+      for (let i = 0; i < 12; i++) this.time.delayedCall(i * 70, () => this.setFacing(dirs[i % 4]));
+      this.tweens.add({ targets: this.player, scale: 0.2, alpha: 0.3, duration: 840 });
+      this.time.delayedCall(850, () => {
+        sfx('door');
+        this.cameras.main.fadeOut(250, 20, 60, 140);
+        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+          this.scene.restart({ mapId: warp.to, x: warp.tx, y: warp.ty, facing: warp.facing } as WorldSceneData);
+        });
+      });
+      return;
+    }
     if (warp) {
       this.warping = true;
       sfx('door');
@@ -259,6 +300,18 @@ export class WorldScene extends Phaser.Scene {
     }
     if (warp) return;
 
+    // うみの ながれに のって いたら ながされる
+    const flow = currentAt(this.map, this.tileX, this.tileY, HAS);
+    if (flow) {
+      const v = DIR_VECTORS[flow];
+      const nx = this.tileX + v.x;
+      const ny = this.tileY + v.y;
+      if (this.isWalkable(nx, ny)) {
+        this.drift(flow, nx, ny);
+        return;
+      }
+    }
+
     // トレーナーと目が合ったら勝負
     if (gameState.canFight) {
       const spotter = this.npcs.find((n) => this.canSeePlayer(n));
@@ -269,7 +322,7 @@ export class WorldScene extends Phaser.Scene {
     }
 
     // 草むらで野生のタケモンが出る
-    const ch = tileAt(this.map, this.tileX, this.tileY);
+    const ch = effectiveChar(this.map, this.tileX, this.tileY, HAS);
     if (isEncounterTile(ch) && gameState.canFight) {
       const found = rollEncounter(this.map.id, Math.random, gameState.has('beatGymLeader1'));
       if (found) this.startBattle(createTakemon(found.species, found.level));
@@ -379,8 +432,7 @@ export class WorldScene extends Phaser.Scene {
       const x = n.x + v.x * k;
       const y = n.y + v.y * k;
       if (x === this.tileX && y === this.tileY) return true;
-      const ch = tileAt(this.map, x, y);
-      if (ch === undefined || TILES[ch].blocking || this.npcs.some((o) => o.x === x && o.y === y)) return false;
+      if (!passable(this.map, x, y, HAS) || this.npcs.some((o) => o.x === x && o.y === y)) return false;
     }
     return false;
   }
@@ -461,11 +513,9 @@ export class WorldScene extends Phaser.Scene {
 
   /** ストーリーで かわる マスの 絵（ひらいた とびら など） */
   private refreshTiles(): void {
-    for (const sw of this.map.tileSwaps ?? []) {
-      const img = this.tileImages.get(`${sw.x},${sw.y}`);
-      if (!img) continue;
-      const ch = tileAt(this.map, sw.x, sw.y)!;
-      img.setTexture(gameState.has(sw.flag) ? sw.texture : TILES[ch].texture);
+    for (const [k, img] of this.tileImages) {
+      const [x, y] = k.split(',').map(Number);
+      img.setTexture(tileTexture(this.map, x, y, HAS));
     }
   }
 
@@ -527,8 +577,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private isWalkable(x: number, y: number): boolean {
-    const ch = tileAt(this.map, x, y);
-    if (ch === undefined || TILES[ch].blocking) return false;
+    if (!passable(this.map, x, y, HAS)) return false;
     return !this.npcs.some((n) => n.x === x && n.y === y);
   }
 
@@ -538,7 +587,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private updateGrassOverlay(): void {
-    const ch = tileAt(this.map, this.tileX, this.tileY);
+    const ch = effectiveChar(this.map, this.tileX, this.tileY, HAS);
     const inGrass = ch !== undefined && TILES[ch].tallGrass === true;
     this.grassOverlay.setVisible(inGrass);
     if (inGrass) this.grassOverlay.setPosition(...center(this.tileX, this.tileY));

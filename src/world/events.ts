@@ -356,6 +356,59 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
   },
 
   /** いかずちじょうの とびらの よこの かべ */
+  async 'sea-lighthouse'(ctx) {
+    const low = gameState.has('lowTide');
+    await say(['ふるい とうだいだ。', 'とびらの よこに おおきな\nレバーが ついて いる。', low ? '（レバーは したに\nさがって いる。）' : '（レバーは うえに\nあがって いる。）']);
+    const yes = await ask(['レバーを うごかしますか？'], ['はい', 'いいえ']);
+    if (yes !== 0) return;
+    sfx('select');
+    if (low) gameState.unset('lowTide');
+    else gameState.set('lowTide');
+    ctx.refreshTiles();
+    sfx('evolve');
+    await say(low ? ['ザザザザザ……！', 'しおが みちて きた！'] : ['ゴゴゴゴゴ……！', 'しおが ひいて いく！', '（うみの どこかで なにかが\nあらわれた ような……）']);
+    ctx.save();
+  },
+
+  async 'wreck-chest-1'(ctx) {
+    if (gameState.has('openedWreckChest1')) {
+      await say(['たからばこは からっぽだ。']);
+      return;
+    }
+    gameState.set('openedWreckChest1');
+    gameState.addItem('good-ball', 5);
+    gameState.money += 2000;
+    ctx.refreshTiles();
+    sfx('money');
+    await say(['たからばこを あけた！', `${PLAYER_NAME}は いいたけボールを\n5こ てに いれた！`, 'それに 2000えんも はいって いた！']);
+    ctx.save();
+  },
+
+  async 'wreck-chest-2'(ctx) {
+    if (gameState.has('openedWreckChest2')) {
+      await say(['たからばこは からっぽだ。']);
+      return;
+    }
+    gameState.set('openedWreckChest2');
+    gameState.addItem('super-potion', 5);
+    gameState.money += 3000;
+    ctx.refreshTiles();
+    sfx('money');
+    await say(['たからばこを あけた！', `${PLAYER_NAME}は いいきずぐすりを\n5こ てに いれた！`, 'それに 3000えんも はいって いた！']);
+    ctx.save();
+  },
+
+  async 'wreck-diary'() {
+    await say([
+      'つくえの うえに ぬれた\nにっきが ある……',
+      '「せんちょうの にっき\n……うずしおの うみには\nいくつもの うずが ある。」',
+      '「たいていの うずは\nもとの うみに もどされる だけだ。」',
+      '「だが しおが ひいた とき\nいわに ぐるりと かこまれる\nうずが ひとつ だけ ある。」',
+      '「その うずの さきの しまには\nうみの ぬしが すむと いう……」',
+      '（にっきは ここで おわって いる。）',
+    ]);
+  },
+
   async 'castle-panel'(ctx) {
     if (gameState.has('openedCastle')) {
       await say(['かべの くぼみに 4 つの バッジが\nかがやいて いる。']);

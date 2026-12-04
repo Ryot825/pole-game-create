@@ -35,7 +35,9 @@ export type MapId =
   | 'sea'
   | 'island'
   | 'center6'
-  | 'islandgym';
+  | 'islandgym'
+  | 'wreck'
+  | 'islet';
 
 /** このマスに乗ると別のマップへ移動する */
 export interface Warp {
@@ -48,6 +50,8 @@ export interface Warp {
   /** このフラグが立つまで通れない（通ろうとすると blockedLines を表示） */
   requires?: StoryFlag;
   blockedLines?: string[];
+  /** うずしお：ぐるぐる まわって とばされる */
+  spin?: boolean;
 }
 
 export interface NpcDef {
@@ -97,7 +101,7 @@ export interface GameMap {
   /** しらべると イベント（events.ts の NPC_SCRIPTS）が おきる マス */
   inspects?: { x: number; y: number; script: string }[];
   /** ストーリーが すすむと 絵が かわる マス（ひらいた とびら など） */
-  tileSwaps?: { x: number; y: number; flag: StoryFlag; texture: string }[];
+  tileSwaps?: { x: number; y: number; flag: StoryFlag; texture?: string; tile?: string }[];
 }
 
 // 記号の意味は tiles.ts を参照
@@ -1283,41 +1287,56 @@ const sea: GameMap = {
   name: 'うずしおの うみ',
   boat: true,
   rows: [
-    'RRRRRRqRRRRRRRRRRRRRRRRRRR',
-    'RRRRRqqqRRRRRRRRRRRRRRRRRR',
-    'RRRRRqqqRRRRRRRRRRRRRRRRRR',
-    'RRRRRqqqRRRRRRRRRRRRRRRRRR',
-    'RRRRRqqqRRRRsRRRRRRRRRRRRR',
-    'RRRRRqqqqqqqqqqqqqqqqRRRRR',
-    'RRRRRqqqqqqqqqqqqqqqqqqqqR',
-    'RRRRRqqqqqqqqqqqqqqqqRRqqR',
-    'RRRRRRRRRRRRRRRRRRqqqRRqqR',
-    'RRRRRRRRRRRRRRRRRRqqqRRqqR',
-    'RRRRRRRRRRRRRRRRRRqqqRRRRR',
-    'RRRRRRRRRRRRRRRRRRqqqRRRRR',
-    'RRRqqqqqqqqqqqqqqqqqqRRRRR',
-    'RRRqqqqqqqqqqqqqqqqqqRRRRR',
-    'RRRqqqqqqqqqqqqqqqqqqRRRRR',
-    'RRRqqqRRRRsRRRRRRRqqqRRRRR',
-    'RRRqqqRRRRRRRRRRRRqqqRRRRR',
-    'RRRqqqRRRRRRRRRRRRqqqRRRRR',
-    'RRRqqqRRRRRRRRRRRRqqqRRRRR',
-    'RRRqqqRRRRRRRRRRRRRsRRRRRR',
-    'RRRqqqqqqqqqqqqqqqqqqqqRRR',
-    'RRRqqqqqqqqqqqqqqqqqqqqRRR',
-    'RRRqqqqqqqqqqqqqqqqqqqqRRR',
-    'RRRRRRRRqqqRRRRRRRRRqqqRRR',
-    'RRRRRRRRqqqRRRRRRRRRqqqRRR',
-    'RRRRRRRRqqqRRRRRRRRRqqqRRR',
-    'RRRRRRRRqqqRRRRRRRRRqqqRRR',
-    'RRRRRRRRRRRRRRRRRRRRqqqRRR',
-    'RRRRRRRRRRRRRRRRRRRRqqqRRR',
-    'RRRRRRRRRRRRRRRRRRRRRqRRRR',
+    'RRRRRRqRRRRRRRRRRRRRRRRRRRRRRRRRRRRR',
+    'RRRRRqqqRRRRRRRRRRRRRRRRRRRRRRRRRRRR',
+    'RRRRRqqqRRRRRRRRRRRRRRRRRRRRRRRRRRRR',
+    'RRRRRqqqRRRRRRRRRRRRRRRRRRRRRRRRRRRR',
+    'RRRRRqqqRRRRsRRRRRRRRRRRRRRRRRRRRRRR',
+    'RRRRRqqqqqqqqqqqqqqqqRRRqqqRRRRRqqqR',
+    'RRRRRqqqqqqqqqqqqqqqqqqqqqq>>>>>qqqR',
+    'RRRRRqqqqqqqqqqqqqqqqRRRqqqRRRRRqqqR',
+    'RRRRRRRRRRRRRRRRRRqqqRRRR_RRRRRRR_RR',
+    'RRRRRRRRRRRRRRRRRRqqqRRRR_RRRRRRR_RR',
+    'RRRRRRRRRRRRRRRRRRqqqRRRR_RRRRRRR_RR',
+    'RRRRRRRRRRRRRRRRRRqqqRRRR_RRRRRRR_RR',
+    'RRRqqqqqqqqqqqqqqqqqqRRRqqqRRRRRqqqR',
+    'RRRqqqqqqqqqqqqqqqqqqqqqqqq<<<<<qqqR',
+    'RRRqqqqqqqqqqqqqqqqqqRRRqqqRRRRRqqqR',
+    'RRRqqqRRRRsRRRRRRRqqqRRRRRRRRRRRR_RR',
+    'RRRqqqRRRRRRRRRRRRqqqRRRRRRRRRRRR_RR',
+    'RRRqqqRRRRRRRRRRRRqqqRRRRRRRRRRRR_RR',
+    'RRRqqqRRRRRRRRRRRRqqqRRRRRRRRRRRR_RR',
+    'RRRqqqRRRRRRRRRRRRRsRRRRRRRRRRRqqqqR',
+    'RRRqqqqqqqqqqqqqqqqqqqq<<<<<<<<qqqqR',
+    'RRRqqqqqqqqqqqqqqqqqqqqRRRRRRRRqqqqR',
+    'RRRqqqqqqqqqqqqqqqqqqqqRRRRRRRRRRnRR',
+    'RRRRqqqRRRRRRqqqRRRRqqqRRRRRRRRRRRRR',
+    'RqqqqqqqqqRqqqqqqqqRqqqRRRRRRRRRRRRR',
+    'RqqqqqqqqqRqqqqqqzqRqqqRRRRRRRRRRRRR',
+    'RqqMMiMMqqRqzqqqqqqRqqqRRRRRRRRRRRRR',
+    'RqqMMMMMqqRqqqqqqqqRqqqRRRRRRRRRRRRR',
+    'RqqMMMMMqqRqqqqlllqRqqqRRRRRRRRRRRRR',
+    'RqqqqqqqqqRqqqqlzlqRqqqRRRRRRRRRRRRR',
+    'RqqqqqqqqqRqzqqlllqRqqqRRRRRRRRRRRRR',
+    'RqqqqqqqqqRqqqqqqqqRqqqRRRRRRRRRRRRR',
+    'RRRRRRRRRRRRRRRRRRRRqqqRRRRRRRRRRRRR',
+    'RRRRRRRRRRRRRRRRRRRRRqRRRRRRRRRRRRRR',
   ],
   warps: [
     { x: 6, y: 0, to: 'town4', tx: 6, ty: 16, facing: 'up' },
-    { x: 21, y: 29, to: 'island', tx: 10, ty: 1, facing: 'down' },
+    { x: 21, y: 33, to: 'island', tx: 10, ty: 1, facing: 'down' },
+    // しおが ひくと しずんだ ふねの いりぐちが あらわれる
+    {
+      x: 5, y: 26, to: 'wreck', tx: 7, ty: 11, facing: 'up', requires: 'lowTide',
+      blockedLines: ['うみの そこに ふねの かげが みえる。', '（しおが ひけば\nなかに はいれそうだ……）'],
+    },
+    // うずしお（すいこまれると べつの ばしょへ）
+    { x: 12, y: 26, to: 'sea', tx: 6, ty: 1, facing: 'down', spin: true },
+    { x: 17, y: 25, to: 'sea', tx: 25, ty: 6, facing: 'right', spin: true },
+    { x: 12, y: 30, to: 'sea', tx: 2, ty: 30, facing: 'right', spin: true },
+    { x: 16, y: 29, to: 'islet', tx: 6, ty: 9, facing: 'up', spin: true },
   ],
+  inspects: [{ x: 33, y: 22, script: 'sea-lighthouse' }],
   npcs: [
     {
       id: 'sea-trainer1',
@@ -1366,7 +1385,7 @@ const island: GameMap = {
     '~~~~~~~~~~~~~~~~~~~~~~',
   ],
   warps: [
-    { x: 10, y: 0, to: 'sea', tx: 21, ty: 28, facing: 'up' },
+    { x: 10, y: 0, to: 'sea', tx: 21, ty: 32, facing: 'up' },
     { x: 10, y: 7, to: 'islandgym', tx: 5, ty: 12, facing: 'up' },
     { x: 16, y: 10, to: 'center6', tx: 5, ty: 6, facing: 'up' },
   ],
@@ -1438,6 +1457,96 @@ const islandgym: GameMap = {
   signs: [],
 };
 
+/** うみの そこの しずんだ ふね（しおが ひいた ときだけ はいれる） */
+const wreck: GameMap = {
+  id: 'wreck',
+  name: 'しずんだ ふね',
+  rows: [
+    'BBBBBBBBBBBBBBBB',
+    'BeeteeeBeeeeeeaB',
+    'BeeeeeeBeeeeeeeB',
+    'BeeeeeeBeeeeeeeB',
+    'BeeeeeeeeeeeeeeB',
+    'BBBBeBBBBBBBeBBB',
+    'BaeeeeeeeeeeeeeB',
+    'BeeeeeeeeeeeeeeB',
+    'BeeeeeeeeeeeeeeB',
+    'BBBBBBBeBBBBBBBB',
+    'BeeeeeeeeeeeeeeB',
+    'BeeeeeeeeeeeeeeB',
+    'BeeeeeemeeeeeeeB',
+    'BBBBBBBBBBBBBBBB',
+  ],
+  warps: [{ x: 7, y: 12, to: 'sea', tx: 5, ty: 25, facing: 'up' }],
+  npcs: [
+    {
+      id: 'wreck-trainer1',
+      x: 11,
+      y: 7,
+      facing: 'left',
+      sprite: 'oldman',
+      name: 'ダイバー カイ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'wreck-trainer1',
+    },
+    {
+      id: 'wreck-trainer2',
+      x: 12,
+      y: 2,
+      facing: 'down',
+      sprite: 'girl',
+      name: 'トレジャーハンター サンゴ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'wreck-trainer2',
+    },
+  ],
+  signs: [],
+  inspects: [
+    { x: 1, y: 6, script: 'wreck-chest-1' },
+    { x: 14, y: 1, script: 'wreck-chest-2' },
+    { x: 3, y: 1, script: 'wreck-diary' },
+  ],
+  tileSwaps: [
+    { x: 1, y: 6, flag: 'openedWreckChest1', texture: 'tile-chest-open' },
+    { x: 14, y: 1, flag: 'openedWreckChest2', texture: 'tile-chest-open' },
+  ],
+};
+
+/** うずしおの さきに ある ひみつの しま。うみの ぬしが すんで いる */
+const islet: GameMap = {
+  id: 'islet',
+  name: 'うずのこじま',
+  boat: true,
+  rows: [
+    '~~~~~~~~~~~~~',
+    '~~~$$$$$$$~~~',
+    '~~$$$sss$$$~~',
+    '~$$$sssss$$$~',
+    '~$$sssssss$$~',
+    '~$$sssssss$$~',
+    '~$$$sssss$$$~',
+    '~~$$$$$$$$$~~',
+    '~~$$$$$$$$$~~',
+    '~~$z$$$$$$$~~',
+    '~~~$$$$$$$~~~',
+    '~~~~~~~~~~~~~',
+  ],
+  warps: [{ x: 3, y: 9, to: 'sea', tx: 14, ty: 24, facing: 'down', spin: true }],
+  npcs: [
+    {
+      id: 'uzuryu',
+      x: 6,
+      y: 4,
+      facing: 'down',
+      sprite: 'takemon-uzuryu',
+      name: 'うずしおりゅう',
+      lines: ['ギャオオオオン！'],
+      symbol: { species: 'uzuryu', level: 33, flag: 'metUzuryu' },
+    },
+  ],
+  signs: [],
+};
+
 export const MAPS: Record<MapId, GameMap> = {
   town1,
   home,
@@ -1473,6 +1582,8 @@ export const MAPS: Record<MapId, GameMap> = {
   island,
   center6: makeCenter('center6', 'island', 16, 10),
   islandgym,
+  wreck,
+  islet,
 };
 
 /** ゲーム開始地点：自分の家 */

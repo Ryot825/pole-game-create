@@ -46,8 +46,14 @@ export type StoryFlag =
   | 'beatIslandLeader' // うずしおじまの あらいそに 勝った（うずしおバッジ・4 つめ）
   | 'beatGym4Trainer1'
   | 'beatGym4Trainer2'
-  | 'beatGym4Leader'
-  | 'openedCastle'; // いかずちじょうの としおに 勝った（いかずちバッジ・5 つめ・ゲームクリア）
+  | 'beatGym4Leader' // いかずちじょうの としおに 勝った（いかずちバッジ・5 つめ・ゲームクリア）
+  | 'openedCastle' // いかずちじょうの かべに バッジを 4 つ はめた
+  | 'lowTide' // うずしおの うみの とうだいの レバーで しおが ひいて いる
+  | 'beatWreckTrainer1'
+  | 'beatWreckTrainer2'
+  | 'openedWreckChest1'
+  | 'openedWreckChest2'
+  | 'metUzuryu'; // うずのこじまの うずしおりゅう（たおすか つかまえた）
 
 export const PARTY_MAX = 6;
 
@@ -79,6 +85,10 @@ export class GameState {
 
   set(flag: StoryFlag): void {
     this.flags.add(flag);
+  }
+
+  unset(flag: StoryFlag): void {
+    this.flags.delete(flag);
   }
 
   /** 手持ちに加える。いっぱいならボックスへ送り、送り先を返す */
