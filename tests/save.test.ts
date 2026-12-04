@@ -156,3 +156,13 @@ describe('マップが かわった あとの つづきから', () => {
     }
   });
 });
+
+describe('v1.4 からの ひきつぎ', () => {
+  it('うみたけを かえして いたら ふねを もって いる', () => {
+    newGame();
+    gameState.party.push(createTakemon('rikumon', 30));
+    gameState.set('returnedUmitake');
+    const r = fromSaveData(JSON.parse(JSON.stringify(toSaveData(gameState, { mapId: 'town4', x: 5, y: 10, facing: 'down' }))))!;
+    expect(r.state.has('gotBoat')).toBe(true);
+  });
+});

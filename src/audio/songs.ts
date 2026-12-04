@@ -121,6 +121,15 @@ export const SONGS = {
       bass(bounce(['C3', 'A2', 'F2', 'C3', 'C3', 'F2', 'D3', 'C3'], 16, 4)),
     ],
   },
+  sea: {
+    bpm: 108,
+    loop: true,
+    tracks: [
+      lead(`D5:4 F#5 A5 D6:6 C#6 B5:4 A5 F#5 A5:8 G5:4 B5 D6 E6:4 D6:4 C#6:4 A5:4 D6:8
+            F#5 A5 G5 F#5 E5:4 A5:4  B5 A5 G5 F#5 G5:8  A5:4 G5 F#5 E5:4 C#5:4  D5:12 -:4`, 0.045),
+      bass(bounce(['D3', 'B2', 'G2', 'A2', 'D3', 'G2', 'A2', 'D3'], 16, 4)),
+    ],
+  },
   hideout: {
     bpm: 128,
     loop: true,

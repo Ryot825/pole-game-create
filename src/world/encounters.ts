@@ -46,6 +46,13 @@ export const ENCOUNTERS: Partial<Record<MapId, EncounterSlot[]>> = {
     { species: 'piritake', weight: 15, minLevel: 22, maxLevel: 23 },
     { species: 'mogutake', weight: 10, minLevel: 24, maxLevel: 26 },
   ],
+  sea: [
+    { species: 'amagumon', weight: 20, minLevel: 28, maxLevel: 31 },
+    { species: 'takitake', weight: 20, minLevel: 28, maxLevel: 31 },
+    { species: 'umitake', weight: 30, minLevel: 27, maxLevel: 30 },
+    { species: 'kawatake', weight: 15, minLevel: 23, maxLevel: 24 },
+    { species: 'shizukumo', weight: 15, minLevel: 20, maxLevel: 21 },
+  ],
   cave: [
     { species: 'mogutake', weight: 40, minLevel: 20, maxLevel: 23 },
     { species: 'koromon', weight: 20, minLevel: 20, maxLevel: 22 },

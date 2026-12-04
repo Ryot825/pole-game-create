@@ -38,9 +38,15 @@ export type StoryFlag =
   | 'beatHideoutGrunt4'
   | 'beatThiefBoss' // ボス クロマルに 勝った（うみたけを とりもどした）
   | 'returnedUmitake' // つりびとに うみたけを かえした
+  | 'gotBoat' // つりびとから ふねを もらった（しおさいタウンの みなみの うみへ でられる）
+  | 'beatSeaTrainer1'
+  | 'beatSeaTrainer2'
+  | 'beatIslandTrainer1'
+  | 'beatIslandTrainer2'
+  | 'beatIslandLeader' // うずしおじまの あらいそに 勝った（うずしおバッジ・4 つめ）
   | 'beatGym4Trainer1'
   | 'beatGym4Trainer2'
-  | 'beatGym4Leader'; // いかずちジムの あらしに 勝った（いかずちバッジ・ゲームクリア）
+  | 'beatGym4Leader'; // いかずちジムの あらしに 勝った（いかずちバッジ・5 つめ・ゲームクリア）
 
 export const PARTY_MAX = 6;
 

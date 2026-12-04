@@ -1604,6 +1604,44 @@ SPRITES['takemon-takitake'] = {
   ],
 };
 
+
+// ---- ふね・さんばし ----
+SPRITES['tile-dock'] = {
+  palette: { P: '#b8844a', L: '#d8a868', k: '#6a4424' },
+  rows: [
+    'LLLLLLLLLLLLLLLL',
+    'PPPPPkPPPPPkPPPP',
+    'PPPPPkPPPPPkPPPP',
+    'kkkkkkkkkkkkkkkk',
+    'LLLLLLLLLLLLLLLL',
+    'PPPPPkPPPPPkPPPP',
+    'PPPPPkPPPPPkPPPP',
+    'kkkkkkkkkkkkkkkk',
+    'LLLLLLLLLLLLLLLL',
+    'PPPPPkPPPPPkPPPP',
+    'PPPPPkPPPPPkPPPP',
+    'kkkkkkkkkkkkkkkk',
+    'LLLLLLLLLLLLLLLL',
+    'PPPPPkPPPPPkPPPP',
+    'PPPPPkPPPPPkPPPP',
+    'kkkkkkkkkkkkkkkk',
+  ],
+};
+const BOAT_HULL = [
+  '.KKKKKKKKKKKKKK.',
+  'KDDDDDDDDDDDDDDK',
+  'KdDDDDDDDDDDDDdK',
+  '.KddddddddddddK.',
+  '..KKKKKKKKKKKK..',
+  '................',
+];
+for (const facing of ['down', 'up', 'right'] as const) {
+  SPRITES[`boat-${facing}`] = {
+    palette: { ...TRAINER_PALETTE, D: '#c8945a', d: '#8a5a2f' },
+    rows: [...SPRITES[`trainer-${facing}`].rows.slice(0, 10), ...BOAT_HULL],
+  };
+}
+
 export function validatePixelArt(art: PixelArt): string | null {
   if (art.rows.length === 0) return '行がありません';
   const width = art.rows[0].length;

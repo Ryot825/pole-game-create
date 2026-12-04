@@ -11,10 +11,10 @@ const CREDITS = [
   `${PLAYER_NAME}は どろぼうだんを たおし`,
   'つりびとの うみたけを とりもどした。',
   '',
-  'そして あらぞう・あらごん・',
-  'あらなみ・あらし、',
-  '4 人の ジムリーダーに かち',
-  '4 つの バッジを てに いれた！',
+  'そして あらぞう・あらごん・あらなみ・',
+  'あらいそ・あらし、',
+  '5 人の ジムリーダーに かち',
+  '5 つの バッジを てに いれた！',
   '',
   'たけりょう村から はじまった',
   'ちいさな ぼうけんは',
@@ -41,6 +41,7 @@ const CREDITS = [
   'あらぞう（たけのこジム）',
   'あらごん（すみやきジム）',
   'あらなみ（しおさいジム）',
+  'あらいそ（うずしおジム）',
   'あらし（いかずちジム）',
   '',
   '― どろぼうだん ―',
@@ -52,7 +53,7 @@ const CREDITS = [
   'プレイしてくれて ありがとう！',
 ];
 
-/** 4 つめの バッジ（いかずちバッジ）を もらったあとの エンディング */
+/** 5 つめの バッジ（いかずちバッジ）を もらったあとの エンディング */
 export class EndingScene extends Phaser.Scene {
   private canLeave = false;
   private leaving = false;
@@ -91,7 +92,7 @@ export class EndingScene extends Phaser.Scene {
       .setResolution(2);
 
     this.add
-      .text(width / 2, 138, gameState.badges.map((b) => `★${b}`).join('  '), { fontFamily: FONT_FAMILY, fontSize: gameState.badges.length > 3 ? '16px' : gameState.badges.length > 2 ? '21px' : '26px', color: '#ffe066' })
+      .text(width / 2, 138, gameState.badges.map((b, i) => `${i === 3 ? '\n' : ''}★${b}`).join('  '), { fontFamily: FONT_FAMILY, fontSize: gameState.badges.length > 2 ? '21px' : '26px', align: 'center', color: '#ffe066' })
       .setOrigin(0.5)
       .setResolution(2);
 

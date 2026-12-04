@@ -31,7 +31,11 @@ export type MapId =
   | 'town5'
   | 'center5'
   | 'shop5'
-  | 'gym4';
+  | 'gym4'
+  | 'sea'
+  | 'island'
+  | 'center6'
+  | 'islandgym';
 
 /** このマスに乗ると別のマップへ移動する */
 export interface Warp {
@@ -88,6 +92,8 @@ export interface GameMap {
   warps: Warp[];
   npcs: NpcDef[];
   signs: SignDef[];
+  /** ふねに のって すすむ マップ（主人公が ふねの 絵に なる） */
+  boat?: boolean;
 }
 
 // 記号の意味は tiles.ts を参照
@@ -872,14 +878,15 @@ const town4: GameMap = {
     'Tsss.WOW...ssss.WOW.sssT',
     'Tsssssssssssssssssssss~T',
     'Tssssssssssssss~~~~~~~~T',
-    '~~~~~~~~~~~~~~~~~~~~~~~~',
-    '~~~~~~~~~~~~~~~~~~~~~~~~',
+    '~~~~~~d~~~~~~~~~~~~~~~~~',
+    '~~~~~~d~~~~~~~~~~~~~~~~~',
   ],
   warps: [
     { x: 0, y: 9, to: 'cave', tx: 28, ty: 4, facing: 'left' },
     { x: 12, y: 4, to: 'gym3', tx: 5, ty: 12, facing: 'up' },
     { x: 4, y: 8, to: 'center4', tx: 5, ty: 6, facing: 'up' },
     { x: 18, y: 8, to: 'shop4', tx: 4, ty: 5, facing: 'up' },
+    { x: 6, y: 17, to: 'sea', tx: 6, ty: 1, facing: 'down', requires: 'gotBoat', blockedLines: ['さんばしの さきには\nうみが ひろがって いる。', '（ふねが あれば\nうみを わたれそうだ……）'] },
     { x: 23, y: 9, to: 'route4', tx: 1, ty: 9, facing: 'right', requires: 'beatThief1', blockedLines: TOWN4_GATE },
   ],
   npcs: [
@@ -1180,7 +1187,7 @@ const town5: GameMap = {
       facing: 'down',
       sprite: 'boy',
       name: 'おとこのこ',
-      lines: ['ジムリーダーの あらしさんは\nでんきタイプの つかいてだよ！', 'でも あいての にがてな\nタケモンも つれて いるんだって。'],
+      lines: ['ジムリーダーの あらしさんは\nでんきタイプの つかいてだよ！', 'バッジを 4 つ もった\nトレーナーとしか たたかわない\nんだって。'],
     },
     {
       id: 'town5-oldman',
@@ -1249,6 +1256,167 @@ const gym4: GameMap = {
   signs: [],
 };
 
+/** しおさいタウンの みなみの うみ。いわの あいだを ふねで すすむ ダンジョン */
+const sea: GameMap = {
+  id: 'sea',
+  name: 'うずしおの うみ',
+  boat: true,
+  rows: [
+    'RRRRRRqRRRRRRRRRRRRRRRRRRR',
+    'RRRRRqqqRRRRRRRRRRRRRRRRRR',
+    'RRRRRqqqRRRRRRRRRRRRRRRRRR',
+    'RRRRRqqqRRRRRRRRRRRRRRRRRR',
+    'RRRRRqqqRRRRsRRRRRRRRRRRRR',
+    'RRRRRqqqqqqqqqqqqqqqqRRRRR',
+    'RRRRRqqqqqqqqqqqqqqqqqqqqR',
+    'RRRRRqqqqqqqqqqqqqqqqRRqqR',
+    'RRRRRRRRRRRRRRRRRRqqqRRqqR',
+    'RRRRRRRRRRRRRRRRRRqqqRRqqR',
+    'RRRRRRRRRRRRRRRRRRqqqRRRRR',
+    'RRRRRRRRRRRRRRRRRRqqqRRRRR',
+    'RRRqqqqqqqqqqqqqqqqqqRRRRR',
+    'RRRqqqqqqqqqqqqqqqqqqRRRRR',
+    'RRRqqqqqqqqqqqqqqqqqqRRRRR',
+    'RRRqqqRRRRsRRRRRRRqqqRRRRR',
+    'RRRqqqRRRRRRRRRRRRqqqRRRRR',
+    'RRRqqqRRRRRRRRRRRRqqqRRRRR',
+    'RRRqqqRRRRRRRRRRRRqqqRRRRR',
+    'RRRqqqRRRRRRRRRRRRRsRRRRRR',
+    'RRRqqqqqqqqqqqqqqqqqqqqRRR',
+    'RRRqqqqqqqqqqqqqqqqqqqqRRR',
+    'RRRqqqqqqqqqqqqqqqqqqqqRRR',
+    'RRRRRRRRqqqRRRRRRRRRqqqRRR',
+    'RRRRRRRRqqqRRRRRRRRRqqqRRR',
+    'RRRRRRRRqqqRRRRRRRRRqqqRRR',
+    'RRRRRRRRqqqRRRRRRRRRqqqRRR',
+    'RRRRRRRRRRRRRRRRRRRRqqqRRR',
+    'RRRRRRRRRRRRRRRRRRRRqqqRRR',
+    'RRRRRRRRRRRRRRRRRRRRRqRRRR',
+  ],
+  warps: [
+    { x: 6, y: 0, to: 'town4', tx: 6, ty: 16, facing: 'up' },
+    { x: 21, y: 29, to: 'island', tx: 10, ty: 1, facing: 'down' },
+  ],
+  npcs: [
+    {
+      id: 'sea-trainer1',
+      x: 12,
+      y: 4,
+      facing: 'down',
+      sprite: 'oldman',
+      name: 'ふなのり ゴウ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'sea-trainer1',
+    },
+    {
+      id: 'sea-trainer2',
+      x: 10,
+      y: 15,
+      facing: 'up',
+      sprite: 'girl',
+      name: 'つりびと ナミ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'sea-trainer2',
+    },
+  ],
+  signs: [],
+};
+
+/** うみの むこうの しま。4 つめの ジムが ある */
+const island: GameMap = {
+  id: 'island',
+  name: 'うずしおじま',
+  rows: [
+    '~~~~~~~~~~d~~~~~~~~~~~',
+    '~~~~ssssssdssssss~~~~~',
+    '~~~sssssss=ssssssss~~~',
+    '~~s..T....=.S..T...s~~',
+    '~~s...bbbbbbbb.....s~~',
+    '~~s...bbbbbbbb.....s~~',
+    '~~s...bbbbbbbb.....s~~',
+    '~~s...WOWWDWOW.....s~~',
+    '~~s.......=...ooooos~~',
+    '~~s..T....=...ooooos~~',
+    '~~s.......=...WODOWs~~',
+    '~~s.*.....=======..s~~',
+    '~~s......T....*....s~~',
+    '~~ssssssssssssssssss~~',
+    '~~~~sssssssssssss~~~~~',
+    '~~~~~~~~~~~~~~~~~~~~~~',
+  ],
+  warps: [
+    { x: 10, y: 0, to: 'sea', tx: 21, ty: 28, facing: 'up' },
+    { x: 10, y: 7, to: 'islandgym', tx: 5, ty: 12, facing: 'up' },
+    { x: 16, y: 10, to: 'center6', tx: 5, ty: 6, facing: 'up' },
+  ],
+  npcs: [
+    {
+      id: 'island-girl',
+      x: 7,
+      y: 11,
+      facing: 'down',
+      sprite: 'girl',
+      name: 'しまの おんなのこ',
+      lines: ['うずしおじまへ ようこそ！', 'ジムリーダーの あらいそさんは\nいろんな タイプの タケモンを\nつかいこなすのよ。'],
+    },
+  ],
+  signs: [{ x: 12, y: 3, lines: ['うずしおじま タケモンジム\nジムリーダー： あらいそ\n「うずまく なみの ように」'] }],
+};
+
+const islandgym: GameMap = {
+  id: 'islandgym',
+  name: 'うずしおジム',
+  rows: [
+    'wwwwwwwwwww',
+    'wPfffffffPw',
+    'wfffffffffw',
+    'wfffffffffw',
+    'wffPfffPffw',
+    'wfffffffffw',
+    'wPfffffffPw',
+    'wfffffffffw',
+    'wfffPfPfffw',
+    'wfffffffffw',
+    'wfffffffffw',
+    'wfffffffffw',
+    'wfffffffffw',
+    'wwwwwmwwwww',
+  ],
+  warps: [{ x: 5, y: 13, to: 'island', tx: 10, ty: 8, facing: 'down' }],
+  npcs: [
+    {
+      id: 'islandgym-leader',
+      x: 5,
+      y: 2,
+      facing: 'down',
+      sprite: 'leader',
+      name: 'ジムリーダー あらいそ',
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
+    },
+    {
+      id: 'islandgym-trainer1',
+      x: 2,
+      y: 9,
+      facing: 'right',
+      sprite: 'gymtrainer',
+      name: 'ジムトレーナー イソベ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'islandgym-trainer1',
+    },
+    {
+      id: 'islandgym-trainer2',
+      x: 8,
+      y: 5,
+      facing: 'left',
+      sprite: 'gymtrainer',
+      name: 'ジムトレーナー ウズ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'islandgym-trainer2',
+    },
+  ],
+  signs: [],
+};
+
 export const MAPS: Record<MapId, GameMap> = {
   town1,
   home,
@@ -1280,6 +1448,10 @@ export const MAPS: Record<MapId, GameMap> = {
   center5: makeCenter('center5', 'town5', 4, 9),
   shop5: makeShop('shop5', 'town5', 17, 9),
   gym4,
+  sea,
+  island,
+  center6: makeCenter('center6', 'island', 16, 10),
+  islandgym,
 };
 
 /** ゲーム開始地点：自分の家 */

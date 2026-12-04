@@ -162,13 +162,20 @@ describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s
     expect(pct(() => fight([C(evo, 31)], team('thief-boss', st)))).toBeLessThan(10);
   });
 
-  it('いかずちジムの トレーナーは なかまが いれば かてる', () => {
-    for (const id of ['gym4-trainer1', 'gym4-trainer2']) expect(pct(() => fight([C(evo, 31), C(helper, 30)], team(id, st))), id).toBeGreaterThan(85);
+  it('うずしおの うみの トレーナーは なかまが いれば かてる', () => {
+    for (const id of ['sea-trainer1', 'sea-trainer2']) expect(pct(() => fight([C(evo, 31), C(helper, 30)], team(id, st))), id).toBeGreaterThan(80);
   });
 
-  it('あらしは Lv34 の 3 体なら かてる、ひとりでは かてない', () => {
-    expect(pct(() => fight(P(34), team('gym4-leader', st)))).toBeGreaterThan(75);
-    expect(pct(() => fight([C(evo, 34)], team('gym4-leader', st)))).toBeLessThan(10);
+  it('うずしおジム：トレーナーは なかまと、あらいそは Lv34 の 3 体なら かてる', () => {
+    for (const id of ['islandgym-trainer1', 'islandgym-trainer2']) expect(pct(() => fight([C(evo, 32), C(helper, 31)], team(id, st))), id).toBeGreaterThan(85);
+    expect(pct(() => fight(P(34), team('islandgym-leader', st)))).toBeGreaterThan(75);
+    expect(pct(() => fight([C(evo, 34)], team('islandgym-leader', st)))).toBeLessThan(10);
+  });
+
+  it('いかずちジム（5 つめ）：トレーナーは なかまと、あらしは Lv37 の 3 体なら かてる', () => {
+    for (const id of ['gym4-trainer1', 'gym4-trainer2']) expect(pct(() => fight([C(evo, 34), C(helper, 33)], team(id, st))), id).toBeGreaterThan(85);
+    expect(pct(() => fight(P(37), team('gym4-leader', st)))).toBeGreaterThan(80);
+    expect(pct(() => fight([C(evo, 37)], team('gym4-leader', st)))).toBeLessThan(10);
   });
 
   it('あらなみの チームには あいぼうの にがてな タケモンが まざる', () => {

@@ -54,6 +54,10 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   center5: 'center',
   shop5: 'town3',
   gym4: 'route2',
+  sea: 'sea',
+  island: 'town4',
+  center6: 'center',
+  islandgym: 'route2',
 };
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 
@@ -138,8 +142,8 @@ export class WorldScene extends Phaser.Scene {
       this.npcs.push(npc);
     }
 
-    this.player = this.add.sprite(...center(this.tileX, this.tileY), 'trainer-down');
-    setFacingTexture(this.player, 'trainer', this.facing);
+    this.player = this.add.sprite(...center(this.tileX, this.tileY), this.map.boat ? 'boat-down' : 'trainer-down');
+    setFacingTexture(this.player, this.map.boat ? 'boat' : 'trainer', this.facing);
     // 草むらにいるときは足元を草で隠す
     this.grassOverlay = this.add.image(0, 0, 'tile-tallgrass').setCrop(0, 8, 16, 8).setVisible(false);
     this.updateGrassOverlay();
@@ -506,7 +510,7 @@ export class WorldScene extends Phaser.Scene {
 
   private setFacing(dir: Direction): void {
     this.facing = dir;
-    setFacingTexture(this.player, 'trainer', dir);
+    setFacingTexture(this.player, this.map.boat ? 'boat' : 'trainer', dir);
   }
 
   private updateGrassOverlay(): void {

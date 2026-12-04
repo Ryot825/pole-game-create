@@ -76,6 +76,14 @@ async function shop(stock: string[], speaker: string): Promise<void> {
   await say(['まいど ありがとう ございました！'], speaker);
 }
 
+/** つりびとから ふねを もらう */
+async function giveBoat(speaker: string): Promise<void> {
+  await say(['それと…… わしの ふねも\nつかって くれ！', 'みなみの さんばしから のれば\nうみの むこうの うずしおじまへ\nいける。 しまにも ジムが あるぞ！'], speaker);
+  gameState.set('gotBoat');
+  sfx('heal');
+  await say([`${PLAYER_NAME}は ふねを もらった！`, '（しおさいタウンの みなみの\nさんばしから うみへ でられる！）']);
+}
+
 export const NPC_SCRIPTS: Record<string, NpcScript> = {
   'shop1-clerk': (_ctx, speaker) => shop(['takeball', 'potion'], speaker),
   'shop2-clerk': (_ctx, speaker) => shop(['takeball', 'potion', 'super-potion'], speaker),
@@ -83,6 +91,7 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
   'center3-nurse': (_ctx, speaker) => nurse('center3', speaker),
   'shop5-clerk': (_ctx, speaker) => shop(['takeball', 'good-ball', 'potion', 'super-potion'], speaker),
   'center5-nurse': (_ctx, speaker) => nurse('center5', speaker),
+  'center6-nurse': (_ctx, speaker) => nurse('center6', speaker),
   'shop4-clerk': (_ctx, speaker) => shop(['takeball', 'good-ball', 'potion', 'super-potion'], speaker),
   'center4-nurse': (_ctx, speaker) => nurse('center4', speaker),
   'center1-nurse': (_ctx, speaker) => nurse('center1', speaker),
@@ -268,9 +277,14 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       gameState.bag['super-potion'] = (gameState.bag['super-potion'] ?? 0) + 3;
       gameState.set('returnedUmitake');
       await say([`${PLAYER_NAME}は いいたけボールを 5こ と\nいいきずぐすりを 3こ もらった！`]);
+      await giveBoat(speaker);
       return;
     }
-    await say(['うみたけと また いっしょに\nつりが できる。 ありがとうな！', 'いかずちシティの ジムリーダー\nあらしは つよいぞ。 がんばれよ！'], speaker);
+    if (!gameState.has('gotBoat')) {
+      await giveBoat(speaker);
+      return;
+    }
+    await say(['うみたけと また いっしょに\nつりが できる。 ありがとうな！', 'みなみの さんばしから ふねで\nうずしおじまへ いけるぞ。\nうずの ような いわばに きをつけてな！'], speaker);
   },
 
   async 'hideout-keyman'(ctx, speaker) {
@@ -303,7 +317,41 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
     await say([`${PLAYER_NAME}は つりびとの\nうみたけを とりもどした！`, '（どろぼうだんは アジトから\nにげだした！）', '（4ばんどうろの みはりも\nいなく なった！）']);
   },
 
+  async 'islandgym-leader'(ctx, speaker) {
+    if (!gameState.has('beatIslandLeader')) {
+      const ready = await ask(
+        [
+          `ふねで ここまで きたのかい、\n${PLAYER_NAME}。`,
+          'あたいは うずしおジムの リーダー\nあらいそ！',
+          'うずまく なみの ように\nいろんな タイプで せめるよ！',
+          'じゅんびは いいかい？',
+        ],
+        ['はい', 'いいえ'],
+        speaker,
+      );
+      if (ready !== 0) {
+        await say(['しまの かいふくセンターで\nやすんで おいで！'], speaker);
+        return;
+      }
+      await say(['いくよ！ うずに のまれな！'], speaker);
+      if ((await ctx.battleTrainer('islandgym-leader')) !== 'win') return;
+      gameState.badges.push('うずしおバッジ');
+      await say(['あんたの なみは あたいの\nうずより つよかったよ！', 'これが あたいに かった あかし……\nうずしおバッジさ！'], speaker);
+      await say([`${PLAYER_NAME}は\nうずしおバッジを もらった！`]);
+      await say(['バッジ 4 つ！ さいごは\nいかずちシティの あらしだね。', '4ばんどうろの ひがしだよ。\nあたいの ぶんまで がんばりな！'], speaker);
+      return;
+    }
+    await say(['いかずちシティの あらしに\nまけるんじゃ ないよ！'], speaker);
+  },
+
   async 'gym4-leader'(ctx, speaker) {
+    if (!gameState.has('beatIslandLeader') && !gameState.has('beatGym4Leader')) {
+      await say(
+        ['おれは いかずちジムの リーダー\nあらし！', 'おれと たたかえるのは\nバッジを 4 つ もつ トレーナーだけだ。', 'しおさいタウンの みなみの うみの\nむこう……うずしおじまの ジムで\n4 つめを もらって こい！'],
+        speaker,
+      );
+      return;
+    }
     if (!gameState.has('beatGym4Leader')) {
       const ready = await ask(
         [
@@ -324,7 +372,7 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       gameState.badges.push('いかずちバッジ');
       await say(['……まいった。\nきみの いかずちの ほうが\nはやかった！', 'これが おれに かった あかし……\nいかずちバッジだ！'], speaker);
       await say([`${PLAYER_NAME}は\nいかずちバッジを もらった！`]);
-      await say(['バッジ 4 つ……\nどろぼうだんまで たおした きみは\nほんものの タケモンマスターだ！', 'これからも タケモンと いっしょに\nどこまでも すすめ！'], speaker);
+      await say(['バッジ 5 つ……\nどろぼうだんまで たおした きみは\nほんものの タケモンマスターだ！', 'これからも タケモンと いっしょに\nどこまでも すすめ！'], speaker);
       await ctx.ending();
       return;
     }
