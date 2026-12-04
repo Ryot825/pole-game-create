@@ -7,6 +7,7 @@ import { ButtonGrid } from '../ui/ButtonGrid';
 import { ask } from '../ui/dialog';
 import { MAPS } from '../world/maps';
 import { FONT_FAMILY, PAD_AREA_HEIGHT } from '../config/layout';
+import { APP_VERSION } from '../version';
 
 export class TitleScene extends Phaser.Scene {
   private started = false;
@@ -58,9 +59,17 @@ export class TitleScene extends Phaser.Scene {
       .setResolution(2));
     this.tweens.add({ targets: prompt, alpha: 0.2, duration: 700, yoyo: true, repeat: -1 });
 
+    // バージョン（スタートの せつめいの した）
     this.add
-      .text(width - 20, viewH - 16, 'v1.6', { fontFamily: FONT_FAMILY, fontSize: '24px', color: '#8fb08a' })
-      .setOrigin(1, 1)
+      .text(width / 2, viewH * 0.8, `バージョン ${APP_VERSION}`, {
+        fontFamily: FONT_FAMILY,
+        fontSize: '30px',
+        fontStyle: 'bold',
+        color: '#ffffff',
+        backgroundColor: '#2f6e25',
+        padding: { x: 14, y: 4 },
+      })
+      .setOrigin(0.5)
       .setResolution(2);
 
     // 画面上部のタップでも開始できる（iOS はユーザー操作があって初めて音が鳴らせる）
