@@ -10,7 +10,7 @@ export interface GridItem {
 }
 
 /**
- * 2 列のボタン（バトルのコマンド・技えらび）。
+ * ボタンの ならび（ふつうは 2 列）（バトルのコマンド・技えらび）。
  * 十字キー＋A／B でも、タップでも選べる。choose() は選んだ番号（B なら -1）を返す。
  */
 export class ButtonGrid {
@@ -26,11 +26,12 @@ export class ButtonGrid {
     private items: GridItem[],
     rect: { x: number; y: number; w: number; h: number },
     private allowCancel: boolean,
+    private colCount = 2,
   ) {
-    const cols = 2;
+    const cols = this.colCount;
     const rows = Math.ceil(items.length / cols);
     const gap = 14;
-    const w = (rect.w - gap) / cols;
+    const w = (rect.w - gap * (cols - 1)) / cols;
     const h = (rect.h - gap * (rows - 1)) / rows;
     this.container = scene.add.container(0, 0);
     items.forEach((item, i) => {
@@ -80,7 +81,7 @@ export class ButtonGrid {
     const dir = controls.direction;
     if (dir && dir !== this.lastDir) {
       const n = this.items.length;
-      const move = { left: -1, right: 1, up: -2, down: 2 }[dir];
+      const move = { left: -1, right: 1, up: -this.colCount, down: this.colCount }[dir];
       const next = this.cursor + move;
       if (next >= 0 && next < n) this.cursor = next;
       this.draw();

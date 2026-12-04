@@ -9,6 +9,7 @@ import { calcStats, expForLevel, MAX_LEVEL, TakemonInstance } from '../state/tak
 import { saveGame, SavePosition } from '../state/save';
 import { ask, say } from '../ui/dialog';
 import { isMuted, setMuted, sfx } from '../audio/sound';
+import type { PvpSceneData } from './PvpScene';
 
 export interface MenuSceneData {
   position: SavePosition;
@@ -47,15 +48,24 @@ export class MenuScene extends Phaser.Scene {
   private async run(): Promise<void> {
     for (;;) {
       this.drawParty();
-      const c = await ask(['なにを する？'], ['タケモン', 'バッグ', 'レポート', isMuted() ? 'おと：オフ' : 'おと：オン', 'とじる']);
+      const c = await ask(['なにを する？'], ['タケモン', 'バッグ', 'レポート', 'つうしん', isMuted() ? 'おと：オフ' : 'おと：オン', 'とじる']);
       if (c === 0) await this.partyMenu();
       else if (c === 1) await this.bagMenu();
       else if (c === 2) await this.report();
-      else if (c === 3) {
+      else if (c === 3) await this.linkBattle();
+      else if (c === 4) {
         setMuted(!isMuted());
         sfx('select');
       } else return;
     }
+  }
+
+  /** つうしん たいせん（べつの がめんで おこなう） */
+  private linkBattle(): Promise<void> {
+    return new Promise((resolve) => {
+      const data: PvpSceneData = { onDone: resolve };
+      this.scene.launch('PvpScene', data);
+    });
   }
 
   // ---- 画面 ----

@@ -16,7 +16,7 @@ export interface TakemonInstance {
   moves: MoveSlot[];
 }
 
-export const MAX_LEVEL = 30;
+export const MAX_LEVEL = 100;
 
 /** レベルから能力値を求める（HP は少し高めに伸びる） */
 export function calcStats(speciesId: string, level: number): BaseStats {
