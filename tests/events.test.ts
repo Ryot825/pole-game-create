@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { NPC_SCRIPTS } from '../src/world/events';
+import { ENTER_SCRIPTS, NPC_SCRIPTS } from '../src/world/events';
 import { gameState, newGame } from '../src/state/gameState';
 import { dialog } from '../src/ui/dialog';
 import { MAPS } from '../src/world/maps';
+import { TILES } from '../src/world/tiles';
 import type { EventContext } from '../src/world/events';
 
 function ctxOf(over: Partial<EventContext> = {}): EventContext {
@@ -10,6 +11,8 @@ function ctxOf(over: Partial<EventContext> = {}): EventContext {
     chooseStarter: async () => 'rikumon',
     battleTrainer: async () => 'win',
     ending: async () => {},
+    hideNpc: () => {},
+    moveNpc: async () => {},
     ...over,
   };
 }
@@ -77,13 +80,176 @@ describe('ストーリーのイベント', () => {
     expect(fought).toHaveLength(1);
   });
 
-  it('あらごんに かつと すみびバッジで エンディング', async () => {
+  it('あらごんに かつと すみびバッジ（まだ エンディングでは ない）', async () => {
     gameState.receiveStarter('ritsumon');
     gameState.badges.push('たけのこバッジ');
     let ended = 0;
     await NPC_SCRIPTS['gym2-leader'](ctxOf({ ending: async () => void ended++ }), 'あらごん');
     expect(gameState.badges).toEqual(['たけのこバッジ', 'すみびバッジ']);
+    expect(ended).toBe(0);
+  });
+
+  it('あらなみに かつと しおさいバッジ（まだ エンディングでは ない）', async () => {
+    gameState.receiveStarter('rikumon');
+    gameState.badges.push('たけのこバッジ', 'すみびバッジ');
+    let ended = 0;
+    await NPC_SCRIPTS['gym3-leader'](ctxOf({ ending: async () => void ended++ }), 'あらなみ');
+    expect(gameState.badges).toEqual(['たけのこバッジ', 'すみびバッジ', 'しおさいバッジ']);
+    expect(ended).toBe(0);
+  });
+
+  it('あらなみの あと しおさいタウンに どろぼうが あらわれ、かつと 4ばんどうろが ひらく', async () => {
+    gameState.receiveStarter('rikumon');
+    gameState.set('beatGym3Leader');
+    const fought: string[] = [];
+    const hidden: string[] = [];
+    await ENTER_SCRIPTS.town4!(ctxOf({ battleTrainer: async (id) => (fought.push(id), 'win'), hideNpc: (id) => void hidden.push(id) }));
+    expect(fought).toEqual(['thief-1']);
+    expect(hidden.sort()).toEqual(['town4-thief', 'town4-thief2']);
+    expect(gameState.has('beatThief1')).toBe(true);
+    const gate = MAPS.town4.warps.find((w) => w.to === 'route4')!;
+    expect(gate.requires).toBe('beatThief1');
+    // 2 かいめは なにも おきない
+    await ENTER_SCRIPTS.town4!(ctxOf({ battleTrainer: async (id) => (fought.push(id), 'win') }));
+    expect(fought).toHaveLength(1);
+  });
+
+  it('どろぼうに まけたら もういちど おこる', async () => {
+    gameState.receiveStarter('rikumon');
+    gameState.set('beatGym3Leader');
+    await ENTER_SCRIPTS.town4!(ctxOf({ battleTrainer: async () => 'lose' }));
+    expect(gameState.has('beatThief1')).toBe(false);
+  });
+
+  it('あらなみに かつ まえは どろぼうは でない', async () => {
+    gameState.receiveStarter('rikumon');
+    const fought: string[] = [];
+    await ENTER_SCRIPTS.town4!(ctxOf({ battleTrainer: async (id) => (fought.push(id), 'win') }));
+    expect(fought).toEqual([]);
+  });
+
+  it('かぎばんに かつと カードキー、ボスに かつと うみたけ → つりびとに かえして おれい', async () => {
+    gameState.receiveStarter('rikumon');
+    gameState.set('beatGym3Leader');
+    gameState.set('beatThief1');
+    const stairs = MAPS.hideout1.warps.find((w) => w.to === 'hideout2')!;
+    expect(stairs.requires).toBe('gotHideoutKey');
+    await NPC_SCRIPTS['hideout-keyman'](ctxOf(), 'かぎばん');
+    expect(gameState.has('gotHideoutKey')).toBe(true);
+    const hidden: string[] = [];
+    await NPC_SCRIPTS['thief-boss'](ctxOf({ hideNpc: (id) => void hidden.push(id) }), 'クロマル');
+    expect(gameState.has('beatThiefBoss')).toBe(true);
+    expect(hidden).toEqual(['thief-boss']);
+    const balls = gameState.bag['good-ball'] ?? 0;
+    await NPC_SCRIPTS['town4-fisher'](ctxOf(), 'つりびと');
+    expect(gameState.has('returnedUmitake')).toBe(true);
+    expect(gameState.bag['good-ball']).toBe(balls + 5);
+  });
+
+  it('ボスを たおすまで 4ばんどうろの みはりが いかずちシティへの みちを ふさぐ', () => {
+    const guard = MAPS.route4.npcs.find((n) => n.id === 'route4-guard')!;
+    expect(guard.hideIf).toBe('beatThiefBoss');
+    const rows = MAPS.route4.rows;
+    // みはりの マスを ふさぐと ひがしの 出口へ いけない
+    const exit = MAPS.route4.warps.find((w) => w.to === 'town5')!;
+    const seen = new Set(['1,9']);
+    const q = [[1, 9]];
+    while (q.length) {
+      const [x, y] = q.shift()!;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = x + dx, ny = y + dy, ch = rows[ny]?.[nx];
+        if (!ch || seen.has(`${nx},${ny}`) || TILES[ch].blocking || (nx === guard.x && ny === guard.y)) continue;
+        seen.add(`${nx},${ny}`); q.push([nx, ny]);
+      }
+    }
+    expect(seen.has(`${exit.x},${exit.y}`)).toBe(false);
+  });
+
+  it('つりびとに うみたけを かえすと ふねを もらえて、みなみの うみへ でられる', async () => {
+    gameState.receiveStarter('rikumon');
+    ['beatGym3Leader', 'beatThief1', 'beatThiefBoss'].forEach((f) => gameState.set(f as never));
+    const dock = MAPS.town4.warps.find((w) => w.to === 'sea')!;
+    expect(dock.requires).toBe('gotBoat');
+    await NPC_SCRIPTS['town4-fisher'](ctxOf(), 'つりびと');
+    expect(gameState.has('gotBoat')).toBe(true);
+    expect(MAPS.sea.boat).toBe(true);
+    expect(MAPS.sea.warps.some((w) => w.to === 'island')).toBe(true);
+  });
+
+  it('あらいそに かつと うずしおバッジ（4 つめ・まだ おわらない）', async () => {
+    gameState.receiveStarter('rikumon');
+    gameState.badges.push('たけのこバッジ', 'すみびバッジ', 'しおさいバッジ');
+    let ended = 0;
+    await NPC_SCRIPTS['islandgym-leader'](ctxOf({ ending: async () => void ended++ }), 'あらいそ');
+    expect(gameState.badges[3]).toBe('うずしおバッジ');
+    expect(ended).toBe(0);
+  });
+
+  it('としおは バッジ 4 つ（うずしおバッジ）が ないと たたかわない', async () => {
+    gameState.receiveStarter('rikumon');
+    const fought: string[] = [];
+    await NPC_SCRIPTS['gym4-leader'](ctxOf({ battleTrainer: async (id) => (fought.push(id), 'win') }), 'としお');
+    expect(fought).toEqual([]);
+    expect(gameState.badges).toEqual([]);
+  });
+
+  it('としおに かつと いかずちバッジ（5 つめ）で エンディング', async () => {
+    gameState.receiveStarter('ritsumon');
+    gameState.badges.push('たけのこバッジ', 'すみびバッジ', 'しおさいバッジ', 'うずしおバッジ');
+    gameState.set('beatIslandLeader');
+    let ended = 0;
+    await NPC_SCRIPTS['gym4-leader'](ctxOf({ ending: async () => void ended++ }), 'としお');
+    expect(gameState.badges).toHaveLength(5);
+    expect(gameState.badges[4]).toBe('いかずちバッジ');
     expect(ended).toBe(1);
+  });
+
+  it('あらなみに まけたら バッジも エンディングも なし', async () => {
+    gameState.receiveStarter('rikumon');
+    let ended = 0;
+    await NPC_SCRIPTS['gym3-leader'](ctxOf({ battleTrainer: async () => 'lose', ending: async () => void ended++ }), 'あらなみ');
+    expect(gameState.badges).toEqual([]);
+    expect(ended).toBe(0);
+  });
+
+  it('すみやきタウンの ひがしは すみびバッジを もらうまで 通れない', () => {
+    const exit = MAPS.town3.warps.find((w) => w.to === 'route3')!;
+    expect(exit.requires).toBe('beatGym2Leader');
+    expect(exit.blockedLines?.length).toBeGreaterThan(0);
+  });
+
+  it('どうくつに RTドラゴンが シンボルエンカウントで かくれて いる', () => {
+    const map = MAPS.cave;
+    const rt = map.npcs.find((n) => n.symbol?.species === 'rtdragon')!;
+    expect(rt.symbol).toEqual({ species: 'rtdragon', level: 20, flag: 'metRTDragon' });
+    // ふつうの ゆかの どこに たっても、RTドラゴンの へやは 画面（よこ ±6・たて ±7）に うつらない
+    map.rows.forEach((r, y) => [...r].forEach((ch, x) => {
+      if (ch !== 'u' && ch !== 'v') return;
+      if (y >= 18) return; // かくし べやの なか
+      expect(Math.abs(rt.x - x) > 6 || y + 7 < 18, `(${x},${y}) から 見える`).toBe(true);
+    }));
+  });
+
+  it('RTドラゴンへは 見た目が かべの かくし通路を とおらないと いけない', () => {
+    const map = MAPS.cave;
+    const rt = map.npcs.find((n) => n.symbol?.species === 'rtdragon')!;
+    const reach = (allowSecret: boolean) => {
+      const seen = new Set(['1,10']);
+      const q = [[1, 10]];
+      while (q.length) {
+        const [x, y] = q.shift()!;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = x + dx, ny = y + dy, ch = map.rows[ny]?.[nx];
+          if (!ch || seen.has(`${nx},${ny}`)) continue;
+          if (ch === 'Y' ? !allowSecret : TILES[ch].blocking) continue;
+          seen.add(`${nx},${ny}`); q.push([nx, ny]);
+        }
+      }
+      return seen.has(`${rt.x},${rt.y - 1}`);
+    };
+    expect(reach(false)).toBe(false);
+    expect(reach(true)).toBe(true);
+    expect(TILES.Y.texture).toBe(TILES.U.texture);
   });
 
   it('ジムリーダーに まけたら バッジは もらえない', async () => {

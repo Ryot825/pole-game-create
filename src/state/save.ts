@@ -101,6 +101,8 @@ export function fromSaveData(raw: unknown): { state: GameState; position: SavePo
   s.badges = Array.isArray(d.badges) ? d.badges.filter((b) => typeof b === 'string') : [];
   // ライゾウを 2 回 たおす 時代の セーブ：1 回 かっていれば たけのこバッジを わたす
   if (s.has('beatGymLeader1') && !s.badges.includes('たけのこバッジ')) s.badges.push('たけのこバッジ');
+  // v1.4 で うみたけを かえした 人には ふねを わたす
+  if (s.has('returnedUmitake')) s.set('gotBoat');
   return { state: s, position: safePosition(d.position) };
 }
 

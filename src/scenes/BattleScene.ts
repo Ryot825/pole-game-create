@@ -315,7 +315,7 @@ export class BattleScene extends Phaser.Scene {
     for (;;) {
       const labels = gameState.party.map((t, i) => {
         const max = calcStats(t.species, t.level).hp;
-        const mark = i === b.playerIndex ? '（たたかいちゅう）' : t.hp <= 0 ? '（ひんし）' : '';
+        const mark = i === b.playerIndex ? '（でている）' : t.hp <= 0 ? '（ひんし）' : '';
         return `${SPECIES[t.species].name} Lv${t.level} HP${t.hp}/${max}${mark}`;
       });
       const i = await ask([forced ? 'つぎに だす タケモンを\nえらんでください' : 'だれと こうたいする？'], forced ? labels : [...labels, 'やめる']);

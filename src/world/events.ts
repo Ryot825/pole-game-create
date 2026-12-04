@@ -4,6 +4,8 @@ import { ask, say } from '../ui/dialog';
 import { ITEMS } from '../data/items';
 import { sfx } from '../audio/sound';
 import type { MapId } from './maps';
+import type { Direction } from '../input/direction';
+import type { StoryFlag } from '../state/gameState';
 
 /** イベントの中でマップ画面に頼むこと */
 export interface EventContext {
@@ -13,6 +15,10 @@ export interface EventContext {
   battleTrainer(id: string): Promise<'win' | 'lose' | 'run' | 'caught'>;
   /** エンディングへ */
   ending(): Promise<void>;
+  /** その NPC を マップから けす（にげた どろぼう など） */
+  hideNpc(id: string): void;
+  /** NPC を あるかせる */
+  moveNpc(id: string, path: Direction[]): Promise<void>;
 }
 
 type NpcScript = (ctx: EventContext, speaker: string) => Promise<void>;
@@ -70,11 +76,24 @@ async function shop(stock: string[], speaker: string): Promise<void> {
   await say(['まいど ありがとう ございました！'], speaker);
 }
 
+/** つりびとから ふねを もらう */
+async function giveBoat(speaker: string): Promise<void> {
+  await say(['それと…… わしの ふねも\nつかって くれ！', 'みなみの さんばしから のれば\nうみの むこうの うずしおじまへ\nいける。 しまにも ジムが あるぞ！'], speaker);
+  gameState.set('gotBoat');
+  sfx('heal');
+  await say([`${PLAYER_NAME}は ふねを もらった！`, '（しおさいタウンの みなみの\nさんばしから うみへ でられる！）']);
+}
+
 export const NPC_SCRIPTS: Record<string, NpcScript> = {
   'shop1-clerk': (_ctx, speaker) => shop(['takeball', 'potion'], speaker),
   'shop2-clerk': (_ctx, speaker) => shop(['takeball', 'potion', 'super-potion'], speaker),
   'shop3-clerk': (_ctx, speaker) => shop(['takeball', 'good-ball', 'potion', 'super-potion'], speaker),
   'center3-nurse': (_ctx, speaker) => nurse('center3', speaker),
+  'shop5-clerk': (_ctx, speaker) => shop(['takeball', 'good-ball', 'potion', 'super-potion'], speaker),
+  'center5-nurse': (_ctx, speaker) => nurse('center5', speaker),
+  'center6-nurse': (_ctx, speaker) => nurse('center6', speaker),
+  'shop4-clerk': (_ctx, speaker) => shop(['takeball', 'good-ball', 'potion', 'super-potion'], speaker),
+  'center4-nurse': (_ctx, speaker) => nurse('center4', speaker),
   'center1-nurse': (_ctx, speaker) => nurse('center1', speaker),
   'center2-nurse': (_ctx, speaker) => nurse('center2', speaker),
 
@@ -193,12 +212,204 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       gameState.badges.push('すみびバッジ');
       await say(['ふっ……まけたよ。\nおまえと タケモンの きずな、\nほんものだ！', 'これが おれに かった あかし……\nすみびバッジだ！'], speaker);
       await say([`${PLAYER_NAME}は\nすみびバッジを もらった！`]);
-      await say(['バッジ 2 つ……\nりっぱな タケモントレーナーだ！', 'これからも タケモンと いっしょに\nもっと もっと つよく なれよ！'], speaker);
-      await ctx.ending();
+      await say(
+        [
+          'まちの ひがしから 3ばんどうろへ\nでられるように して おいた。',
+          'くさむらと どうくつを ぬけると\nうみべの しおさいタウンだ。',
+          'そこの ジムリーダー あらなみは\nおれより さらに つよいぞ！',
+        ],
+        speaker,
+      );
+      await say(['（すみやきタウンの ひがしの\nみちを とおれるように なった！）']);
       return;
     }
-    await say(['また いつでも かかって こい！\nかまどの ひは きえないぞ！'], speaker);
+    await say(['ひがしの 3ばんどうろを ぬけて\nしおさいタウンへ いけ！', 'あらなみは つよいぞ！\nかまどの ひの ように\nあつく たたかって こい！'], speaker);
+  },
+
+  async 'gym3-leader'(ctx, speaker) {
+    if (!gameState.has('beatGym3Leader')) {
+      const ready = await ask(
+        [
+          `ざぶーん！ よく きたね、${PLAYER_NAME}！\nあらごんから きいてるよ。`,
+          'あたしは しおさいジムの リーダー\nあらなみ！',
+          'うみは なんでも のみこむのさ。\nあたしの チームには\nあんたの にがてな タケモンも いるよ！',
+          'じゅんびは いいかい？',
+        ],
+        ['はい', 'いいえ'],
+        speaker,
+      );
+      if (ready !== 0) {
+        await say(['かいふくセンターで\nなみが しずまるまで\nやすんで おいで！'], speaker);
+        return;
+      }
+      await say(['いくよ！ あらなみに のまれるな！'], speaker);
+      if ((await ctx.battleTrainer('gym3-leader')) !== 'win') return;
+      gameState.badges.push('しおさいバッジ');
+      await say(['まいった まいった！\nあんたと タケモンの なみ、\nあたしより たかかったよ！', 'これが あたしに かった あかし……\nしおさいバッジさ！'], speaker);
+      await say([`${PLAYER_NAME}は\nしおさいバッジを もらった！`]);
+      await say(['バッジ 3 つ……\nあんたは もう いちにんまえの\nタケモントレーナーだ！', '……ん？ なんだか まちの ほうが\nさわがしいね……'], speaker);
+      return;
+    }
+    if (!gameState.has('beatThiefBoss')) {
+      await say(['どろぼうだんの アジトは\n4ばんどうろに あるらしい。', 'つりびとの じいさんの ために\nとりかえして きて おくれ！'], speaker);
+      return;
+    }
+    await say(['どろぼうだんを やっつけたって？\nやるねえ！', 'いかずちシティの としおは\nこの ちほう さいきょうの おとこさ。\nきを つけて いきな！'], speaker);
   },
 
 
+
+  async 'town4-fisher'(_ctx, speaker) {
+    if (!gameState.has('beatThief1')) {
+      await say(['しおかぜどうくつの おくには\nなぞの ドラゴンが すんで おると\nいう うわさじゃ。', 'わしは みた ことが ないがの。\nどうくつの どこかの かべは\nすりぬけられると きいたぞ。'], speaker);
+      return;
+    }
+    if (!gameState.has('beatThiefBoss')) {
+      await say(['わしの うみたけが……', 'どろぼうだんの アジトは\nまちの ひがしの 4ばんどうろに\nあるはずじゃ。 たのむ……！'], speaker);
+      return;
+    }
+    if (!gameState.has('returnedUmitake')) {
+      await say(['おお！ その うみたけは……！']);
+      await say([`${PLAYER_NAME}は つりびとに\nうみたけを かえした！`]);
+      sfx('heal');
+      await say(['うみたけ！ よかった……\nほんとうに よかった……！', `${PLAYER_NAME}、ありがとう！\nこれは わしからの おれいじゃ。`], speaker);
+      gameState.bag['good-ball'] = (gameState.bag['good-ball'] ?? 0) + 5;
+      gameState.bag['super-potion'] = (gameState.bag['super-potion'] ?? 0) + 3;
+      gameState.set('returnedUmitake');
+      await say([`${PLAYER_NAME}は いいたけボールを 5こ と\nいいきずぐすりを 3こ もらった！`]);
+      await giveBoat(speaker);
+      return;
+    }
+    if (!gameState.has('gotBoat')) {
+      await giveBoat(speaker);
+      return;
+    }
+    await say(['うみたけと また いっしょに\nつりが できる。 ありがとうな！', 'みなみの さんばしから ふねで\nうずしおじまへ いけるぞ。\nうずの ような いわばに きをつけてな！'], speaker);
+  },
+
+  async 'hideout-keyman'(ctx, speaker) {
+    if (!gameState.has('gotHideoutKey')) {
+      await say(['な、なんだ おまえ！\nこの カードキーは わたさないぞ！', 'ちかの ボスの へやへは\nだれも いかせない！'], speaker);
+      if ((await ctx.battleTrainer('hideout-grunt3')) !== 'win') return;
+      gameState.set('gotHideoutKey');
+      sfx('heal');
+      await say([`${PLAYER_NAME}は カードキーを\nてに いれた！`, '（ちかへの かいだんの\nシャッターが ひらく！）']);
+      return;
+    }
+    await say(['ううう……\nボスに おこられる……'], speaker);
+  },
+
+  async 'thief-boss'(ctx, speaker) {
+    await say(
+      [
+        'なんだ おまえは。\nしおさいタウンで したっぱを\nやっつけた ガキか。',
+        'おれさまは どろぼうだんの ボス\nクロマル！',
+        'ぬすんだ タケモンは\nたかく うれるんだ。\nかえして ほしければ……',
+        'この おれさまを たおして みな！',
+      ],
+      speaker,
+    );
+    if ((await ctx.battleTrainer('thief-boss')) !== 'win') return;
+    await say(['くそっ……！ おぼえて いろ！', 'ぬすんだ うみたけは\nかえして やる！ もって いけ！'], speaker);
+    gameState.set('beatThiefBoss');
+    ctx.hideNpc('thief-boss');
+    sfx('heal');
+    await say([`${PLAYER_NAME}は つりびとの\nうみたけを とりもどした！`, '（どろぼうだんは アジトから\nにげだした！）', '（4ばんどうろの みはりも\nいなく なった！）']);
+  },
+
+  async 'islandgym-leader'(ctx, speaker) {
+    if (!gameState.has('beatIslandLeader')) {
+      const ready = await ask(
+        [
+          `ふねで ここまで きたのかい、\n${PLAYER_NAME}。`,
+          'あたいは うずしおジムの リーダー\nあらいそ！',
+          'うずまく なみの ように\nいろんな タイプで せめるよ！',
+          'じゅんびは いいかい？',
+        ],
+        ['はい', 'いいえ'],
+        speaker,
+      );
+      if (ready !== 0) {
+        await say(['しまの かいふくセンターで\nやすんで おいで！'], speaker);
+        return;
+      }
+      await say(['いくよ！ うずに のまれな！'], speaker);
+      if ((await ctx.battleTrainer('islandgym-leader')) !== 'win') return;
+      gameState.badges.push('うずしおバッジ');
+      await say(['あんたの なみは あたいの\nうずより つよかったよ！', 'これが あたいに かった あかし……\nうずしおバッジさ！'], speaker);
+      await say([`${PLAYER_NAME}は\nうずしおバッジを もらった！`]);
+      await say(['バッジ 4 つ！ さいごは\nいかずちシティの としおだね。', '4ばんどうろの ひがしだよ。\nあたいの ぶんまで がんばりな！'], speaker);
+      return;
+    }
+    await say(['いかずちシティの としおに\nまけるんじゃ ないよ！'], speaker);
+  },
+
+  async 'gym4-leader'(ctx, speaker) {
+    if (!gameState.has('beatIslandLeader') && !gameState.has('beatGym4Leader')) {
+      await say(
+        ['おれは いかずちジムの リーダー\nとしお！', 'おれと たたかえるのは\nバッジを 4 つ もつ トレーナーだけだ。', 'しおさいタウンの みなみの うみの\nむこう……うずしおじまの ジムで\n4 つめを もらって こい！'],
+        speaker,
+      );
+      return;
+    }
+    if (!gameState.has('beatGym4Leader')) {
+      const ready = await ask(
+        [
+          `きみが どろぼうだんを たおした\n${PLAYER_NAME}だな。 うわさは きいて いる。`,
+          'おれは いかずちジムの リーダー\nとしお！',
+          'この ちほうで いちばん つよい\nトレーナーと よばれて いる。',
+          'おれの あいぼう……\nさいきょうの タケモン としぶーに\nかてるかな？',
+          'じゅんびは いいか？',
+        ],
+        ['はい', 'いいえ'],
+        speaker,
+      );
+      if (ready !== 0) {
+        await say(['かいふくセンターで\nじゅんびを して こい！'], speaker);
+        return;
+      }
+      await say(['いくぞ！ さいきょうの ちから\nみせて やる！'], speaker);
+      if ((await ctx.battleTrainer('gym4-leader')) !== 'win') return;
+      gameState.badges.push('いかずちバッジ');
+      await say(['……まいった。\nとしぶーが まけるとは……\nきみこそ さいきょうだ！', 'これが おれに かった あかし……\nいかずちバッジだ！'], speaker);
+      await say([`${PLAYER_NAME}は\nいかずちバッジを もらった！`]);
+      await say(['バッジ 5 つ……\nどろぼうだんまで たおした きみは\nほんものの タケモンマスターだ！', 'これからも タケモンと いっしょに\nどこまでも すすめ！'], speaker);
+      await ctx.ending();
+      return;
+    }
+    await say(['また いつでも こい！\nつぎは としぶーも まけないぞ！'], speaker);
+  },
+};
+
+/** マップに はいった ときの イベント */
+export const ENTER_SCRIPTS: Partial<Record<MapId, (ctx: EventContext) => Promise<void>>> = {
+  /** あらなみに かった あと、しおさいタウンに タケモンどろぼうが あらわれる */
+  async town4(ctx) {
+    const flags: StoryFlag[] = ['beatGym3Leader'];
+    if (!flags.every((f) => gameState.has(f)) || gameState.has('beatThief1')) return;
+    await say(['（どこからか さけびごえが\nきこえる！）']);
+    await say(['だ、だれか〜！\nどろぼうじゃ〜！'], 'つりびと');
+    await say(
+      ['へっへっへ！ おれたちは\nタケモンどろぼうだん！', 'この まちの タケモンは\nぜんぶ いただくぜ！', 'ん？ なんだ おまえ。\nじゃまする きか？ やっちまえ！'],
+      'タケモンどろぼう',
+    );
+    if ((await ctx.battleTrainer('thief-1')) !== 'win') return;
+    await say(['くっ……！ つよい ガキだ……！', 'だが もう おそいぜ！\nなかまが じいさんの タケモンを\nいただいたからな！'], 'タケモンどろぼう');
+    await ctx.moveNpc('town4-thief2', ['down', 'right', 'right', 'right', 'right', 'right', 'right', 'right', 'right']);
+    ctx.hideNpc('town4-thief2');
+    await say(['アジトに もどるぞ！\nあばよ！'], 'タケモンどろぼう');
+    await ctx.moveNpc('town4-thief', ['down', 'down', 'right', 'right', 'right', 'right', 'right', 'right', 'right', 'right', 'right', 'right']);
+    ctx.hideNpc('town4-thief');
+    gameState.set('beatThief1');
+    await say(
+      [
+        'わしの うみたけが……\nちいさい ころから いっしょ\nだった あいぼうなんじゃ……',
+        `${PLAYER_NAME}よ、たのむ！`,
+        'どろぼうだんの アジトは\nまちの ひがしの 4ばんどうろに\nあると きいた ことが ある。',
+        'どうか わしの うみたけを\nとりかえして くれ！',
+      ],
+      'つりびと',
+    );
+    await say(['（しおさいタウンの ひがしの\nみちを とおれるように なった！）']);
+  },
 };

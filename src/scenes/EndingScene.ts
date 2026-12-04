@@ -8,10 +8,13 @@ import { FONT_FAMILY, PAD_AREA_HEIGHT } from '../config/layout';
 const CREDITS = [
   'タケモン',
   '',
-  `${PLAYER_NAME}は あらぞうと あらごん、`,
-  '2 人の ジムリーダーに かち',
-  'たけのこバッジと すみびバッジを',
-  'てに いれた！',
+  `${PLAYER_NAME}は どろぼうだんを たおし`,
+  'つりびとの うみたけを とりもどした。',
+  '',
+  'そして あらぞう・あらごん・あらなみ・',
+  'あらいそ・としお、',
+  '5 人の ジムリーダーに かち',
+  '5 つの バッジを てに いれた！',
   '',
   'たけりょう村から はじまった',
   'ちいさな ぼうけんは',
@@ -29,10 +32,20 @@ const CREDITS = [
   'いなずもん  たけキング',
   'キングりょう  コタロー',
   'すみっこ  かわたけ',
+  'もぐたけ  うみたけ',
+  'ごろもん  おおはっぱね  あまぐもん',
+  'すみごん  たきたけ  としぶー',
+  '？？？',
   '',
   '― ジムリーダー ―',
   'あらぞう（たけのこジム）',
   'あらごん（すみやきジム）',
+  'あらなみ（しおさいジム）',
+  'あらいそ（うずしおジム）',
+  'としお（いかずちジム）',
+  '',
+  '― どろぼうだん ―',
+  'ボス クロマル と したっぱたち',
   '',
   '',
   'おわり',
@@ -40,7 +53,7 @@ const CREDITS = [
   'プレイしてくれて ありがとう！',
 ];
 
-/** 2 つめの バッジ（すみびバッジ）を もらったあとの エンディング */
+/** 5 つめの バッジ（いかずちバッジ）を もらったあとの エンディング */
 export class EndingScene extends Phaser.Scene {
   private canLeave = false;
   private leaving = false;
@@ -79,7 +92,7 @@ export class EndingScene extends Phaser.Scene {
       .setResolution(2);
 
     this.add
-      .text(width / 2, 138, gameState.badges.map((b) => `★${b}`).join('  '), { fontFamily: FONT_FAMILY, fontSize: '26px', color: '#ffe066' })
+      .text(width / 2, 138, gameState.badges.map((b, i) => `${i === 3 ? '\n' : ''}★${b}`).join('  '), { fontFamily: FONT_FAMILY, fontSize: gameState.badges.length > 2 ? '21px' : '26px', align: 'center', color: '#ffe066' })
       .setOrigin(0.5)
       .setResolution(2);
 

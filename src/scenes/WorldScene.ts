@@ -2,11 +2,11 @@ import Phaser from 'phaser';
 import { controls } from '../input/Controls';
 import { DIR_VECTORS, Direction } from '../input/direction';
 import { PAD_AREA_HEIGHT, TILE_SIZE, WORLD_ZOOM } from '../config/layout';
-import { GameMap, MAPS, MapId, NpcDef, START_POSITION, tileAt } from '../world/maps';
-import { TILES } from '../world/tiles';
+import { GameMap, MAPS, MapId, NpcDef, npcPresent, START_POSITION, tileAt } from '../world/maps';
+import { isEncounterTile, TILES } from '../world/tiles';
 import { ask, dialog, say } from '../ui/dialog';
 import { SPECIES } from '../data/takemon';
-import { EventContext, NPC_SCRIPTS } from '../world/events';
+import { ENTER_SCRIPTS, EventContext, NPC_SCRIPTS } from '../world/events';
 import { gameState } from '../state/gameState';
 import type { StarterSceneData } from './StarterScene';
 import type { BattleSceneData } from './BattleScene';
@@ -41,6 +41,23 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   center3: 'center',
   shop3: 'town3',
   gym2: 'route2',
+  route3: 'route',
+  cave: 'cave',
+  town4: 'town4',
+  center4: 'center',
+  shop4: 'town4',
+  gym3: 'route2',
+  route4: 'route2',
+  hideout1: 'hideout',
+  hideout2: 'hideout',
+  town5: 'town3',
+  center5: 'center',
+  shop5: 'town3',
+  gym4: 'route2',
+  sea: 'sea',
+  island: 'town4',
+  center6: 'center',
+  islandgym: 'route2',
 };
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 
@@ -109,9 +126,10 @@ export class WorldScene extends Phaser.Scene {
     });
 
     for (const def of map.npcs) {
+      // ストーリーの すすみぐあいで いたり いなかったり する（どろぼうだん など）
+      if (!npcPresent(def, (f) => gameState.has(f))) continue;
       if (def.symbol) {
         // 姿の 見えている 野生の タケモン（倒すか つかまえると いなくなる）
-        if (gameState.has(def.symbol.flag)) continue;
         const [cx, cy] = center(def.x, def.y);
         const sprite = this.add.sprite(cx, cy + TILE_SIZE / 2, def.sprite).setOrigin(0.5, 1).setScale(0.75);
         this.tweens.add({ targets: sprite, scaleY: 0.7, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -124,8 +142,8 @@ export class WorldScene extends Phaser.Scene {
       this.npcs.push(npc);
     }
 
-    this.player = this.add.sprite(...center(this.tileX, this.tileY), 'trainer-down');
-    setFacingTexture(this.player, 'trainer', this.facing);
+    this.player = this.add.sprite(...center(this.tileX, this.tileY), this.map.boat ? 'boat-down' : 'trainer-down');
+    setFacingTexture(this.player, this.map.boat ? 'boat' : 'trainer', this.facing);
     // 草むらにいるときは足元を草で隠す
     this.grassOverlay = this.add.image(0, 0, 'tile-tallgrass').setCrop(0, 8, 16, 8).setVisible(false);
     this.updateGrassOverlay();
@@ -157,6 +175,10 @@ export class WorldScene extends Phaser.Scene {
         await say([`${lost}えん なくして しまった……`]);
         await say(['タケモンを げんきに\nして おきましたよ！', 'むりは しないでね！'], 'かいふくセンターの おねえさん');
       });
+    } else {
+      // マップに はいった ときの イベント（どろぼうだんが あらわれる など）
+      const enter = ENTER_SCRIPTS[map.id];
+      if (enter) this.time.delayedCall(350, () => this.runEvent(() => enter(this.eventContext())));
     }
   }
 
@@ -245,7 +267,7 @@ export class WorldScene extends Phaser.Scene {
 
     // 草むらで野生のタケモンが出る
     const ch = tileAt(this.map, this.tileX, this.tileY);
-    if (ch && TILES[ch].tallGrass && gameState.canFight) {
+    if (isEncounterTile(ch) && gameState.canFight) {
       const found = rollEncounter(this.map.id, Math.random, gameState.has('beatGymLeader1'));
       if (found) this.startBattle(createTakemon(found.species, found.level));
     }
@@ -270,7 +292,7 @@ export class WorldScene extends Phaser.Scene {
     );
   }
 
-  /** マップに いる 野生の タケモン（キングりょう）を しらべた */
+  /** マップに いる 野生の タケモン（キングりょう・コタロー・RTドラゴン）を しらべた */
   private async symbolEncounter(n: Npc): Promise<void> {
     const sym = n.def.symbol!;
     const name = SPECIES[sym.species].name;
@@ -284,7 +306,8 @@ export class WorldScene extends Phaser.Scene {
     await new Promise<void>((resolve) =>
       this.tweens.add({ targets: n.sprite, x: '+=2', duration: 50, yoyo: true, repeat: 5, onComplete: () => resolve() }),
     );
-    await say(['ビリリリッ……！！', `${name}が おそいかかって きた！`]);
+    // なきごえは マップに かいた セリフ（キングりょう：ビリリッ、コタロー：ピュルル、RTドラゴン：グルルル）
+    await say([n.def.lines[0] ?? '……！！', `${name}が おそいかかって きた！`]);
     const result = await this.battle([createTakemon(sym.species, sym.level)], 'wild', undefined, 'trainer');
     if (result === 'win' || result === 'caught') {
       gameState.set(sym.flag);
@@ -446,6 +469,13 @@ export class WorldScene extends Phaser.Scene {
           this.scene.launch('StarterScene', data);
         }),
       battleTrainer: (id) => this.battleTrainer(id),
+      hideNpc: (id) => {
+        const n = this.npcs.find((o) => o.def.id === id);
+        if (!n) return;
+        n.sprite.destroy();
+        this.npcs = this.npcs.filter((o) => o !== n);
+      },
+      moveNpc: (id, path) => this.moveNpc(id, path),
       ending: () =>
         new Promise((resolve) => {
           this.warping = true;
@@ -458,6 +488,20 @@ export class WorldScene extends Phaser.Scene {
     };
   }
 
+  /** NPC を じゅんばんに 1 マスずつ あるかせる（イベント用） */
+  private async moveNpc(id: string, path: Direction[]): Promise<void> {
+    const n = this.npcs.find((o) => o.def.id === id);
+    if (!n) return;
+    for (const dir of path) {
+      n.x += DIR_VECTORS[dir].x;
+      n.y += DIR_VECTORS[dir].y;
+      setFacingTexture(n.sprite, n.def.sprite, dir);
+      const [cx, cy] = center(n.x, n.y);
+      await new Promise<void>((resolve) => this.tweens.add({ targets: n.sprite, x: cx, y: cy, duration: 160, onComplete: () => resolve() }));
+      this.sortDepth();
+    }
+  }
+
   private isWalkable(x: number, y: number): boolean {
     const ch = tileAt(this.map, x, y);
     if (ch === undefined || TILES[ch].blocking) return false;
@@ -466,7 +510,7 @@ export class WorldScene extends Phaser.Scene {
 
   private setFacing(dir: Direction): void {
     this.facing = dir;
-    setFacingTexture(this.player, 'trainer', dir);
+    setFacingTexture(this.player, this.map.boat ? 'boat' : 'trainer', dir);
   }
 
   private updateGrassOverlay(): void {

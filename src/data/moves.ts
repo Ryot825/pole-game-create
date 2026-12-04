@@ -26,14 +26,18 @@ const list: MoveDef[] = [
   { id: 'harden', name: 'かたくなる', type: 'normal', power: 0, accuracy: 100, pp: 30, effect: { stat: 'def', stages: 1, target: 'self' }, description: 'からだを かたくして ぼうぎょを あげる。' },
   { id: 'quick-attack', name: 'でんこうせっか', type: 'normal', power: 40, accuracy: 100, pp: 30, priority: 1, description: 'めにも とまらぬ はやさで かならず さきに こうげきする。' },
   { id: 'takenoko-attack', name: 'たけのこアタック', type: 'normal', power: 60, accuracy: 95, pp: 20, description: 'かたい あたまで つきあげる。' },
+  { id: 'rt-breath', name: 'RTブレス', type: 'normal', power: 85, accuracy: 95, pp: 10, description: 'なぞの ドラゴンが はく ふしぎな いき。' },
+  { id: 'toshibu-impact', name: 'としぶーインパクト', type: 'normal', power: 100, accuracy: 90, pp: 5, description: 'さいきょうの タケモンが ぜんしんの ちからで ぶつかる。' },
   { id: 'bamboo-sweep', name: 'たけなぎ', type: 'normal', power: 90, accuracy: 90, pp: 10, description: 'おおきな たけで あたりを なぎはらう。' },
   // くさ
   { id: 'leaf-cutter', name: 'はっぱカッター', type: 'grass', power: 45, accuracy: 100, pp: 25, description: 'するどい はっぱを とばして きりつける。' },
   { id: 'bamboo-spear', name: 'たけやり', type: 'grass', power: 70, accuracy: 95, pp: 15, description: 'とがった たけで ちからいっぱい つく。' },
+  { id: 'bamboo-storm', name: 'ささあらし', type: 'grass', power: 90, accuracy: 95, pp: 10, description: 'するどい ささの はを あらしの ように ふきつける。' },
   // みず
   { id: 'water-gun', name: 'みずでっぽう', type: 'water', power: 40, accuracy: 100, pp: 25, description: 'みずを いきおいよく ふきかける。' },
   { id: 'bubble', name: 'あわ', type: 'water', power: 50, accuracy: 100, pp: 25, description: 'たくさんの あわを ぶつける。' },
   { id: 'water-blade', name: 'みずのやいば', type: 'water', power: 75, accuracy: 95, pp: 15, description: 'みずを やいばのように して きりさく。' },
+  { id: 'downpour', name: 'おおあめ', type: 'water', power: 90, accuracy: 95, pp: 10, description: 'はげしい あめを たたきつける。' },
   // ほのお
   { id: 'ember', name: 'ひのこ', type: 'fire', power: 40, accuracy: 100, pp: 25, description: 'ちいさな ほのおを とばす。' },
   { id: 'fire-fang', name: 'ほのおのキバ', type: 'fire', power: 65, accuracy: 95, pp: 15, description: 'ほのおを まとった キバで かみつく。' },

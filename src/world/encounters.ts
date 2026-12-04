@@ -27,6 +27,39 @@ export const ENCOUNTERS: Partial<Record<MapId, EncounterSlot[]>> = {
     { species: 'hinotake', weight: 15, minLevel: 12, maxLevel: 15 },
     { species: 'piritake', weight: 15, minLevel: 13, maxLevel: 16 },
   ],
+  route3: [
+    { species: 'happane', weight: 20, minLevel: 18, maxLevel: 21 },
+    { species: 'sumikko', weight: 15, minLevel: 18, maxLevel: 21 },
+    { species: 'kawatake', weight: 15, minLevel: 18, maxLevel: 21 },
+    { species: 'piritake', weight: 15, minLevel: 19, maxLevel: 22 },
+    { species: 'hinotake', weight: 15, minLevel: 18, maxLevel: 21 },
+    { species: 'mogutake', weight: 10, minLevel: 19, maxLevel: 21 },
+    { species: 'inazumon', weight: 10, minLevel: 20, maxLevel: 22 },
+  ],
+  route4: [
+    { species: 'gorumon', weight: 10, minLevel: 25, maxLevel: 27 },
+    { species: 'koromon', weight: 15, minLevel: 24, maxLevel: 26 },
+    { species: 'oohappane', weight: 10, minLevel: 25, maxLevel: 27 },
+    { species: 'amagumon', weight: 10, minLevel: 25, maxLevel: 27 },
+    { species: 'sumikko', weight: 15, minLevel: 23, maxLevel: 24 },
+    { species: 'kawatake', weight: 15, minLevel: 23, maxLevel: 24 },
+    { species: 'piritake', weight: 15, minLevel: 22, maxLevel: 23 },
+    { species: 'mogutake', weight: 10, minLevel: 24, maxLevel: 26 },
+  ],
+  sea: [
+    { species: 'amagumon', weight: 20, minLevel: 28, maxLevel: 31 },
+    { species: 'takitake', weight: 20, minLevel: 28, maxLevel: 31 },
+    { species: 'umitake', weight: 30, minLevel: 27, maxLevel: 30 },
+    { species: 'kawatake', weight: 15, minLevel: 23, maxLevel: 24 },
+    { species: 'shizukumo', weight: 15, minLevel: 20, maxLevel: 21 },
+  ],
+  cave: [
+    { species: 'mogutake', weight: 40, minLevel: 20, maxLevel: 23 },
+    { species: 'koromon', weight: 20, minLevel: 20, maxLevel: 22 },
+    { species: 'umitake', weight: 20, minLevel: 21, maxLevel: 23 },
+    { species: 'piritake', weight: 10, minLevel: 21, maxLevel: 23 },
+    { species: 'kawatake', weight: 10, minLevel: 21, maxLevel: 23 },
+  ],
 };
 
 /** ジムリーダーに 1 回勝ったあと（つよい タケモンが出る） */

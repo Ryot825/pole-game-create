@@ -69,7 +69,19 @@ describe('進化', () => {
     expect(t.hp).toBe(calcStats('homuran', 16).hp - 5);
   });
   it('進化しないタケモンもいる', () => {
-    expect(pendingEvolution(createTakemon('koromon', 30))).toBeNull();
+    expect(pendingEvolution(createTakemon('mogutake', 50))).toBeNull();
+    expect(pendingEvolution(createTakemon('rtdragon', 50))).toBeNull();
+  });
+
+  it('あたらしい 進化（ころもん・はっぱね・しずくも・ぴりたけ・すみっこ・かわたけ）', () => {
+    const evo: [string, string, number][] = [
+      ['koromon', 'gorumon', 20], ['happane', 'oohappane', 22], ['shizukumo', 'amagumon', 22],
+      ['piritake', 'inazumon', 24], ['sumikko', 'sumigon', 25], ['kawatake', 'takitake', 25],
+    ];
+    for (const [from, to, lv] of evo) {
+      expect(pendingEvolution(createTakemon(from, lv - 1)), from).toBeNull();
+      expect(pendingEvolution(createTakemon(from, lv)), from).toBe(to);
+    }
   });
 
   it('りくもん・りつもんは Lv10 で 進化する', () => {

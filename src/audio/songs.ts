@@ -103,6 +103,42 @@ export const SONGS = {
       bass(bounce(['D3', 'F2', 'D3', 'A2', 'F2', 'D3', 'Bb2', 'F2'], 16, 4)),
     ],
   },
+  cave: {
+    bpm: 96,
+    loop: true,
+    tracks: [
+      lead(`E4:4 -:2 G4 A4:4 -:2 B4  C5:4 B4 A4 E4:8  D4:4 -:2 F4 G4:4 -:2 A4  B4:4 A4 G4 D4:8
+            E4 G4 B4 E5 D5:4 C5:4  B4 A4 G4 A4 B4:8  C5:4 B4:4 A4:4 G#4:4  A4:12 -:4`, 0.04),
+      bass(bounce(['A1', 'A1', 'G1', 'G1', 'E2', 'D2', 'F1', 'A1'], 16, 4), 0.12),
+    ],
+  },
+  town4: {
+    bpm: 100,
+    loop: true,
+    tracks: [
+      lead(`G5:4 E5 D5 C5:4 E5:4  A5:6 G5 E5:8  F5:4 A5 G5 F5:4 D5:4  E5:12 -:4
+            G5:4 E5 D5 C5:4 D5 E5  A5:4 C6:4 B5:8  A5 G5 F5 E5 D5:4 G5:4  C5:12 -:4`, 0.045),
+      bass(bounce(['C3', 'A2', 'F2', 'C3', 'C3', 'F2', 'D3', 'C3'], 16, 4)),
+    ],
+  },
+  sea: {
+    bpm: 108,
+    loop: true,
+    tracks: [
+      lead(`D5:4 F#5 A5 D6:6 C#6 B5:4 A5 F#5 A5:8 G5:4 B5 D6 E6:4 D6:4 C#6:4 A5:4 D6:8
+            F#5 A5 G5 F#5 E5:4 A5:4  B5 A5 G5 F#5 G5:8  A5:4 G5 F#5 E5:4 C#5:4  D5:12 -:4`, 0.045),
+      bass(bounce(['D3', 'B2', 'G2', 'A2', 'D3', 'G2', 'A2', 'D3'], 16, 4)),
+    ],
+  },
+  hideout: {
+    bpm: 128,
+    loop: true,
+    tracks: [
+      lead(`E5 -:2 E5 F5 E5 D#5:6  E5 -:2 G5 F5 E5 B4:6  C5 -:2 C5 D5 C5 B4:6  A4:4 B4:4 C5:4 D#5:4
+            E5 -:2 E5 G5 A5 B5:6  C6 B5 A5 G5 F#5:4 E5:4  F5 E5 D#5 E5 B4:4 C5:4  B4:12 -:4`, 0.04),
+      bass(bounce(['E2', 'E2', 'A1', 'B1', 'E2', 'A1', 'B1', 'E2'], 16, 2), 0.12),
+    ],
+  },
   center: {
     bpm: 92,
     loop: true,

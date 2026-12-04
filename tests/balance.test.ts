@@ -110,12 +110,94 @@ describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s
   it('あらごんは ひとりでは きびしい（さいごの ボスらしさ）', () => {
     expect(pct(() => fight([C(evo, 17)], team('gym2-leader', st)))).toBeLessThan(30);
   });
+
+  it('Lv23 なら 3ばんどうろの トレーナーに ほぼ かてる', () => {
+    for (const id of ['route3-trainer1', 'route3-trainer2', 'route3-trainer3']) expect(pct(() => fight([C(evo, 23)], team(id, st))), id).toBeGreaterThan(80);
+  });
+
+  it('どうくつの トレーナーは なかまが いれば かてる', () => {
+    expect(pct(() => fight([C(evo, 22), C(helper, 21)], team('cave-trainer1', st)))).toBeGreaterThan(80);
+  });
+
+  it('RTドラゴン（Lv20）は いいたけボール 8 こで そこそこ つかまえられる', () => {
+    const bag: Record<string, number> = {};
+    const tryCatch = () => {
+      bag['good-ball'] = 8;
+      const b = new Battle([C(evo, 22)], [C('rtdragon', 20)], { kind: 'wild', playerName: 'x', bag, rng });
+      for (let t = 0; t < 100 && !b.result; t++) {
+        if (t < 2 || bag['good-ball'] <= 0) b.turn({ type: 'move', index: bestMove(b) });
+        else b.turn({ type: 'item', itemId: 'good-ball' });
+        if (b.needSwitch) break;
+      }
+      return b.result === 'caught';
+    };
+    expect(pct(tryCatch)).toBeGreaterThan(40);
+  });
+
+  it('しおさいジムの トレーナーは なかまが いれば かてる', () => {
+    for (const id of ['gym3-trainer1', 'gym3-trainer2']) expect(pct(() => fight([C(evo, 25), C(helper, 24)], team(id, st))), id).toBeGreaterThan(90);
+  });
+
+  it('Lv27 の 3 体 なら あらなみに かてる、ひとりでは かてない', () => {
+    expect(pct(() => fight([C(evo, 27), C(helper, 26), C('kingryou', 26)], team('gym3-leader', st)))).toBeGreaterThan(80);
+    expect(pct(() => fight([C(evo, 27), C(helper, 26), C('rtdragon', 27)], team('gym3-leader', st)))).toBeGreaterThan(90);
+    expect(pct(() => fight([C(evo, 27)], team('gym3-leader', st)))).toBeLessThan(10);
+  });
+
+  // どろぼうだん〜いかずちジム（てもちは あいぼう・にがてを おぎなう なかま・RTドラゴン）
+  const P = (lv: number) => [C(evo, lv), C(helper, lv - 1), C('rtdragon', lv - 1)];
+
+  it('しおさいタウンの どろぼうには Lv28 なら かてる', () => {
+    expect(pct(() => fight([C(evo, 28)], team('thief-1', st)))).toBeGreaterThan(80);
+  });
+
+  it('4ばんどうろ・アジトの したっぱは なかまが いれば かてる', () => {
+    for (const id of ['route4-trainer1', 'route4-trainer2']) expect(pct(() => fight([C(evo, 28), C(helper, 27)], team(id, st))), id).toBeGreaterThan(85);
+    for (const id of ['hideout-grunt1', 'hideout-grunt2', 'hideout-grunt3', 'hideout-grunt4'])
+      expect(pct(() => fight([C(evo, 29), C(helper, 28)], team(id, st))), id).toBeGreaterThan(85);
+  });
+
+  it('ボス クロマルは Lv31 の 3 体なら かてる、ひとりでは かてない', () => {
+    expect(pct(() => fight(P(31), team('thief-boss', st)))).toBeGreaterThan(70);
+    expect(pct(() => fight([C(evo, 31)], team('thief-boss', st)))).toBeLessThan(10);
+  });
+
+  it('うずしおの うみの トレーナーは なかまが いれば かてる', () => {
+    for (const id of ['sea-trainer1', 'sea-trainer2']) expect(pct(() => fight([C(evo, 31), C(helper, 30)], team(id, st))), id).toBeGreaterThan(80);
+  });
+
+  it('うずしおジム：トレーナーは なかまと、あらいそは Lv34 の 3 体なら かてる', () => {
+    for (const id of ['islandgym-trainer1', 'islandgym-trainer2']) expect(pct(() => fight([C(evo, 32), C(helper, 31)], team(id, st))), id).toBeGreaterThan(85);
+    expect(pct(() => fight(P(34), team('islandgym-leader', st)))).toBeGreaterThan(75);
+    expect(pct(() => fight([C(evo, 34)], team('islandgym-leader', st)))).toBeLessThan(10);
+  });
+
+  it('いかずちジム（5 つめ）：トレーナーは なかまと、さいきょうの としおは Lv40 の 3 体で 7〜9 わり', () => {
+    for (const id of ['gym4-trainer1', 'gym4-trainer2']) expect(pct(() => fight([C(evo, 37), C(helper, 36)], team(id, st))), id).toBeGreaterThan(85);
+    const w = pct(() => fight(P(40), team('gym4-leader', st)));
+    expect(w).toBeGreaterThanOrEqual(70);
+    expect(w).toBeLessThanOrEqual(90);
+    expect(pct(() => fight(P(37), team('gym4-leader', st)))).toBeLessThan(40);
+    expect(pct(() => fight([C(evo, 40)], team('gym4-leader', st)))).toBeLessThan(10);
+  });
+
+  it('としおの さいごは さいきょうの タケモン としぶーで、ゲームで いちばん レベルが たかい', () => {
+    const t = team('gym4-leader', st);
+    expect(t.at(-1)!.species).toBe('toshibu');
+    const maxOther = Math.max(...Object.keys(TRAINERS).filter((id) => id !== 'gym4-leader').flatMap((id) => team(id, st).map((m) => m.level)));
+    expect(t.at(-1)!.level).toBeGreaterThan(maxOther);
+  });
+
+  it('あらなみの チームには あいぼうの にがてな タケモンが まざる', () => {
+    const myType = SPECIES[st].type;
+    expect(team('gym3-leader', st).some((t) => typeEffectiveness(SPECIES[t.species].type, myType) === 2)).toBe(true);
+  });
 });
 
 describe('トレーナーの チーム', () => {
   it('どうろの トレーナーは あいぼうの 弱点タイプを ださない', () => {
     const weakTo = { rikumon: ['fire'], ritsumon: ['grass', 'electric'] } as const;
-    for (const id of ['route1-trainer1', 'route1-trainer2', 'route2-trainer1', 'route2-trainer2', 'route2-trainer3'])
+    for (const id of ['route1-trainer1', 'route1-trainer2', 'route2-trainer1', 'route2-trainer2', 'route2-trainer3', 'route3-trainer1', 'route3-trainer2', 'route3-trainer3', 'route4-trainer1', 'route4-trainer2'])
       for (const st of ['rikumon', 'ritsumon'] as const)
         for (const t of team(id, st)) expect(weakTo[st] as readonly string[], `${id} ${t.species}`).not.toContain(SPECIES[t.species].type);
   });

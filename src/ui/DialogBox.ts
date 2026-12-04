@@ -121,6 +121,11 @@ export class DialogBox {
           .setResolution(2),
       );
       this.choiceBox.add(this.choiceTexts);
+      // ながい せんたくし（タケモンの いちらん など）は 画面の ひだりはしから はみださないよう 文字を ちいさく する
+      const maxW = this.layout.right - 20;
+      for (let size = 34; Math.max(...this.choiceTexts.map((t) => t.width)) + 110 > maxW && size >= 20; size -= 2) {
+        for (const t of this.choiceTexts) t.setFontSize(size);
+      }
       const w = Math.max(...this.choiceTexts.map((t) => t.width)) + 110;
       const h = state.choices.length * 64 + 16;
       this.choiceBg.clear();
