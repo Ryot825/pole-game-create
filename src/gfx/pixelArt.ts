@@ -1820,6 +1820,70 @@ SPRITES['tile-torch'] = {
   ],
 };
 
+SPRITES['tile-badge-panel'] = {
+  palette: { S: '#a8a8b8', s: '#8a8a9c', K: '#4a4a5a', P: '#5a5a6c', p: '#2a2a36', Y: '#ffd84a' },
+  rows: [
+    'SSSSSSKSSSSSSSKS',
+    'KKKKKKKKKKKKKKKK',
+    'KYYYYYYYYYYYYYYK',
+    'KYPppPPPPPppPPYK',
+    'KYppppPPPppppPYK',
+    'KYppppPPPppppPYK',
+    'KYPppPPPPPppPPYK',
+    'KYPppPPPPPppPPYK',
+    'KYppppPPPppppPYK',
+    'KYppppPPPppppPYK',
+    'KYPppPPPPPppPPYK',
+    'KYYYYYYYYYYYYYYK',
+    'KKKKKKKKKKKKKKKK',
+    'SSKSSSSSSSKSSSSS',
+    'ssKsssssssKsssss',
+    'KKKKKKKKKKKKKKKK',
+  ],
+};
+SPRITES['tile-badge-panel-full'] = {
+  palette: { S: '#a8a8b8', s: '#8a8a9c', K: '#4a4a5a', P: '#5a5a6c', p: '#2a2a36', Y: '#ffd84a', G: '#4ab04a', R: '#e8703a', B: '#4a8ae0', V: '#5ad8e8', W: '#ffffff' },
+  rows: [
+    'SSSSSSKSSSSSSSKS',
+    'KKKKKKKKKKKKKKKK',
+    'KYYYYYYYYYYYYYYK',
+    'KYPGGPPPPPRRPPYK',
+    'KYGWGGPPPRWRRPYK',
+    'KYGGGGPPPRRRRPYK',
+    'KYPGGPPPPPRRPPYK',
+    'KYPBBPPPPPVVPPYK',
+    'KYBWBBPPPVWVVPYK',
+    'KYBBBBPPPVVVVPYK',
+    'KYPBBPPPPPVVPPYK',
+    'KYYYYYYYYYYYYYYK',
+    'KKKKKKKKKKKKKKKK',
+    'SSKSSSSSSSKSSSSS',
+    'ssKsssssssKsssss',
+    'KKKKKKKKKKKKKKKK',
+  ],
+};
+SPRITES['tile-castle-gate-open'] = {
+  palette: { S: '#a8a8b8', s: '#8a8a9c', K: '#4a4a5a', D: '#1a1420', d: '#2a2030', R: '#c8283a', Y: '#ffd84a' },
+  rows: [
+    'SSSSKKKKKKKKSSKS',
+    'SSSKDDDDDDDDKSKS',
+    'ssKDDDDDDDDDDKKs',
+    'KKDDDDDDDDDDDDKK',
+    'SKDDDDDDDDDDDDKS',
+    'SKDDDddddddDDDKS',
+    'sKDDddddddddDDKs',
+    'KKDDddddddddDDKK',
+    'SKDDddddddddDDKS',
+    'SKDDdddRRdddDDKS',
+    'sKDDddRRRRddDDKs',
+    'KKDDddRRRRddDDKK',
+    'SKDDdYRRRRYdDDKS',
+    'SKDDdYRRRRYdDDKS',
+    'sKDDdYRRRRYdDDKs',
+    'KKKKKKRRRRKKKKKK',
+  ],
+};
+
 SPRITES['takemon-toshibu'] = {
   palette: { K: '#2a1420', P: '#f0a0b8', p: '#c8708a', S: '#ffd0dc', R: '#ff6a8a', G: '#4ab04a', g: '#2a7a3a', Y: '#ffd84a', O: '#e89a20', W: '#ffffff', D: '#6a3a2a' },
   rows: [

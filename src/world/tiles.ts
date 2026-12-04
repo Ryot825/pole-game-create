@@ -56,6 +56,8 @@ export const TILES: Record<string, TileDef> = {
   V: { texture: 'tile-castle-window', blocking: true },
   G: { texture: 'tile-castle-gate', blocking: false },
   L: { texture: 'tile-castle-tower', blocking: true },
+  // バッジを 4 つ はめる かべ（しらべると イベント）
+  J: { texture: 'tile-badge-panel', blocking: true },
   X: { texture: 'tile-castle-floor', blocking: false },
   C: { texture: 'tile-carpet', blocking: false },
   I: { texture: 'tile-pillar', blocking: true },

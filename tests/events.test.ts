@@ -13,6 +13,7 @@ function ctxOf(over: Partial<EventContext> = {}): EventContext {
     ending: async () => {},
     hideNpc: () => {},
     moveNpc: async () => {},
+    refreshTiles: () => {},
     ...over,
   };
 }
@@ -295,8 +296,38 @@ describe('ストーリーのイベント', () => {
     }
   });
 
-  it('スクリプトの住人は すべて マップに いる', () => {
-    const ids = Object.values(MAPS).flatMap((m) => m.npcs.map((n) => n.id));
+  it('スクリプトの住人・しらべる ばしょは すべて マップに ある', () => {
+    const ids = Object.values(MAPS).flatMap((m) => [...m.npcs.map((n) => n.id), ...(m.inspects ?? []).map((i) => i.script)]);
     for (const id of Object.keys(NPC_SCRIPTS)) expect(ids).toContain(id);
+  });
+
+  it('いかずちじょうは バッジを 4 つ かべに はめるまで はいれない', async () => {
+    const gate = MAPS.town5.warps.find((w) => w.to === 'gym4')!;
+    expect(gate.requires).toBe('openedCastle');
+    const spot = MAPS.town5.inspects!.find((i) => i.script === 'castle-panel')!;
+    expect(MAPS.town5.rows[spot.y][spot.x]).toBe('J');
+    // バッジ 3 つでは ひらかない
+    gameState.receiveStarter('rikumon');
+    gameState.badges.push('たけのこバッジ', 'すみびバッジ', 'しおさいバッジ');
+    let refreshed = 0;
+    await NPC_SCRIPTS['castle-panel'](ctxOf({ refreshTiles: () => void refreshed++ }), '');
+    expect(gameState.has('openedCastle')).toBe(false);
+    // 4 つめを もって「はい」で ひらく
+    gameState.badges.push('うずしおバッジ');
+    await NPC_SCRIPTS['castle-panel'](ctxOf({ refreshTiles: () => void refreshed++ }), '');
+    expect(gameState.has('openedCastle')).toBe(true);
+    expect(refreshed).toBe(1);
+  });
+
+  it('かべの まえに たって しらべられる', () => {
+    for (const map of Object.values(MAPS)) for (const i of map.inspects ?? []) {
+      expect(TILES[map.rows[i.y][i.x]].blocking, `${map.id} ${i.x},${i.y}`).toBe(true);
+      expect(NPC_SCRIPTS[i.script], i.script).toBeDefined();
+      const around = [[0, 1], [0, -1], [1, 0], [-1, 0]].some(([dx, dy]) => {
+        const ch = map.rows[i.y + dy]?.[i.x + dx];
+        return ch !== undefined && !TILES[ch].blocking;
+      });
+      expect(around).toBe(true);
+    }
   });
 });

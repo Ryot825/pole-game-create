@@ -103,6 +103,8 @@ export function fromSaveData(raw: unknown): { state: GameState; position: SavePo
   if (s.has('beatGymLeader1') && !s.badges.includes('たけのこバッジ')) s.badges.push('たけのこバッジ');
   // v1.4 で うみたけを かえした 人には ふねを わたす
   if (s.has('returnedUmitake')) s.set('gotBoat');
+  // まえの バージョンで もう としおに かっていれば、しろの とびらは ひらいている
+  if (s.has('beatGym4Leader')) s.set('openedCastle');
   return { state: s, position: safePosition(d.position) };
 }
 

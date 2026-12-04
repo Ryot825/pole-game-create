@@ -19,7 +19,12 @@ export interface EventContext {
   hideNpc(id: string): void;
   /** NPC を あるかせる */
   moveNpc(id: string, path: Direction[]): Promise<void>;
+  /** ストーリーで かわる マスの 絵を かきなおす（ひらいた とびら など） */
+  refreshTiles(): void;
 }
+
+/** いかずちじょうの かべに はめる 4 つの バッジ */
+export const CASTLE_BADGES = ['たけのこバッジ', 'すみびバッジ', 'しおさいバッジ', 'うずしおバッジ'] as const;
 
 type NpcScript = (ctx: EventContext, speaker: string) => Promise<void>;
 
@@ -342,6 +347,30 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       return;
     }
     await say(['いかずちシティの としおに\nまけるんじゃ ないよ！'], speaker);
+  },
+
+  /** いかずちじょうの とびらの よこの かべ */
+  async 'castle-panel'(ctx) {
+    if (gameState.has('openedCastle')) {
+      await say(['かべの くぼみに 4 つの バッジが\nかがやいて いる。']);
+      return;
+    }
+    const have = CASTLE_BADGES.filter((b) => gameState.badges.includes(b));
+    await say(['かべに バッジを はめる\nくぼみが 4 つ ある。', 'その したに もじが きざまれて いる……', '「4 つの あかしを しめす もの\nのみ この しろに はいる ことを\nゆるす」']);
+    if (have.length < CASTLE_BADGES.length) {
+      await say([`（いま もって いる バッジは\n${have.length} こ……）`, '（バッジを 4 つ あつめてから\nまた こよう。）']);
+      return;
+    }
+    const yes = await ask(['4 つの バッジを\nくぼみに はめますか？'], ['はい', 'いいえ']);
+    if (yes !== 0) return;
+    for (const b of have) {
+      sfx('select');
+      await say([`${PLAYER_NAME}は ${b}を\nくぼみに はめた！`]);
+    }
+    gameState.set('openedCastle');
+    ctx.refreshTiles();
+    sfx('evolve');
+    await say(['ゴゴゴゴゴ……！', 'いかずちじょうの とびらが\nひらいた！']);
   },
 
   async 'gym4-leader'(ctx, speaker) {

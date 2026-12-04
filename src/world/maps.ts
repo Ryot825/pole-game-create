@@ -94,6 +94,10 @@ export interface GameMap {
   signs: SignDef[];
   /** ふねに のって すすむ マップ（主人公が ふねの 絵に なる） */
   boat?: boolean;
+  /** しらべると イベント（events.ts の NPC_SCRIPTS）が おきる マス */
+  inspects?: { x: number; y: number; script: string }[];
+  /** ストーリーが すすむと 絵が かわる マス（ひらいた とびら など） */
+  tileSwaps?: { x: number; y: number; flag: StoryFlag; texture: string }[];
 }
 
 // 記号の意味は tiles.ts を参照
@@ -1150,8 +1154,8 @@ const town5: GameMap = {
     'T.....LQQQQQQQQL.....T',
     'T.....KKKKKKKKKK.....T',
     'T.....KKVKKKKVKK.....T',
-    'T.....KVKKKGKKVK.....T',
-    'T.........S=.........T',
+    'T.....KVKKJGKKVK.....T',
+    'T........S.=.........T',
     'T..........=.........T',
     'T.ooooo....=...bbbb..T',
     'T.ooooo....=...bbbb..T',
@@ -1165,7 +1169,16 @@ const town5: GameMap = {
   ],
   warps: [
     { x: 0, y: 11, to: 'route4', tx: 30, ty: 9, facing: 'left' },
-    { x: 11, y: 4, to: 'gym4', tx: 7, ty: 16, facing: 'up' },
+    {
+      x: 11,
+      y: 4,
+      to: 'gym4',
+      tx: 7,
+      ty: 16,
+      facing: 'up',
+      requires: 'openedCastle',
+      blockedLines: ['おおきな とびらは かたく\nとざされて いる。', '（とびらの ひだりの かべに\nなにかを はめる くぼみが\nある……）'],
+    },
     { x: 4, y: 9, to: 'center5', tx: 5, ty: 6, facing: 'up' },
     { x: 17, y: 9, to: 'shop5', tx: 4, ty: 5, facing: 'up' },
   ],
@@ -1189,7 +1202,12 @@ const town5: GameMap = {
       lines: ['どろぼうだんを やっつけて\nくれたのは おまえさんか！', 'おかげで まちに へいわが\nもどったわい。'],
     },
   ],
-  signs: [{ x: 10, y: 5, lines: ['いかずちじょう（タケモンジム）\nあるじ： ジムリーダー としお\n「さいきょうの タケモン としぶーの つかいて」'] }],
+  inspects: [{ x: 10, y: 4, script: 'castle-panel' }],
+  tileSwaps: [
+    { x: 10, y: 4, flag: 'openedCastle', texture: 'tile-badge-panel-full' },
+    { x: 11, y: 4, flag: 'openedCastle', texture: 'tile-castle-gate-open' },
+  ],
+  signs: [{ x: 9, y: 5, lines: ['いかずちじょう（タケモンジム）\nあるじ： ジムリーダー としお\n「さいきょうの タケモン としぶーの つかいて」'] }],
 };
 
 const gym4: GameMap = {
