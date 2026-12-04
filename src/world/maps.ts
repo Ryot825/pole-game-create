@@ -94,6 +94,10 @@ export interface GameMap {
   signs: SignDef[];
   /** ふねに のって すすむ マップ（主人公が ふねの 絵に なる） */
   boat?: boolean;
+  /** しらべると イベント（events.ts の NPC_SCRIPTS）が おきる マス */
+  inspects?: { x: number; y: number; script: string }[];
+  /** ストーリーが すすむと 絵が かわる マス（ひらいた とびら など） */
+  tileSwaps?: { x: number; y: number; flag: StoryFlag; texture: string }[];
 }
 
 // 記号の意味は tiles.ts を参照
@@ -1036,16 +1040,6 @@ const route4: GameMap = {
       lines: ['（trainers.ts のセリフを使う）'],
       trainer: 'route4-trainer2',
     },
-    {
-      id: 'route4-guard',
-      x: 27,
-      y: 9,
-      facing: 'left',
-      sprite: 'thief',
-      name: 'どろぼうだんの みはり',
-      lines: ['ここから さきは とおさないぜ！', 'ボスの めいれいだ。\nもんくが あるなら アジトの\nボスに いいな！ へっへっへ。'],
-      hideIf: 'beatThiefBoss',
-    },
   ],
   signs: [{ x: 2, y: 10, lines: ['4ばんどうろ', 'ひがし： いかずちシティ\nにし： しおさいタウン'] }],
 };
@@ -1095,7 +1089,7 @@ const hideout1: GameMap = {
     },
     {
       id: 'hideout-keyman',
-      x: 10,
+      x: 8,
       y: 2,
       facing: 'down',
       sprite: 'thief',
@@ -1157,11 +1151,11 @@ const town5: GameMap = {
   name: 'いかずちシティ',
   rows: [
     'TTTTTTTTTTTTTTTTTTTTTT',
-    'T......pppppppp......T',
-    'T......pppppppp......T',
-    'T......pppppppp......T',
-    'T......WOWWDWOW......T',
-    'T.........S=.........T',
+    'T.....LQQQQQQQQL.....T',
+    'T.....KKKKKKKKKK.....T',
+    'T.....KKVKKKKVKK.....T',
+    'T.....KVKKJGKKVK.....T',
+    'T........S.=.........T',
     'T..........=.........T',
     'T.ooooo....=...bbbb..T',
     'T.ooooo....=...bbbb..T',
@@ -1175,7 +1169,16 @@ const town5: GameMap = {
   ],
   warps: [
     { x: 0, y: 11, to: 'route4', tx: 30, ty: 9, facing: 'left' },
-    { x: 11, y: 4, to: 'gym4', tx: 5, ty: 12, facing: 'up' },
+    {
+      x: 11,
+      y: 4,
+      to: 'gym4',
+      tx: 7,
+      ty: 16,
+      facing: 'up',
+      requires: 'openedCastle',
+      blockedLines: ['おおきな とびらは かたく\nとざされて いる。', '（とびらの ひだりの かべに\nなにかを はめる くぼみが\nある……）'],
+    },
     { x: 4, y: 9, to: 'center5', tx: 5, ty: 6, facing: 'up' },
     { x: 17, y: 9, to: 'shop5', tx: 4, ty: 5, facing: 'up' },
   ],
@@ -1199,33 +1202,51 @@ const town5: GameMap = {
       lines: ['どろぼうだんを やっつけて\nくれたのは おまえさんか！', 'おかげで まちに へいわが\nもどったわい。'],
     },
   ],
-  signs: [{ x: 10, y: 5, lines: ['いかずちシティ タケモンジム\nジムリーダー： としお\n「さいきょうの タケモン としぶーの つかいて」'] }],
+  inspects: [{ x: 10, y: 4, script: 'castle-panel' }],
+  tileSwaps: [
+    { x: 10, y: 4, flag: 'openedCastle', texture: 'tile-badge-panel-full' },
+    { x: 11, y: 4, flag: 'openedCastle', texture: 'tile-castle-gate-open' },
+  ],
+  signs: [{ x: 9, y: 5, lines: ['いかずちじょう（タケモンジム）\nあるじ： ジムリーダー としお\n「さいきょうの タケモン としぶーの つかいて」'] }],
 };
 
 const gym4: GameMap = {
   id: 'gym4',
-  name: 'いかずちジム',
+  name: 'いかずちじょう',
   rows: [
-    'wwwwwwwwwww',
-    'wPfffffffPw',
-    'wfffffffffw',
-    'wfffffffffw',
-    'wfxxfffxxfw',
-    'wfffffffffw',
-    'wfffffffffw',
-    'wfffxfxfffw',
-    'wfffffffffw',
-    'wfffffffffw',
-    'wxxfffffxxw',
-    'wfffffffffw',
-    'wfffffffffw',
-    'wwwwwmwwwww',
+    'ZZZZZNZZZNZZZZZ',
+    'ZAXXXXXEXXXXXAZ',
+    'ZXXXXXXCXXXXXXZ',
+    'ZXXIXXXCXXXIXXZ',
+    'ZXXXXXXCXXXXXXZ',
+    'ZZZZZNXCXNZZZZZ',
+    'ZAXXXXXCXXXXXAZ',
+    'ZXXIXXXCXXXIXXZ',
+    'ZXXXXXXCXXXXXXZ',
+    'ZXXIXXXCXXXIXXZ',
+    'ZXXXXXXCXXXXXXZ',
+    'ZXXIXXXCXXXIXXZ',
+    'ZZZZZNXCXNZZZZZ',
+    'ZAXXXXXCXXXXXAZ',
+    'ZXXIXXXCXXXIXXZ',
+    'ZXXXXXXCXXXXXXZ',
+    'ZXXXXXXCXXXXXXZ',
+    'ZZZZZZZmZZZZZZZ',
   ],
-  warps: [{ x: 5, y: 13, to: 'town5', tx: 11, ty: 5, facing: 'down' }],
+  warps: [{ x: 7, y: 17, to: 'town5', tx: 11, ty: 5, facing: 'down' }],
   npcs: [
     {
-      id: 'gym4-leader',
+      id: 'gym4-guard',
       x: 5,
+      y: 15,
+      facing: 'right',
+      sprite: 'gymtrainer',
+      name: 'しろの もんばん',
+      lines: ['ようこそ いかずちじょうへ。', 'この しろの あるじ としおさまは\nこの ちほう さいきょうの\nトレーナー だ。', 'あかい じゅうたんの さき……\nたまざで まって おられる。\nこころして すすめ！'],
+    },
+    {
+      id: 'gym4-leader',
+      x: 7,
       y: 2,
       facing: 'down',
       sprite: 'leader',
@@ -1234,8 +1255,8 @@ const gym4: GameMap = {
     },
     {
       id: 'gym4-trainer1',
-      x: 8,
-      y: 9,
+      x: 10,
+      y: 10,
       facing: 'left',
       sprite: 'gymtrainer',
       name: 'ジムトレーナー ライ',
@@ -1244,8 +1265,8 @@ const gym4: GameMap = {
     },
     {
       id: 'gym4-trainer2',
-      x: 2,
-      y: 6,
+      x: 4,
+      y: 7,
       facing: 'right',
       sprite: 'gymtrainer',
       name: 'ジムトレーナー カミナ',

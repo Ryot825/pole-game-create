@@ -112,6 +112,27 @@ describe('歩いてたどり着けるか', () => {
       }
       for (const w of map.warps) expect(seen.has(`${w.x},${w.y}`), `出口 (${w.x},${w.y})`).toBe(true);
 
+      // その出口の 先から もどってきた ばあいを のぞいても、出口に たどりつける
+      // （例：アジトの かいだんに、ちかから もどらないと いけない、では こまる）
+      for (const w of map.warps) {
+        const others = Object.values(MAPS).flatMap((m) => m.warps.filter((v) => v.to === map.id && m.id !== w.to).map((v) => [v.tx, v.ty]));
+        if (others.length === 0) continue;
+        const seen2 = new Set(others.map(([x, y]) => `${x},${y}`));
+        const q2 = [...others];
+        while (q2.length) {
+          const [x, y] = q2.shift()!;
+          if (map.warps.some((v) => v.x === x && v.y === y)) continue;
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const k = `${x + dx},${y + dy}`;
+            if (!seen2.has(k) && ok(x + dx, y + dy)) {
+              seen2.add(k);
+              q2.push([x + dx, y + dy]);
+            }
+          }
+        }
+        expect(seen2.has(`${w.x},${w.y}`), `${w.to} への 出口 (${w.x},${w.y}) に ほかの 入口から いける`).toBe(true);
+      }
+
       // 話しかけられる：隣のマスか、カウンター越しのマスに立てる
       const talkable = (tx: number, ty: number) =>
         [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => {

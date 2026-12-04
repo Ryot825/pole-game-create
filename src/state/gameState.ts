@@ -46,7 +46,8 @@ export type StoryFlag =
   | 'beatIslandLeader' // うずしおじまの あらいそに 勝った（うずしおバッジ・4 つめ）
   | 'beatGym4Trainer1'
   | 'beatGym4Trainer2'
-  | 'beatGym4Leader'; // いかずちジムの としおに 勝った（いかずちバッジ・5 つめ・ゲームクリア）
+  | 'beatGym4Leader'
+  | 'openedCastle'; // いかずちじょうの としおに 勝った（いかずちバッジ・5 つめ・ゲームクリア）
 
 export const PARTY_MAX = 6;
 

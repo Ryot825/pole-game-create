@@ -50,6 +50,21 @@ export const TILES: Record<string, TileDef> = {
   // ふねで すすむ うみ（野生の タケモンが 出る）
   q: { texture: 'tile-water', blocking: false, encounter: true },
   d: { texture: 'tile-dock', blocking: false },
+  // いかずちじょう（としおの しろ）
+  Q: { texture: 'tile-castle-battlement', blocking: true },
+  K: { texture: 'tile-castle-wall', blocking: true },
+  V: { texture: 'tile-castle-window', blocking: true },
+  G: { texture: 'tile-castle-gate', blocking: false },
+  L: { texture: 'tile-castle-tower', blocking: true },
+  // バッジを 4 つ はめる かべ（しらべると イベント）
+  J: { texture: 'tile-badge-panel', blocking: true },
+  X: { texture: 'tile-castle-floor', blocking: false },
+  C: { texture: 'tile-carpet', blocking: false },
+  I: { texture: 'tile-pillar', blocking: true },
+  Z: { texture: 'tile-castle-inwall', blocking: true },
+  E: { texture: 'tile-throne', blocking: true },
+  N: { texture: 'tile-banner', blocking: true },
+  A: { texture: 'tile-torch', blocking: true },
   // かくし通路：かべに 見えるが とおれる
   Y: { texture: 'tile-cavewall', blocking: false },
 };

@@ -53,7 +53,7 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   town5: 'town3',
   center5: 'center',
   shop5: 'town3',
-  gym4: 'route2',
+  gym4: 'castle',
   sea: 'sea',
   island: 'town4',
   center6: 'center',
@@ -84,6 +84,7 @@ export class WorldScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Sprite;
   private grassOverlay!: Phaser.GameObjects.Image;
   private npcs: Npc[] = [];
+  private tileImages = new Map<string, Phaser.GameObjects.Image>();
   private tileX = 0;
   private tileY = 0;
   private facing: Direction = 'down';
@@ -119,11 +120,13 @@ export class WorldScene extends Phaser.Scene {
     const mapW = map.rows[0].length * TILE_SIZE;
     const mapH = map.rows.length * TILE_SIZE;
 
+    this.tileImages = new Map();
     map.rows.forEach((row, y) => {
       [...row].forEach((ch, x) => {
-        this.add.image(x * TILE_SIZE, y * TILE_SIZE, TILES[ch].texture).setOrigin(0);
+        this.tileImages.set(`${x},${y}`, this.add.image(x * TILE_SIZE, y * TILE_SIZE, TILES[ch].texture).setOrigin(0));
       });
     });
+    this.refreshTiles();
 
     for (const def of map.npcs) {
       // ストーリーの すすみぐあいで いたり いなかったり する（どろぼうだん など）
@@ -411,7 +414,7 @@ export class WorldScene extends Phaser.Scene {
 
   private battleTrainer(id: string): Promise<BattleResult> {
     const tr = TRAINERS[id];
-    return this.battle(trainerTeam(tr, gameState.starterLine).map((t) => createTakemon(t.species, t.level)), 'trainer', tr);
+    return this.battle(trainerTeam(tr, gameState.starterLine).map((t) => createTakemon(t.species, t.level)), 'trainer', tr, tr.music);
   }
 
   /** 目の前の人や看板を調べる */
@@ -446,8 +449,24 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
 
+    const spot = this.map.inspects?.find((s) => s.x === tx && s.y === ty);
+    if (spot && NPC_SCRIPTS[spot.script]) {
+      this.runEvent(() => NPC_SCRIPTS[spot.script](this.eventContext(), ''));
+      return;
+    }
+
     const sign = this.map.signs.find((s) => s.x === tx && s.y === ty);
     if (sign) this.runEvent(() => say(sign.lines));
+  }
+
+  /** ストーリーで かわる マスの 絵（ひらいた とびら など） */
+  private refreshTiles(): void {
+    for (const sw of this.map.tileSwaps ?? []) {
+      const img = this.tileImages.get(`${sw.x},${sw.y}`);
+      if (!img) continue;
+      const ch = tileAt(this.map, sw.x, sw.y)!;
+      img.setTexture(gameState.has(sw.flag) ? sw.texture : TILES[ch].texture);
+    }
   }
 
   /** イベントが終わるまで主人公を動かさない */
@@ -476,6 +495,10 @@ export class WorldScene extends Phaser.Scene {
         this.npcs = this.npcs.filter((o) => o !== n);
       },
       moveNpc: (id, path) => this.moveNpc(id, path),
+      refreshTiles: () => {
+        this.refreshTiles();
+        this.cameras.main.shake(500, 0.006);
+      },
       ending: () =>
         new Promise((resolve) => {
           this.warping = true;
