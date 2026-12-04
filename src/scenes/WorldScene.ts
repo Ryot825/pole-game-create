@@ -2,11 +2,11 @@ import Phaser from 'phaser';
 import { controls } from '../input/Controls';
 import { DIR_VECTORS, Direction } from '../input/direction';
 import { PAD_AREA_HEIGHT, TILE_SIZE, WORLD_ZOOM } from '../config/layout';
-import { GameMap, MAPS, MapId, NpcDef, START_POSITION, tileAt } from '../world/maps';
+import { GameMap, MAPS, MapId, NpcDef, npcPresent, START_POSITION, tileAt } from '../world/maps';
 import { isEncounterTile, TILES } from '../world/tiles';
 import { ask, dialog, say } from '../ui/dialog';
 import { SPECIES } from '../data/takemon';
-import { EventContext, NPC_SCRIPTS } from '../world/events';
+import { ENTER_SCRIPTS, EventContext, NPC_SCRIPTS } from '../world/events';
 import { gameState } from '../state/gameState';
 import type { StarterSceneData } from './StarterScene';
 import type { BattleSceneData } from './BattleScene';
@@ -47,6 +47,13 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   center4: 'center',
   shop4: 'town4',
   gym3: 'route2',
+  route4: 'route2',
+  hideout1: 'hideout',
+  hideout2: 'hideout',
+  town5: 'town3',
+  center5: 'center',
+  shop5: 'town3',
+  gym4: 'route2',
 };
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 
@@ -115,9 +122,10 @@ export class WorldScene extends Phaser.Scene {
     });
 
     for (const def of map.npcs) {
+      // ストーリーの すすみぐあいで いたり いなかったり する（どろぼうだん など）
+      if (!npcPresent(def, (f) => gameState.has(f))) continue;
       if (def.symbol) {
         // 姿の 見えている 野生の タケモン（倒すか つかまえると いなくなる）
-        if (gameState.has(def.symbol.flag)) continue;
         const [cx, cy] = center(def.x, def.y);
         const sprite = this.add.sprite(cx, cy + TILE_SIZE / 2, def.sprite).setOrigin(0.5, 1).setScale(0.75);
         this.tweens.add({ targets: sprite, scaleY: 0.7, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
@@ -163,6 +171,10 @@ export class WorldScene extends Phaser.Scene {
         await say([`${lost}えん なくして しまった……`]);
         await say(['タケモンを げんきに\nして おきましたよ！', 'むりは しないでね！'], 'かいふくセンターの おねえさん');
       });
+    } else {
+      // マップに はいった ときの イベント（どろぼうだんが あらわれる など）
+      const enter = ENTER_SCRIPTS[map.id];
+      if (enter) this.time.delayedCall(350, () => this.runEvent(() => enter(this.eventContext())));
     }
   }
 
@@ -453,6 +465,13 @@ export class WorldScene extends Phaser.Scene {
           this.scene.launch('StarterScene', data);
         }),
       battleTrainer: (id) => this.battleTrainer(id),
+      hideNpc: (id) => {
+        const n = this.npcs.find((o) => o.def.id === id);
+        if (!n) return;
+        n.sprite.destroy();
+        this.npcs = this.npcs.filter((o) => o !== n);
+      },
+      moveNpc: (id, path) => this.moveNpc(id, path),
       ending: () =>
         new Promise((resolve) => {
           this.warping = true;
@@ -463,6 +482,20 @@ export class WorldScene extends Phaser.Scene {
           });
         }),
     };
+  }
+
+  /** NPC を じゅんばんに 1 マスずつ あるかせる（イベント用） */
+  private async moveNpc(id: string, path: Direction[]): Promise<void> {
+    const n = this.npcs.find((o) => o.def.id === id);
+    if (!n) return;
+    for (const dir of path) {
+      n.x += DIR_VECTORS[dir].x;
+      n.y += DIR_VECTORS[dir].y;
+      setFacingTexture(n.sprite, n.def.sprite, dir);
+      const [cx, cy] = center(n.x, n.y);
+      await new Promise<void>((resolve) => this.tweens.add({ targets: n.sprite, x: cx, y: cy, duration: 160, onComplete: () => resolve() }));
+      this.sortDepth();
+    }
   }
 
   private isWalkable(x: number, y: number): boolean {

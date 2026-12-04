@@ -49,18 +49,21 @@ const list: SpeciesDef[] = [
     id: 'koromon', no: 3, name: 'ころもん', type: 'normal',
     base: { hp: 38, atk: 40, def: 38, spd: 50 }, catchRate: 255, baseExp: 40,
     learnset: [{ level: 1, move: 'tackle' }, { level: 3, move: 'growl' }, { level: 8, move: 'quick-attack' }, { level: 15, move: 'takenoko-attack' }],
+    evolvesTo: { species: 'gorumon', level: 20 },
     description: 'まるくて ちいさな タケモン。\nころころ ころがって いどうする。',
   },
   {
     id: 'happane', no: 4, name: 'はっぱね', type: 'grass',
     base: { hp: 40, atk: 45, def: 40, spd: 58 }, catchRate: 190, baseExp: 50,
     learnset: [{ level: 1, move: 'tackle' }, { level: 4, move: 'leaf-cutter' }, { level: 10, move: 'quick-attack' }, { level: 16, move: 'bamboo-spear' }],
+    evolvesTo: { species: 'oohappane', level: 22 },
     description: 'はっぱの はねで ふわりと とぶ。\nかぜの つよい ひは とおくまで とばされる。',
   },
   {
     id: 'shizukumo', no: 5, name: 'しずくも', type: 'water',
     base: { hp: 45, atk: 40, def: 50, spd: 45 }, catchRate: 190, baseExp: 50,
     learnset: [{ level: 1, move: 'water-gun' }, { level: 1, move: 'tail-whip' }, { level: 9, move: 'bubble' }, { level: 17, move: 'water-blade' }],
+    evolvesTo: { species: 'amagumon', level: 22 },
     description: 'しずくの かたちを した タケモン。\nあめの ひは とても げんき。',
   },
   {
@@ -74,6 +77,7 @@ const list: SpeciesDef[] = [
     id: 'piritake', no: 7, name: 'ぴりたけ', type: 'electric',
     base: { hp: 36, atk: 50, def: 36, spd: 72 }, catchRate: 60, baseExp: 70,
     learnset: [{ level: 1, move: 'thunder-shock' }, { level: 6, move: 'quick-attack' }, { level: 16, move: 'discharge' }],
+    evolvesTo: { species: 'inazumon', level: 24 },
     description: 'たけづつに でんきを ためる タケモン。\nさわると ぴりっと する。',
   },
   {
@@ -100,6 +104,7 @@ const list: SpeciesDef[] = [
     learnset: [
       { level: 1, move: 'tackle' }, { level: 1, move: 'leaf-cutter' }, { level: 1, move: 'harden' },
       { level: 14, move: 'bamboo-spear' }, { level: 19, move: 'takenoko-attack' }, { level: 24, move: 'bamboo-sweep' },
+      { level: 32, move: 'bamboo-storm' },
     ],
     description: 'りくもんが せいちょうした すがた。\nたけのこの かぶとと うでの ちからで いわも くだく。',
   },
@@ -109,6 +114,7 @@ const list: SpeciesDef[] = [
     learnset: [
       { level: 1, move: 'tackle' }, { level: 1, move: 'water-gun' }, { level: 1, move: 'quick-attack' },
       { level: 14, move: 'bubble' }, { level: 18, move: 'water-blade' }, { level: 24, move: 'bamboo-sweep' },
+      { level: 32, move: 'downpour' },
     ],
     description: 'りつもんが せいちょうした すがた。\nしずくの かんむりを かかげ たきを のぼるほど すばやい。',
   },
@@ -136,12 +142,14 @@ const list: SpeciesDef[] = [
     id: 'sumikko', no: 15, name: 'すみっこ', type: 'fire',
     base: { hp: 50, atk: 60, def: 54, spd: 52 }, catchRate: 120, baseExp: 72,
     learnset: [{ level: 1, move: 'ember' }, { level: 1, move: 'growl' }, { level: 10, move: 'harden' }, { level: 14, move: 'fire-fang' }, { level: 22, move: 'flamethrower' }],
+    evolvesTo: { species: 'sumigon', level: 25 },
     description: 'たけずみの かたまりの タケモン。\nおなかの ひびから あかい ひが みえる。',
   },
   {
     id: 'kawatake', no: 16, name: 'かわたけ', type: 'water',
     base: { hp: 55, atk: 52, def: 60, spd: 50 }, catchRate: 140, baseExp: 68,
     learnset: [{ level: 1, move: 'water-gun' }, { level: 1, move: 'tail-whip' }, { level: 12, move: 'bubble' }, { level: 18, move: 'water-blade' }],
+    evolvesTo: { species: 'takitake', level: 25 },
     description: 'かわべりの たけの タケモン。\nたけづつから みずを いきおいよく ふきだす。',
   },
   {
@@ -167,6 +175,36 @@ const list: SpeciesDef[] = [
       { level: 23, move: 'discharge' }, { level: 27, move: 'rt-breath' }, { level: 32, move: 'flamethrower' },
     ],
     description: 'どうくつの おくに かくれすむ\nなぞの ドラゴン。めったに\nすがたを みせない。',
+  },
+  {
+    id: 'gorumon', no: 20, name: 'ごろもん', type: 'normal',
+    base: { hp: 72, atk: 74, def: 68, spd: 64 }, catchRate: 90, baseExp: 140,
+    learnset: [{ level: 1, move: 'tackle' }, { level: 3, move: 'growl' }, { level: 8, move: 'quick-attack' }, { level: 15, move: 'takenoko-attack' }, { level: 28, move: 'bamboo-sweep' }],
+    description: 'ころもんが せいちょうした すがた。\nおおきな からだで ころがると\nいわも くだける。',
+  },
+  {
+    id: 'oohappane', no: 21, name: 'おおはっぱね', type: 'grass',
+    base: { hp: 66, atk: 74, def: 60, spd: 90 }, catchRate: 60, baseExp: 145,
+    learnset: [{ level: 1, move: 'tackle' }, { level: 4, move: 'leaf-cutter' }, { level: 10, move: 'quick-attack' }, { level: 16, move: 'bamboo-spear' }, { level: 30, move: 'bamboo-storm' }],
+    description: 'はっぱねが せいちょうした すがた。\nおおきな はねの ひとふりで\nつむじかぜを おこす。',
+  },
+  {
+    id: 'amagumon', no: 22, name: 'あまぐもん', type: 'water',
+    base: { hp: 78, atk: 60, def: 74, spd: 66 }, catchRate: 60, baseExp: 145,
+    learnset: [{ level: 1, move: 'water-gun' }, { level: 1, move: 'tail-whip' }, { level: 9, move: 'bubble' }, { level: 17, move: 'water-blade' }, { level: 25, move: 'harden' }, { level: 30, move: 'downpour' }],
+    description: 'しずくもが せいちょうした すがた。\nあまぐもの からだから\nめぐみの あめを ふらせる。',
+  },
+  {
+    id: 'sumigon', no: 23, name: 'すみごん', type: 'fire',
+    base: { hp: 74, atk: 86, def: 72, spd: 60 }, catchRate: 60, baseExp: 150,
+    learnset: [{ level: 1, move: 'ember' }, { level: 1, move: 'growl' }, { level: 10, move: 'harden' }, { level: 14, move: 'fire-fang' }, { level: 22, move: 'flamethrower' }],
+    description: 'すみっこが せいちょうした すがた。\nからだの ひびから もえる\nほのおは 1000ど いじょう。',
+  },
+  {
+    id: 'takitake', no: 24, name: 'たきたけ', type: 'water',
+    base: { hp: 78, atk: 76, def: 80, spd: 58 }, catchRate: 60, baseExp: 150,
+    learnset: [{ level: 1, move: 'water-gun' }, { level: 1, move: 'tail-whip' }, { level: 12, move: 'bubble' }, { level: 18, move: 'water-blade' }, { level: 30, move: 'downpour' }],
+    description: 'かわたけが せいちょうした すがた。\nあたまから たきのように\nみずを ふきあげる。',
   },
 ];
 

@@ -27,7 +27,20 @@ export type StoryFlag =
   | 'metRTDragon' // どうくつの RTドラゴンを 倒した・つかまえた
   | 'beatGym3Trainer1'
   | 'beatGym3Trainer2'
-  | 'beatGym3Leader'; // しおさいジムの あらなみに 勝った（しおさいバッジ・ゲームクリア）
+  | 'beatGym3Leader' // しおさいジムの あらなみに 勝った（しおさいバッジ）
+  | 'beatThief1' // しおさいタウンで タケモンどろぼうを おいはらった（つりびとの うみたけが ぬすまれた）
+  | 'beatRoute4Trainer1'
+  | 'beatRoute4Trainer2'
+  | 'beatHideoutGrunt1'
+  | 'beatHideoutGrunt2'
+  | 'beatHideoutGrunt3' // かぎばん
+  | 'gotHideoutKey' // カードキーを もらった
+  | 'beatHideoutGrunt4'
+  | 'beatThiefBoss' // ボス クロマルに 勝った（うみたけを とりもどした）
+  | 'returnedUmitake' // つりびとに うみたけを かえした
+  | 'beatGym4Trainer1'
+  | 'beatGym4Trainer2'
+  | 'beatGym4Leader'; // いかずちジムの あらしに 勝った（いかずちバッジ・ゲームクリア）
 
 export const PARTY_MAX = 6;
 

@@ -24,7 +24,14 @@ export type MapId =
   | 'town4'
   | 'center4'
   | 'shop4'
-  | 'gym3';
+  | 'gym3'
+  | 'route4'
+  | 'hideout1'
+  | 'hideout2'
+  | 'town5'
+  | 'center5'
+  | 'shop5'
+  | 'gym4';
 
 /** このマスに乗ると別のマップへ移動する */
 export interface Warp {
@@ -53,6 +60,18 @@ export interface NpcDef {
   trainer?: string;
   /** マップに 姿が 見えている 野生の タケモン（しらべると 勝負） */
   symbol?: { species: string; level: number; flag: StoryFlag };
+  /** この フラグが たって いる ときだけ いる */
+  showIf?: StoryFlag;
+  /** この フラグが たったら いなくなる */
+  hideIf?: StoryFlag;
+}
+
+/** いまの ストーリーで その NPC が マップに いるか */
+export function npcPresent(def: NpcDef, has: (f: StoryFlag) => boolean): boolean {
+  if (def.symbol && has(def.symbol.flag)) return false;
+  if (def.showIf && !has(def.showIf)) return false;
+  if (def.hideIf && has(def.hideIf)) return false;
+  return true;
 }
 
 export interface SignDef {
@@ -94,6 +113,11 @@ const TOWN3_GATE = [
   '「この さきは 3ばんどうろ。',
   'どうくつを ぬけた さきの\nうみべの まちへ つづいて いる。',
   'すみやきジムの あらごんに かって\nすみびバッジを もらってから いきな！」',
+];
+
+const TOWN4_GATE = [
+  '「この さきは 4ばんどうろ。',
+  'さいきん タケモンどろぼうが\nでるって うわさだよ。\nいまは いかない ほうが いい。」',
 ];
 
 const town1: GameMap = {
@@ -821,7 +845,7 @@ const cave: GameMap = {
       sprite: 'takemon-rtdragon',
       name: 'RTドラゴン',
       lines: ['グルルル……！'],
-      symbol: { species: 'rtdragon', level: 26, flag: 'metRTDragon' },
+      symbol: { species: 'rtdragon', level: 20, flag: 'metRTDragon' },
     },
   ],
   signs: [],
@@ -841,7 +865,7 @@ const town4: GameMap = {
     'T.ooooo.....=...gggg...T',
     'T.ooooo.....=...gggg...T',
     'T.WODOW.....=...WODW...T',
-    '======================.T',
+    '========================',
     'T.....................sT',
     'Tss..hhh.....ss.hhh..ssT',
     'Tss..hhh....sss.hhh.sssT',
@@ -856,8 +880,31 @@ const town4: GameMap = {
     { x: 12, y: 4, to: 'gym3', tx: 5, ty: 12, facing: 'up' },
     { x: 4, y: 8, to: 'center4', tx: 5, ty: 6, facing: 'up' },
     { x: 18, y: 8, to: 'shop4', tx: 4, ty: 5, facing: 'up' },
+    { x: 23, y: 9, to: 'route4', tx: 1, ty: 9, facing: 'right', requires: 'beatThief1', blockedLines: TOWN4_GATE },
   ],
   npcs: [
+    {
+      id: 'town4-thief',
+      x: 12,
+      y: 7,
+      facing: 'up',
+      sprite: 'thief',
+      name: 'タケモンどろぼう',
+      lines: ['へっへっへ……'],
+      showIf: 'beatGym3Leader',
+      hideIf: 'beatThief1',
+    },
+    {
+      id: 'town4-thief2',
+      x: 10,
+      y: 13,
+      facing: 'left',
+      sprite: 'thief',
+      name: 'タケモンどろぼう',
+      lines: ['へっへっへ……'],
+      showIf: 'beatGym3Leader',
+      hideIf: 'beatThief1',
+    },
     {
       id: 'town4-fisher',
       x: 9,
@@ -934,6 +981,274 @@ const gym3: GameMap = {
   signs: [],
 };
 
+/** しおさいタウン → いかずちシティ。とちゅうに どろぼうだんの アジト */
+const route4: GameMap = {
+  id: 'route4',
+  name: '4ばんどうろ',
+  rows: [
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'T...,,,,,,,...........,,,,.TTTTT',
+    'T...,,,,,,,.hhhhhhhh..,,,,.TTTTT',
+    'T.*.,,,,,,,.hhhhhhhh..,,,,.TTTTT',
+    'T...,,,,,,,.hhhhhhhh..,,,,.TTTTT',
+    'T...,,,,,,,.WOWWDWOW..,,,,.TTTTT',
+    'T...,,,,,,,.....=.....,,,,.TTTTT',
+    'T...,,,,,,,..*..=..........TTTTT',
+    'T...,,,,,,,.....=.........TT...T',
+    '================================',
+    'T.S.,,,,,,,.........,,,,,.TT...T',
+    'T,,,,,,,,,,..,,,,,,.,,,,,..TTTTT',
+    'T,,,,,,,,,,*.,,,,,,.,,,,,..TTTTT',
+    'T,,,,,,,,,,..,,,,,,.,,,,,..TTTTT',
+    'T,,,,,,,,,,..,,,,,,.,,,,,..TTTTT',
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  ],
+  warps: [
+    { x: 0, y: 9, to: 'town4', tx: 22, ty: 9, facing: 'left' },
+    { x: 31, y: 9, to: 'town5', tx: 1, ty: 11, facing: 'right' },
+    { x: 16, y: 5, to: 'hideout1', tx: 7, ty: 10, facing: 'up' },
+  ],
+  npcs: [
+    {
+      id: 'route4-trainer1',
+      x: 8,
+      y: 7,
+      facing: 'down',
+      sprite: 'boy',
+      name: 'たんけんしょうねん ハル',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'route4-trainer1',
+    },
+    {
+      id: 'route4-trainer2',
+      x: 21,
+      y: 11,
+      facing: 'up',
+      sprite: 'girl',
+      name: 'ピクニックガール サキ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'route4-trainer2',
+    },
+    {
+      id: 'route4-guard',
+      x: 27,
+      y: 9,
+      facing: 'left',
+      sprite: 'thief',
+      name: 'どろぼうだんの みはり',
+      lines: ['ここから さきは とおさないぜ！', 'ボスの めいれいだ。\nもんくが あるなら アジトの\nボスに いいな！ へっへっへ。'],
+      hideIf: 'beatThiefBoss',
+    },
+  ],
+  signs: [{ x: 2, y: 10, lines: ['4ばんどうろ', 'ひがし： いかずちシティ\nにし： しおさいタウン'] }],
+};
+
+/** どろぼうだんの アジト 1F。カードキーが ないと ちかへ おりられない */
+const hideout1: GameMap = {
+  id: 'hideout1',
+  name: 'どろぼうだんの アジト 1F',
+  rows: [
+    'wwwwwwwwwwwwwww',
+    'wxxffffkkkffmfw',
+    'wfffffffffffffw',
+    'wfkkkffffffkkkw',
+    'wfffffffffffffw',
+    'wfffffttfffffPw',
+    'wfffffttffffffw',
+    'wkkkffffffkkkfw',
+    'wfffffffffffffw',
+    'wPfffffffffffxw',
+    'wfffffffffffffw',
+    'wwwwwwwmwwwwwww',
+  ],
+  warps: [
+    { x: 7, y: 11, to: 'route4', tx: 16, ty: 6, facing: 'down' },
+    { x: 12, y: 1, to: 'hideout2', tx: 12, ty: 11, facing: 'left', requires: 'gotHideoutKey', blockedLines: ['ちかへの かいだんには\nシャッターが おりて いる。', '（カードキーが ひつようだ……）'] },
+  ],
+  npcs: [
+    {
+      id: 'hideout-grunt1',
+      x: 3,
+      y: 8,
+      facing: 'right',
+      sprite: 'thief',
+      name: 'どろぼうだんの したっぱ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'hideout-grunt1',
+    },
+    {
+      id: 'hideout-grunt2',
+      x: 12,
+      y: 6,
+      facing: 'left',
+      sprite: 'thief',
+      name: 'どろぼうだんの したっぱ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'hideout-grunt2',
+    },
+    {
+      id: 'hideout-keyman',
+      x: 10,
+      y: 2,
+      facing: 'down',
+      sprite: 'thief',
+      name: 'どろぼうだんの かぎばん',
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
+    },
+  ],
+  signs: [],
+};
+
+/** どろぼうだんの アジト B1F。おくに ボスが いる */
+const hideout2: GameMap = {
+  id: 'hideout2',
+  name: 'どろぼうだんの アジト B1F',
+  rows: [
+    'wwwwwwwwwwwwwww',
+    'wxxfffxwfffffkw',
+    'wfffffxwfffffkw',
+    'wfffffxwffkffkw',
+    'wffffffwffkfffw',
+    'wwwwfwwwffkfffw',
+    'wffffffffffkkfw',
+    'wfkkkkkkkfffffw',
+    'wffffffffffffkw',
+    'wfffffkkkkkfffw',
+    'wfPfffffffffffw',
+    'wffffffffffffmw',
+    'wwwwwwwwwwwwwww',
+  ],
+  warps: [{ x: 13, y: 11, to: 'hideout1', tx: 12, ty: 2, facing: 'down' }],
+  npcs: [
+    {
+      id: 'hideout-grunt4',
+      x: 2,
+      y: 6,
+      facing: 'right',
+      sprite: 'thief',
+      name: 'どろぼうだんの したっぱ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'hideout-grunt4',
+    },
+    {
+      id: 'thief-boss',
+      x: 3,
+      y: 2,
+      facing: 'down',
+      sprite: 'boss',
+      name: 'どろぼうだんの ボス クロマル',
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
+      hideIf: 'beatThiefBoss',
+    },
+  ],
+  signs: [],
+};
+
+/** 4 つめの ジムが ある まち */
+const town5: GameMap = {
+  id: 'town5',
+  name: 'いかずちシティ',
+  rows: [
+    'TTTTTTTTTTTTTTTTTTTTTT',
+    'T......pppppppp......T',
+    'T......pppppppp......T',
+    'T......pppppppp......T',
+    'T......WOWWDWOW......T',
+    'T.........S=.........T',
+    'T..........=.........T',
+    'T.ooooo....=...bbbb..T',
+    'T.ooooo....=...bbbb..T',
+    'T.WODOW....=...WODW..T',
+    'T...=......=.....=...T',
+    '=====================T',
+    'T....*...............T',
+    'T..hhh..........hhh..T',
+    'T..WOW....*.....WOW..T',
+    'TTTTTTTTTTTTTTTTTTTTTT',
+  ],
+  warps: [
+    { x: 0, y: 11, to: 'route4', tx: 30, ty: 9, facing: 'left' },
+    { x: 11, y: 4, to: 'gym4', tx: 5, ty: 12, facing: 'up' },
+    { x: 4, y: 9, to: 'center5', tx: 5, ty: 6, facing: 'up' },
+    { x: 17, y: 9, to: 'shop5', tx: 4, ty: 5, facing: 'up' },
+  ],
+  npcs: [
+    {
+      id: 'town5-boy',
+      x: 8,
+      y: 12,
+      facing: 'down',
+      sprite: 'boy',
+      name: 'おとこのこ',
+      lines: ['ジムリーダーの あらしさんは\nでんきタイプの つかいてだよ！', 'でも あいての にがてな\nタケモンも つれて いるんだって。'],
+    },
+    {
+      id: 'town5-oldman',
+      x: 15,
+      y: 12,
+      facing: 'left',
+      sprite: 'oldman',
+      name: 'おじいさん',
+      lines: ['どろぼうだんを やっつけて\nくれたのは おまえさんか！', 'おかげで まちに へいわが\nもどったわい。'],
+    },
+  ],
+  signs: [{ x: 10, y: 5, lines: ['いかずちシティ タケモンジム\nジムリーダー： あらし\n「そらを さく いかずちの ように」'] }],
+};
+
+const gym4: GameMap = {
+  id: 'gym4',
+  name: 'いかずちジム',
+  rows: [
+    'wwwwwwwwwww',
+    'wPfffffffPw',
+    'wfffffffffw',
+    'wfffffffffw',
+    'wfxxfffxxfw',
+    'wfffffffffw',
+    'wfffffffffw',
+    'wfffxfxfffw',
+    'wfffffffffw',
+    'wfffffffffw',
+    'wxxfffffxxw',
+    'wfffffffffw',
+    'wfffffffffw',
+    'wwwwwmwwwww',
+  ],
+  warps: [{ x: 5, y: 13, to: 'town5', tx: 11, ty: 5, facing: 'down' }],
+  npcs: [
+    {
+      id: 'gym4-leader',
+      x: 5,
+      y: 2,
+      facing: 'down',
+      sprite: 'leader',
+      name: 'ジムリーダー あらし',
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
+    },
+    {
+      id: 'gym4-trainer1',
+      x: 8,
+      y: 9,
+      facing: 'left',
+      sprite: 'gymtrainer',
+      name: 'ジムトレーナー ライ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'gym4-trainer1',
+    },
+    {
+      id: 'gym4-trainer2',
+      x: 2,
+      y: 6,
+      facing: 'right',
+      sprite: 'gymtrainer',
+      name: 'ジムトレーナー カミナ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'gym4-trainer2',
+    },
+  ],
+  signs: [],
+};
+
 export const MAPS: Record<MapId, GameMap> = {
   town1,
   home,
@@ -958,6 +1273,13 @@ export const MAPS: Record<MapId, GameMap> = {
   center4: makeCenter('center4', 'town4', 4, 8),
   shop4: makeShop('shop4', 'town4', 18, 8),
   gym3,
+  route4,
+  hideout1,
+  hideout2,
+  town5,
+  center5: makeCenter('center5', 'town5', 4, 9),
+  shop5: makeShop('shop5', 'town5', 17, 9),
+  gym4,
 };
 
 /** ゲーム開始地点：自分の家 */
