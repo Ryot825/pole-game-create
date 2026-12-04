@@ -166,3 +166,22 @@ describe('v1.4 からの ひきつぎ', () => {
     expect(r.state.has('gotBoat')).toBe(true);
   });
 });
+
+describe('バッジの なおし', () => {
+  beforeEach(() => newGame());
+
+  it('あらごんに かったのに すみびバッジが ない セーブは、よみこむと バッジが もどる', () => {
+    gameState.receiveStarter('rikumon');
+    ['beatGymLeader1', 'beatGym2Leader', 'beatGym3Leader'].forEach((f) => gameState.set(f as never));
+    gameState.badges.push('しおさいバッジ', 'たけのこバッジ');
+    const r = fromSaveData(JSON.parse(JSON.stringify(toSaveData(gameState, POS, 0))))!;
+    expect(r.state.badges).toEqual(['たけのこバッジ', 'すみびバッジ', 'しおさいバッジ']);
+  });
+
+  it('おなじ バッジは ふえない', () => {
+    gameState.set('beatGymLeader1');
+    gameState.badges.push('たけのこバッジ', 'たけのこバッジ');
+    gameState.syncBadges();
+    expect(gameState.badges).toEqual(['たけのこバッジ']);
+  });
+});

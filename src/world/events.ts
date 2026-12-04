@@ -21,6 +21,8 @@ export interface EventContext {
   moveNpc(id: string, path: Direction[]): Promise<void>;
   /** ストーリーで かわる マスの 絵を かきなおす（ひらいた とびら など） */
   refreshTiles(): void;
+  /** いまの じょうたいを セーブする（バッジを もらった すぐ あと など） */
+  save(): void;
 }
 
 /** いかずちじょうの かべに はめる 4 つの バッジ */
@@ -180,7 +182,8 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
         speaker,
       );
       if ((await ctx.battleTrainer('gym-leader-1')) !== 'win') return;
-      gameState.badges.push('たけのこバッジ');
+      gameState.giveBadge('たけのこバッジ');
+      ctx.save();
       await say(['きみの ような トレーナーに\nであえて うれしいぞ！', 'これは おれに かった あかし……\nたけのこバッジだ！'], speaker);
       await say([`${PLAYER_NAME}は\nたけのこバッジを もらった！`]);
       await say(
@@ -214,7 +217,8 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       }
       await say(['いくぞ！ もえあがれ！'], speaker);
       if ((await ctx.battleTrainer('gym2-leader')) !== 'win') return;
-      gameState.badges.push('すみびバッジ');
+      gameState.giveBadge('すみびバッジ');
+      ctx.save();
       await say(['ふっ……まけたよ。\nおまえと タケモンの きずな、\nほんものだ！', 'これが おれに かった あかし……\nすみびバッジだ！'], speaker);
       await say([`${PLAYER_NAME}は\nすみびバッジを もらった！`]);
       await say(
@@ -249,7 +253,8 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       }
       await say(['いくよ！ あらなみに のまれるな！'], speaker);
       if ((await ctx.battleTrainer('gym3-leader')) !== 'win') return;
-      gameState.badges.push('しおさいバッジ');
+      gameState.giveBadge('しおさいバッジ');
+      ctx.save();
       await say(['まいった まいった！\nあんたと タケモンの なみ、\nあたしより たかかったよ！', 'これが あたしに かった あかし……\nしおさいバッジさ！'], speaker);
       await say([`${PLAYER_NAME}は\nしおさいバッジを もらった！`]);
       await say(['バッジ 3 つ……\nあんたは もう いちにんまえの\nタケモントレーナーだ！', '……ん？ なんだか まちの ほうが\nさわがしいね……'], speaker);
@@ -340,7 +345,8 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       }
       await say(['いくよ！ うずに のまれな！'], speaker);
       if ((await ctx.battleTrainer('islandgym-leader')) !== 'win') return;
-      gameState.badges.push('うずしおバッジ');
+      gameState.giveBadge('うずしおバッジ');
+      ctx.save();
       await say(['あんたの なみは あたいの\nうずより つよかったよ！', 'これが あたいに かった あかし……\nうずしおバッジさ！'], speaker);
       await say([`${PLAYER_NAME}は\nうずしおバッジを もらった！`]);
       await say(['バッジ 4 つ！ さいごは\nいかずちシティの としおだね。', '4ばんどうろの ひがしだよ。\nあたいの ぶんまで がんばりな！'], speaker);
@@ -400,7 +406,8 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       }
       await say(['いくぞ！ さいきょうの ちから\nみせて やる！'], speaker);
       if ((await ctx.battleTrainer('gym4-leader')) !== 'win') return;
-      gameState.badges.push('いかずちバッジ');
+      gameState.giveBadge('いかずちバッジ');
+      ctx.save();
       await say(['……まいった。\nとしぶーが まけるとは……\nきみこそ さいきょうだ！', 'これが おれに かった あかし……\nいかずちバッジだ！'], speaker);
       await say([`${PLAYER_NAME}は\nいかずちバッジを もらった！`]);
       await say(['バッジ 5 つ……\nどろぼうだんまで たおした きみは\nほんものの タケモンマスターだ！', 'これからも タケモンと いっしょに\nどこまでも すすめ！'], speaker);

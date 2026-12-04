@@ -495,6 +495,7 @@ export class WorldScene extends Phaser.Scene {
         this.npcs = this.npcs.filter((o) => o !== n);
       },
       moveNpc: (id, path) => this.moveNpc(id, path),
+      save: () => this.autoSave(),
       refreshTiles: () => {
         this.refreshTiles();
         this.cameras.main.shake(500, 0.006);
