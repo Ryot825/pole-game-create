@@ -47,6 +47,8 @@ export const TILES: Record<string, TileDef> = {
   u: { texture: 'tile-cavefloor', blocking: false },
   v: { texture: 'tile-caverough', blocking: false, encounter: true },
   U: { texture: 'tile-cavewall', blocking: true },
+  // かくし通路：かべに 見えるが とおれる
+  Y: { texture: 'tile-cavewall', blocking: false },
 };
 
 /** 野生の タケモンが 出る マスか */

@@ -3,6 +3,7 @@ import { NPC_SCRIPTS } from '../src/world/events';
 import { gameState, newGame } from '../src/state/gameState';
 import { dialog } from '../src/ui/dialog';
 import { MAPS } from '../src/world/maps';
+import { TILES } from '../src/world/tiles';
 import type { EventContext } from '../src/world/events';
 
 function ctxOf(over: Partial<EventContext> = {}): EventContext {
@@ -110,13 +111,37 @@ describe('ストーリーのイベント', () => {
   });
 
   it('どうくつに RTドラゴンが シンボルエンカウントで かくれて いる', () => {
-    const rt = MAPS.cave.npcs.find((n) => n.symbol?.species === 'rtdragon')!;
+    const map = MAPS.cave;
+    const rt = map.npcs.find((n) => n.symbol?.species === 'rtdragon')!;
     expect(rt.symbol).toEqual({ species: 'rtdragon', level: 26, flag: 'metRTDragon' });
-    // どうくつの みちの どこからも 画面（よこ ±6・たて ±7）に うつらない
-    const rows = MAPS.cave.rows;
-    const main = [[1, 10], [5, 3], [12, 3], [20, 3], [20, 8], [24, 8], [27, 8], [27, 4], [28, 4]];
-    for (const [x, y] of main) expect(Math.abs(rt.x - x) > 6 || Math.abs(rt.y - y) > 7, `(${x},${y})`).toBe(true);
-    expect(rows[rt.y][rt.x]).toBe('u');
+    // ふつうの ゆかの どこに たっても、RTドラゴンの へやは 画面（よこ ±6・たて ±7）に うつらない
+    map.rows.forEach((r, y) => [...r].forEach((ch, x) => {
+      if (ch !== 'u' && ch !== 'v') return;
+      if (y >= 18) return; // かくし べやの なか
+      expect(Math.abs(rt.x - x) > 6 || y + 7 < 18, `(${x},${y}) から 見える`).toBe(true);
+    }));
+  });
+
+  it('RTドラゴンへは 見た目が かべの かくし通路を とおらないと いけない', () => {
+    const map = MAPS.cave;
+    const rt = map.npcs.find((n) => n.symbol?.species === 'rtdragon')!;
+    const reach = (allowSecret: boolean) => {
+      const seen = new Set(['1,10']);
+      const q = [[1, 10]];
+      while (q.length) {
+        const [x, y] = q.shift()!;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = x + dx, ny = y + dy, ch = map.rows[ny]?.[nx];
+          if (!ch || seen.has(`${nx},${ny}`)) continue;
+          if (ch === 'Y' ? !allowSecret : TILES[ch].blocking) continue;
+          seen.add(`${nx},${ny}`); q.push([nx, ny]);
+        }
+      }
+      return seen.has(`${rt.x},${rt.y - 1}`);
+    };
+    expect(reach(false)).toBe(false);
+    expect(reach(true)).toBe(true);
+    expect(TILES.Y.texture).toBe(TILES.U.texture);
   });
 
   it('ジムリーダーに まけたら バッジは もらえない', async () => {
