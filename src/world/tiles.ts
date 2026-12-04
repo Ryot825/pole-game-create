@@ -5,6 +5,8 @@ export interface TileDef {
   blocking: boolean;
   /** 野生のタケモンが出る草むら */
   tallGrass?: boolean;
+  /** 草むら いがいで 野生の タケモンが 出る（どうくつの ごつごつした ゆか） */
+  encounter?: boolean;
   /** カウンター：向こう側の人と話せる */
   counter?: boolean;
 }
@@ -38,4 +40,16 @@ export const TILES: Record<string, TileDef> = {
   t: { texture: 'tile-table', blocking: true },
   x: { texture: 'tile-machine', blocking: true },
   P: { texture: 'tile-plant', blocking: true },
+  // うみべ・どうくつ
+  s: { texture: 'tile-sand', blocking: false },
+  R: { texture: 'tile-rock', blocking: true },
+  H: { texture: 'tile-cavemouth', blocking: false },
+  u: { texture: 'tile-cavefloor', blocking: false },
+  v: { texture: 'tile-caverough', blocking: false, encounter: true },
+  U: { texture: 'tile-cavewall', blocking: true },
 };
+
+/** 野生の タケモンが 出る マスか */
+export function isEncounterTile(ch: string | undefined): boolean {
+  return ch !== undefined && (TILES[ch]?.tallGrass === true || TILES[ch]?.encounter === true);
+}

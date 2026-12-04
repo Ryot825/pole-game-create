@@ -8,10 +8,10 @@ import { FONT_FAMILY, PAD_AREA_HEIGHT } from '../config/layout';
 const CREDITS = [
   'タケモン',
   '',
-  `${PLAYER_NAME}は あらぞうと あらごん、`,
-  '2 人の ジムリーダーに かち',
-  'たけのこバッジと すみびバッジを',
-  'てに いれた！',
+  `${PLAYER_NAME}は あらぞう・あらごん・あらなみ、`,
+  '3 人の ジムリーダーに かち',
+  'たけのこバッジ・すみびバッジ・',
+  'しおさいバッジを てに いれた！',
   '',
   'たけりょう村から はじまった',
   'ちいさな ぼうけんは',
@@ -29,10 +29,13 @@ const CREDITS = [
   'いなずもん  たけキング',
   'キングりょう  コタロー',
   'すみっこ  かわたけ',
+  'もぐたけ  うみたけ',
+  '？？？',
   '',
   '― ジムリーダー ―',
   'あらぞう（たけのこジム）',
   'あらごん（すみやきジム）',
+  'あらなみ（しおさいジム）',
   '',
   '',
   'おわり',
@@ -40,7 +43,7 @@ const CREDITS = [
   'プレイしてくれて ありがとう！',
 ];
 
-/** 2 つめの バッジ（すみびバッジ）を もらったあとの エンディング */
+/** 3 つめの バッジ（しおさいバッジ）を もらったあとの エンディング */
 export class EndingScene extends Phaser.Scene {
   private canLeave = false;
   private leaving = false;
@@ -79,7 +82,7 @@ export class EndingScene extends Phaser.Scene {
       .setResolution(2);
 
     this.add
-      .text(width / 2, 138, gameState.badges.map((b) => `★${b}`).join('  '), { fontFamily: FONT_FAMILY, fontSize: '26px', color: '#ffe066' })
+      .text(width / 2, 138, gameState.badges.map((b) => `★${b}`).join('  '), { fontFamily: FONT_FAMILY, fontSize: gameState.badges.length > 2 ? '21px' : '26px', color: '#ffe066' })
       .setOrigin(0.5)
       .setResolution(2);
 

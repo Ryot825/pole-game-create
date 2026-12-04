@@ -3,7 +3,7 @@ import { controls } from '../input/Controls';
 import { DIR_VECTORS, Direction } from '../input/direction';
 import { PAD_AREA_HEIGHT, TILE_SIZE, WORLD_ZOOM } from '../config/layout';
 import { GameMap, MAPS, MapId, NpcDef, START_POSITION, tileAt } from '../world/maps';
-import { TILES } from '../world/tiles';
+import { isEncounterTile, TILES } from '../world/tiles';
 import { ask, dialog, say } from '../ui/dialog';
 import { SPECIES } from '../data/takemon';
 import { EventContext, NPC_SCRIPTS } from '../world/events';
@@ -41,6 +41,12 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   center3: 'center',
   shop3: 'town3',
   gym2: 'route2',
+  route3: 'route',
+  cave: 'cave',
+  town4: 'town4',
+  center4: 'center',
+  shop4: 'town4',
+  gym3: 'route2',
 };
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
 
@@ -245,7 +251,7 @@ export class WorldScene extends Phaser.Scene {
 
     // 草むらで野生のタケモンが出る
     const ch = tileAt(this.map, this.tileX, this.tileY);
-    if (ch && TILES[ch].tallGrass && gameState.canFight) {
+    if (isEncounterTile(ch) && gameState.canFight) {
       const found = rollEncounter(this.map.id, Math.random, gameState.has('beatGymLeader1'));
       if (found) this.startBattle(createTakemon(found.species, found.level));
     }
@@ -270,7 +276,7 @@ export class WorldScene extends Phaser.Scene {
     );
   }
 
-  /** マップに いる 野生の タケモン（キングりょう）を しらべた */
+  /** マップに いる 野生の タケモン（キングりょう・コタロー・RTドラゴン）を しらべた */
   private async symbolEncounter(n: Npc): Promise<void> {
     const sym = n.def.symbol!;
     const name = SPECIES[sym.species].name;
@@ -284,7 +290,8 @@ export class WorldScene extends Phaser.Scene {
     await new Promise<void>((resolve) =>
       this.tweens.add({ targets: n.sprite, x: '+=2', duration: 50, yoyo: true, repeat: 5, onComplete: () => resolve() }),
     );
-    await say(['ビリリリッ……！！', `${name}が おそいかかって きた！`]);
+    // なきごえは マップに かいた セリフ（キングりょう：ビリリッ、コタロー：ピュルル、RTドラゴン：グルルル）
+    await say([n.def.lines[0] ?? '……！！', `${name}が おそいかかって きた！`]);
     const result = await this.battle([createTakemon(sym.species, sym.level)], 'wild', undefined, 'trainer');
     if (result === 'win' || result === 'caught') {
       gameState.set(sym.flag);

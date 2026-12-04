@@ -27,6 +27,22 @@ export const ENCOUNTERS: Partial<Record<MapId, EncounterSlot[]>> = {
     { species: 'hinotake', weight: 15, minLevel: 12, maxLevel: 15 },
     { species: 'piritake', weight: 15, minLevel: 13, maxLevel: 16 },
   ],
+  route3: [
+    { species: 'happane', weight: 20, minLevel: 18, maxLevel: 21 },
+    { species: 'sumikko', weight: 15, minLevel: 18, maxLevel: 21 },
+    { species: 'kawatake', weight: 15, minLevel: 18, maxLevel: 21 },
+    { species: 'piritake', weight: 15, minLevel: 19, maxLevel: 22 },
+    { species: 'hinotake', weight: 15, minLevel: 18, maxLevel: 21 },
+    { species: 'mogutake', weight: 10, minLevel: 19, maxLevel: 21 },
+    { species: 'inazumon', weight: 10, minLevel: 20, maxLevel: 22 },
+  ],
+  cave: [
+    { species: 'mogutake', weight: 40, minLevel: 20, maxLevel: 23 },
+    { species: 'koromon', weight: 20, minLevel: 20, maxLevel: 22 },
+    { species: 'umitake', weight: 20, minLevel: 21, maxLevel: 23 },
+    { species: 'piritake', weight: 10, minLevel: 21, maxLevel: 23 },
+    { species: 'kawatake', weight: 10, minLevel: 21, maxLevel: 23 },
+  ],
 };
 
 /** ジムリーダーに 1 回勝ったあと（つよい タケモンが出る） */

@@ -19,7 +19,15 @@ export type StoryFlag =
   | 'metKotarou' // いずみの コタローを 倒した・つかまえた
   | 'beatGym2Trainer1'
   | 'beatGym2Trainer2'
-  | 'beatGym2Leader'; // すみやきジムの あらごんに 勝った（すみびバッジ・ゲームクリア）
+  | 'beatGym2Leader' // すみやきジムの あらごんに 勝った（すみびバッジ）
+  | 'beatRoute3Trainer1'
+  | 'beatRoute3Trainer2'
+  | 'beatRoute3Trainer3'
+  | 'beatCaveTrainer1'
+  | 'metRTDragon' // どうくつの RTドラゴンを 倒した・つかまえた
+  | 'beatGym3Trainer1'
+  | 'beatGym3Trainer2'
+  | 'beatGym3Leader'; // しおさいジムの あらなみに 勝った（しおさいバッジ・ゲームクリア）
 
 export const PARTY_MAX = 6;
 

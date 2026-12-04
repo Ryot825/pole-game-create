@@ -144,6 +144,30 @@ const list: SpeciesDef[] = [
     learnset: [{ level: 1, move: 'water-gun' }, { level: 1, move: 'tail-whip' }, { level: 12, move: 'bubble' }, { level: 18, move: 'water-blade' }],
     description: 'かわべりの たけの タケモン。\nたけづつから みずを いきおいよく ふきだす。',
   },
+  {
+    id: 'mogutake', no: 17, name: 'もぐたけ', type: 'normal',
+    base: { hp: 58, atk: 62, def: 66, spd: 40 }, catchRate: 150, baseExp: 75,
+    learnset: [{ level: 1, move: 'tackle' }, { level: 1, move: 'harden' }, { level: 14, move: 'takenoko-attack' }, { level: 26, move: 'bamboo-sweep' }],
+    description: 'どうくつに すむ もぐらの タケモン。\nあたまの たけのこで いわを ほる。',
+  },
+  {
+    id: 'umitake', no: 18, name: 'うみたけ', type: 'water',
+    base: { hp: 60, atk: 64, def: 62, spd: 62 }, catchRate: 120, baseExp: 85,
+    learnset: [
+      { level: 1, move: 'water-gun' }, { level: 1, move: 'tail-whip' }, { level: 12, move: 'bubble' },
+      { level: 18, move: 'quick-attack' }, { level: 22, move: 'water-blade' },
+    ],
+    description: 'うみべの いわばに すむ タケモン。\nかいがらの ぼうしで しおかぜを ふせぐ。',
+  },
+  {
+    id: 'rtdragon', no: 19, name: 'RTドラゴン', type: 'normal',
+    base: { hp: 82, atk: 86, def: 74, spd: 80 }, catchRate: 110, baseExp: 220,
+    learnset: [
+      { level: 1, move: 'quick-attack' }, { level: 1, move: 'thunder-shock' }, { level: 18, move: 'fire-fang' },
+      { level: 23, move: 'discharge' }, { level: 27, move: 'rt-breath' }, { level: 32, move: 'flamethrower' },
+    ],
+    description: 'どうくつの おくに かくれすむ\nなぞの ドラゴン。めったに\nすがたを みせない。',
+  },
 ];
 
 export const SPECIES: Record<string, SpeciesDef> = Object.fromEntries(list.map((s) => [s.id, s]));

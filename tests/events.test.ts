@@ -77,13 +77,46 @@ describe('ストーリーのイベント', () => {
     expect(fought).toHaveLength(1);
   });
 
-  it('あらごんに かつと すみびバッジで エンディング', async () => {
+  it('あらごんに かつと すみびバッジ（まだ エンディングでは ない）', async () => {
     gameState.receiveStarter('ritsumon');
     gameState.badges.push('たけのこバッジ');
     let ended = 0;
     await NPC_SCRIPTS['gym2-leader'](ctxOf({ ending: async () => void ended++ }), 'あらごん');
     expect(gameState.badges).toEqual(['たけのこバッジ', 'すみびバッジ']);
+    expect(ended).toBe(0);
+  });
+
+  it('あらなみに かつと しおさいバッジで エンディング', async () => {
+    gameState.receiveStarter('rikumon');
+    gameState.badges.push('たけのこバッジ', 'すみびバッジ');
+    let ended = 0;
+    await NPC_SCRIPTS['gym3-leader'](ctxOf({ ending: async () => void ended++ }), 'あらなみ');
+    expect(gameState.badges).toEqual(['たけのこバッジ', 'すみびバッジ', 'しおさいバッジ']);
     expect(ended).toBe(1);
+  });
+
+  it('あらなみに まけたら バッジも エンディングも なし', async () => {
+    gameState.receiveStarter('rikumon');
+    let ended = 0;
+    await NPC_SCRIPTS['gym3-leader'](ctxOf({ battleTrainer: async () => 'lose', ending: async () => void ended++ }), 'あらなみ');
+    expect(gameState.badges).toEqual([]);
+    expect(ended).toBe(0);
+  });
+
+  it('すみやきタウンの ひがしは すみびバッジを もらうまで 通れない', () => {
+    const exit = MAPS.town3.warps.find((w) => w.to === 'route3')!;
+    expect(exit.requires).toBe('beatGym2Leader');
+    expect(exit.blockedLines?.length).toBeGreaterThan(0);
+  });
+
+  it('どうくつに RTドラゴンが シンボルエンカウントで かくれて いる', () => {
+    const rt = MAPS.cave.npcs.find((n) => n.symbol?.species === 'rtdragon')!;
+    expect(rt.symbol).toEqual({ species: 'rtdragon', level: 26, flag: 'metRTDragon' });
+    // どうくつの みちの どこからも 画面（よこ ±6・たて ±7）に うつらない
+    const rows = MAPS.cave.rows;
+    const main = [[1, 10], [5, 3], [12, 3], [20, 3], [20, 8], [24, 8], [27, 8], [27, 4], [28, 4]];
+    for (const [x, y] of main) expect(Math.abs(rt.x - x) > 6 || Math.abs(rt.y - y) > 7, `(${x},${y})`).toBe(true);
+    expect(rows[rt.y][rt.x]).toBe('u');
   });
 
   it('ジムリーダーに まけたら バッジは もらえない', async () => {

@@ -75,6 +75,8 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
   'shop2-clerk': (_ctx, speaker) => shop(['takeball', 'potion', 'super-potion'], speaker),
   'shop3-clerk': (_ctx, speaker) => shop(['takeball', 'good-ball', 'potion', 'super-potion'], speaker),
   'center3-nurse': (_ctx, speaker) => nurse('center3', speaker),
+  'shop4-clerk': (_ctx, speaker) => shop(['takeball', 'good-ball', 'potion', 'super-potion'], speaker),
+  'center4-nurse': (_ctx, speaker) => nurse('center4', speaker),
   'center1-nurse': (_ctx, speaker) => nurse('center1', speaker),
   'center2-nurse': (_ctx, speaker) => nurse('center2', speaker),
 
@@ -193,11 +195,46 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       gameState.badges.push('すみびバッジ');
       await say(['ふっ……まけたよ。\nおまえと タケモンの きずな、\nほんものだ！', 'これが おれに かった あかし……\nすみびバッジだ！'], speaker);
       await say([`${PLAYER_NAME}は\nすみびバッジを もらった！`]);
-      await say(['バッジ 2 つ……\nりっぱな タケモントレーナーだ！', 'これからも タケモンと いっしょに\nもっと もっと つよく なれよ！'], speaker);
+      await say(
+        [
+          'まちの ひがしから 3ばんどうろへ\nでられるように して おいた。',
+          'くさむらと どうくつを ぬけると\nうみべの しおさいタウンだ。',
+          'そこの ジムリーダー あらなみは\nおれより さらに つよいぞ！',
+        ],
+        speaker,
+      );
+      await say(['（すみやきタウンの ひがしの\nみちを とおれるように なった！）']);
+      return;
+    }
+    await say(['ひがしの 3ばんどうろを ぬけて\nしおさいタウンへ いけ！', 'あらなみは つよいぞ！\nかまどの ひの ように\nあつく たたかって こい！'], speaker);
+  },
+
+  async 'gym3-leader'(ctx, speaker) {
+    if (!gameState.has('beatGym3Leader')) {
+      const ready = await ask(
+        [
+          `ざぶーん！ よく きたね、${PLAYER_NAME}！\nあらごんから きいてるよ。`,
+          'あたしは しおさいジムの リーダー\nあらなみ！',
+          'うみは なんでも のみこむのさ。\nあたしの チームには\nあんたの にがてな タケモンも いるよ！',
+          'じゅんびは いいかい？',
+        ],
+        ['はい', 'いいえ'],
+        speaker,
+      );
+      if (ready !== 0) {
+        await say(['かいふくセンターで\nなみが しずまるまで\nやすんで おいで！'], speaker);
+        return;
+      }
+      await say(['いくよ！ あらなみに のまれるな！'], speaker);
+      if ((await ctx.battleTrainer('gym3-leader')) !== 'win') return;
+      gameState.badges.push('しおさいバッジ');
+      await say(['まいった まいった！\nあんたと タケモンの なみ、\nあたしより たかかったよ！', 'これが あたしに かった あかし……\nしおさいバッジさ！'], speaker);
+      await say([`${PLAYER_NAME}は\nしおさいバッジを もらった！`]);
+      await say(['バッジ 3 つ……\nあんたは もう いちにんまえの\nタケモントレーナーだ！', 'これからも タケモンと いっしょに\nどこまでも すすんで いきな！'], speaker);
       await ctx.ending();
       return;
     }
-    await say(['また いつでも かかって こい！\nかまどの ひは きえないぞ！'], speaker);
+    await say(['また いつでも おいで！\nうみは いつでも まってるよ！'], speaker);
   },
 
 
