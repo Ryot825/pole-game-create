@@ -146,23 +146,23 @@ describe('ストーリーのイベント', () => {
     expect(gameState.bag['good-ball']).toBe(balls + 5);
   });
 
-  it('ボスを たおすまで 4ばんどうろの みはりが いかずちシティへの みちを ふさぐ', () => {
-    const guard = MAPS.route4.npcs.find((n) => n.id === 'route4-guard')!;
-    expect(guard.hideIf).toBe('beatThiefBoss');
-    const rows = MAPS.route4.rows;
-    // みはりの マスを ふさぐと ひがしの 出口へ いけない
-    const exit = MAPS.route4.warps.find((w) => w.to === 'town5')!;
+  it('アジトを クリア しなくても 4ばんどうろから いかずちシティへ いける', () => {
+    const map = MAPS.route4;
+    const rows = map.rows;
+    const exit = map.warps.find((w) => w.to === 'town5')!;
+    const always = map.npcs.filter((n) => !n.showIf && !n.hideIf);
     const seen = new Set(['1,9']);
     const q = [[1, 9]];
     while (q.length) {
       const [x, y] = q.shift()!;
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const nx = x + dx, ny = y + dy, ch = rows[ny]?.[nx];
-        if (!ch || seen.has(`${nx},${ny}`) || TILES[ch].blocking || (nx === guard.x && ny === guard.y)) continue;
+        if (!ch || seen.has(`${nx},${ny}`) || TILES[ch].blocking || always.some((n) => n.x === nx && n.y === ny)) continue;
         seen.add(`${nx},${ny}`); q.push([nx, ny]);
       }
     }
-    expect(seen.has(`${exit.x},${exit.y}`)).toBe(false);
+    expect(seen.has(`${exit.x},${exit.y}`)).toBe(true);
+    expect(map.npcs.some((n) => n.hideIf === 'beatThiefBoss')).toBe(false);
   });
 
   it('つりびとに うみたけを かえすと ふねを もらえて、みなみの うみへ でられる', async () => {

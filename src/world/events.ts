@@ -314,7 +314,7 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
     gameState.set('beatThiefBoss');
     ctx.hideNpc('thief-boss');
     sfx('heal');
-    await say([`${PLAYER_NAME}は つりびとの\nうみたけを とりもどした！`, '（どろぼうだんは アジトから\nにげだした！）', '（4ばんどうろの みはりも\nいなく なった！）']);
+    await say([`${PLAYER_NAME}は つりびとの\nうみたけを とりもどした！`, '（どろぼうだんは アジトから\nにげだした！）']);
   },
 
   async 'islandgym-leader'(ctx, speaker) {

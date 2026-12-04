@@ -1036,16 +1036,6 @@ const route4: GameMap = {
       lines: ['（trainers.ts のセリフを使う）'],
       trainer: 'route4-trainer2',
     },
-    {
-      id: 'route4-guard',
-      x: 27,
-      y: 9,
-      facing: 'left',
-      sprite: 'thief',
-      name: 'どろぼうだんの みはり',
-      lines: ['ここから さきは とおさないぜ！', 'ボスの めいれいだ。\nもんくが あるなら アジトの\nボスに いいな！ へっへっへ。'],
-      hideIf: 'beatThiefBoss',
-    },
   ],
   signs: [{ x: 2, y: 10, lines: ['4ばんどうろ', 'ひがし： いかずちシティ\nにし： しおさいタウン'] }],
 };
@@ -1095,7 +1085,7 @@ const hideout1: GameMap = {
     },
     {
       id: 'hideout-keyman',
-      x: 10,
+      x: 8,
       y: 2,
       facing: 'down',
       sprite: 'thief',
