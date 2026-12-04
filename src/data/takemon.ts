@@ -206,6 +206,15 @@ const list: SpeciesDef[] = [
     learnset: [{ level: 1, move: 'water-gun' }, { level: 1, move: 'tail-whip' }, { level: 12, move: 'bubble' }, { level: 18, move: 'water-blade' }, { level: 30, move: 'downpour' }],
     description: 'かわたけが せいちょうした すがた。\nあたまから たきのように\nみずを ふきあげる。',
   },
+  {
+    id: 'toshibu', no: 25, name: 'としぶー', type: 'normal',
+    base: { hp: 80, atk: 78, def: 78, spd: 82 }, catchRate: 3, baseExp: 300,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'quick-attack' }, { level: 15, move: 'takenoko-attack' },
+      { level: 30, move: 'bamboo-sweep' }, { level: 38, move: 'toshibu-impact' },
+    ],
+    description: 'さいきょうと よばれる まぼろしの\nタケモン。 としおの あいぼうで\nその ちからは はかりしれない。',
+  },
 ];
 
 export const SPECIES: Record<string, SpeciesDef> = Object.fromEntries(list.map((s) => [s.id, s]));

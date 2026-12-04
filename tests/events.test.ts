@@ -185,20 +185,20 @@ describe('ストーリーのイベント', () => {
     expect(ended).toBe(0);
   });
 
-  it('あらしは バッジ 4 つ（うずしおバッジ）が ないと たたかわない', async () => {
+  it('としおは バッジ 4 つ（うずしおバッジ）が ないと たたかわない', async () => {
     gameState.receiveStarter('rikumon');
     const fought: string[] = [];
-    await NPC_SCRIPTS['gym4-leader'](ctxOf({ battleTrainer: async (id) => (fought.push(id), 'win') }), 'あらし');
+    await NPC_SCRIPTS['gym4-leader'](ctxOf({ battleTrainer: async (id) => (fought.push(id), 'win') }), 'としお');
     expect(fought).toEqual([]);
     expect(gameState.badges).toEqual([]);
   });
 
-  it('あらしに かつと いかずちバッジ（5 つめ）で エンディング', async () => {
+  it('としおに かつと いかずちバッジ（5 つめ）で エンディング', async () => {
     gameState.receiveStarter('ritsumon');
     gameState.badges.push('たけのこバッジ', 'すみびバッジ', 'しおさいバッジ', 'うずしおバッジ');
     gameState.set('beatIslandLeader');
     let ended = 0;
-    await NPC_SCRIPTS['gym4-leader'](ctxOf({ ending: async () => void ended++ }), 'あらし');
+    await NPC_SCRIPTS['gym4-leader'](ctxOf({ ending: async () => void ended++ }), 'としお');
     expect(gameState.badges).toHaveLength(5);
     expect(gameState.badges[4]).toBe('いかずちバッジ');
     expect(ended).toBe(1);

@@ -254,7 +254,7 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       await say(['どろぼうだんの アジトは\n4ばんどうろに あるらしい。', 'つりびとの じいさんの ために\nとりかえして きて おくれ！'], speaker);
       return;
     }
-    await say(['どろぼうだんを やっつけたって？\nやるねえ！', 'いかずちシティの あらしは\nかみなりの ような おとこさ。\nきを つけて いきな！'], speaker);
+    await say(['どろぼうだんを やっつけたって？\nやるねえ！', 'いかずちシティの としおは\nこの ちほう さいきょうの おとこさ。\nきを つけて いきな！'], speaker);
   },
 
 
@@ -338,16 +338,16 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       gameState.badges.push('うずしおバッジ');
       await say(['あんたの なみは あたいの\nうずより つよかったよ！', 'これが あたいに かった あかし……\nうずしおバッジさ！'], speaker);
       await say([`${PLAYER_NAME}は\nうずしおバッジを もらった！`]);
-      await say(['バッジ 4 つ！ さいごは\nいかずちシティの あらしだね。', '4ばんどうろの ひがしだよ。\nあたいの ぶんまで がんばりな！'], speaker);
+      await say(['バッジ 4 つ！ さいごは\nいかずちシティの としおだね。', '4ばんどうろの ひがしだよ。\nあたいの ぶんまで がんばりな！'], speaker);
       return;
     }
-    await say(['いかずちシティの あらしに\nまけるんじゃ ないよ！'], speaker);
+    await say(['いかずちシティの としおに\nまけるんじゃ ないよ！'], speaker);
   },
 
   async 'gym4-leader'(ctx, speaker) {
     if (!gameState.has('beatIslandLeader') && !gameState.has('beatGym4Leader')) {
       await say(
-        ['おれは いかずちジムの リーダー\nあらし！', 'おれと たたかえるのは\nバッジを 4 つ もつ トレーナーだけだ。', 'しおさいタウンの みなみの うみの\nむこう……うずしおじまの ジムで\n4 つめを もらって こい！'],
+        ['おれは いかずちジムの リーダー\nとしお！', 'おれと たたかえるのは\nバッジを 4 つ もつ トレーナーだけだ。', 'しおさいタウンの みなみの うみの\nむこう……うずしおじまの ジムで\n4 つめを もらって こい！'],
         speaker,
       );
       return;
@@ -356,8 +356,9 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       const ready = await ask(
         [
           `きみが どろぼうだんを たおした\n${PLAYER_NAME}だな。 うわさは きいて いる。`,
-          'おれは いかずちジムの リーダー\nあらし！',
-          'おれの いかずちは あいての\nにがてを かならず つく！',
+          'おれは いかずちジムの リーダー\nとしお！',
+          'この ちほうで いちばん つよい\nトレーナーと よばれて いる。',
+          'おれの あいぼう……\nさいきょうの タケモン としぶーに\nかてるかな？',
           'じゅんびは いいか？',
         ],
         ['はい', 'いいえ'],
@@ -367,16 +368,16 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
         await say(['かいふくセンターで\nじゅんびを して こい！'], speaker);
         return;
       }
-      await say(['いくぞ！ そらを さく いかずち！'], speaker);
+      await say(['いくぞ！ さいきょうの ちから\nみせて やる！'], speaker);
       if ((await ctx.battleTrainer('gym4-leader')) !== 'win') return;
       gameState.badges.push('いかずちバッジ');
-      await say(['……まいった。\nきみの いかずちの ほうが\nはやかった！', 'これが おれに かった あかし……\nいかずちバッジだ！'], speaker);
+      await say(['……まいった。\nとしぶーが まけるとは……\nきみこそ さいきょうだ！', 'これが おれに かった あかし……\nいかずちバッジだ！'], speaker);
       await say([`${PLAYER_NAME}は\nいかずちバッジを もらった！`]);
       await say(['バッジ 5 つ……\nどろぼうだんまで たおした きみは\nほんものの タケモンマスターだ！', 'これからも タケモンと いっしょに\nどこまでも すすめ！'], speaker);
       await ctx.ending();
       return;
     }
-    await say(['また いつでも こい！\nいかずちは なんどでも おちるぞ！'], speaker);
+    await say(['また いつでも こい！\nつぎは としぶーも まけないぞ！'], speaker);
   },
 };
 

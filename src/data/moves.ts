@@ -27,6 +27,7 @@ const list: MoveDef[] = [
   { id: 'quick-attack', name: 'でんこうせっか', type: 'normal', power: 40, accuracy: 100, pp: 30, priority: 1, description: 'めにも とまらぬ はやさで かならず さきに こうげきする。' },
   { id: 'takenoko-attack', name: 'たけのこアタック', type: 'normal', power: 60, accuracy: 95, pp: 20, description: 'かたい あたまで つきあげる。' },
   { id: 'rt-breath', name: 'RTブレス', type: 'normal', power: 85, accuracy: 95, pp: 10, description: 'なぞの ドラゴンが はく ふしぎな いき。' },
+  { id: 'toshibu-impact', name: 'としぶーインパクト', type: 'normal', power: 100, accuracy: 90, pp: 5, description: 'さいきょうの タケモンが ぜんしんの ちからで ぶつかる。' },
   { id: 'bamboo-sweep', name: 'たけなぎ', type: 'normal', power: 90, accuracy: 90, pp: 10, description: 'おおきな たけで あたりを なぎはらう。' },
   // くさ
   { id: 'leaf-cutter', name: 'はっぱカッター', type: 'grass', power: 45, accuracy: 100, pp: 25, description: 'するどい はっぱを とばして きりつける。' },
