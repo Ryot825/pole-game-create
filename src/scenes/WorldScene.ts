@@ -53,7 +53,7 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   town5: 'town3',
   center5: 'center',
   shop5: 'town3',
-  gym4: 'route2',
+  gym4: 'castle',
   sea: 'sea',
   island: 'town4',
   center6: 'center',
@@ -411,7 +411,7 @@ export class WorldScene extends Phaser.Scene {
 
   private battleTrainer(id: string): Promise<BattleResult> {
     const tr = TRAINERS[id];
-    return this.battle(trainerTeam(tr, gameState.starterLine).map((t) => createTakemon(t.species, t.level)), 'trainer', tr);
+    return this.battle(trainerTeam(tr, gameState.starterLine).map((t) => createTakemon(t.species, t.level)), 'trainer', tr, tr.music);
   }
 
   /** 目の前の人や看板を調べる */

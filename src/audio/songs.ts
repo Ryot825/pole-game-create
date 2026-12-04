@@ -157,6 +157,26 @@ export const SONGS = {
     loop: true,
     tracks: [lead(transpose(BATTLE_MELODY, 2)), bass(transpose(BATTLE_BASS, 2), 0.12)],
   },
+  // いかずちじょう：おごそかな おしろの きょく
+  castle: {
+    bpm: 88,
+    loop: true,
+    tracks: [
+      lead(`D5:4 A4:4 D5 F5 A5:4  G5:6 F5 E5:8  F5:4 E5 D5 C5:4 A4:4  D5:12 -:4
+            A5:4 F5 A5 D6:8  C6:4 A#5 A5 G5:8  A5:4 G5 F5 E5:4 C#5:4  D5:12 -:4`, 0.045),
+      bass(bounce(['D2', 'D2', 'C2', 'A1', 'D2', 'G1', 'A1', 'D2'], 16, 4), 0.12),
+    ],
+  },
+  // としおとの さいごの たたかい
+  lastbattle: {
+    bpm: 176,
+    loop: true,
+    tracks: [
+      lead(`E5 G5 B5 E6 D6:4 B5:4  C6 B5 A5 G5 A5:8  E5 G5 B5 E6 F#6:4 G6:4  F#6 E6 D6 B5 E6:8
+            C6:4 D6:4 E6:4 G6:4  F#6:4 E6 D6 B5:8  C6 B5 A5 B5 C6:4 D#6:4  E6:12 -:4`, 0.05),
+      bass(bounce(['E2', 'E2', 'E2', 'E2', 'C2', 'D2', 'A1', 'B1'], 16, 2), 0.12),
+    ],
+  },
   victory: {
     bpm: 150,
     loop: false,

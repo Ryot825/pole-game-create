@@ -347,7 +347,7 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
   async 'gym4-leader'(ctx, speaker) {
     if (!gameState.has('beatIslandLeader') && !gameState.has('beatGym4Leader')) {
       await say(
-        ['おれは いかずちジムの リーダー\nとしお！', 'おれと たたかえるのは\nバッジを 4 つ もつ トレーナーだけだ。', 'しおさいタウンの みなみの うみの\nむこう……うずしおじまの ジムで\n4 つめを もらって こい！'],
+        ['よくぞ きた。 おれは\nいかずちじょうの あるじ……\nジムリーダー としお！', 'おれと たたかえるのは\nバッジを 4 つ もつ トレーナーだけだ。', 'しおさいタウンの みなみの うみの\nむこう……うずしおじまの ジムで\n4 つめを もらって こい！'],
         speaker,
       );
       return;
@@ -356,7 +356,8 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       const ready = await ask(
         [
           `きみが どろぼうだんを たおした\n${PLAYER_NAME}だな。 うわさは きいて いる。`,
-          'おれは いかずちジムの リーダー\nとしお！',
+          'よくぞ ここまで たどりついた。',
+          'おれは いかずちじょうの あるじ……\nジムリーダー としお！',
           'この ちほうで いちばん つよい\nトレーナーと よばれて いる。',
           'おれの あいぼう……\nさいきょうの タケモン としぶーに\nかてるかな？',
           'じゅんびは いいか？',

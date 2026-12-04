@@ -1,3 +1,4 @@
+import type { SongId } from '../audio/songs';
 import type { StoryFlag } from '../state/gameState';
 
 export interface TeamSlot {
@@ -11,6 +12,8 @@ export interface TrainerDef {
   name: string;
   /** 見た目（pixelArt.ts の PEOPLE のキー） */
   sprite: string;
+  /** たたかいの きょく（なければ ふつうの トレーナー せん） */
+  music?: SongId;
   team: TeamSlot[];
   /** えらんだ あいぼうごとの チーム（ないときは team）。弱点だらけに ならないように かえる */
   teamVs?: Partial<Record<'rikumon' | 'ritsumon', TeamSlot[]>>;
@@ -481,6 +484,7 @@ const list: TrainerDef[] = [
     id: 'gym4-leader',
     name: 'ジムリーダー としお',
     sprite: 'leader',
+    music: 'lastbattle',
     team: [{ species: 'kingryou', level: 36 }, { species: 'takitake', level: 36 }, { species: 'toshibu', level: 42 }],
     teamVs: {
       rikumon: [{ species: 'kingryou', level: 36 }, { species: 'takitake', level: 36 }, { species: 'toshibu', level: 42 }],
