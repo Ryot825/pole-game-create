@@ -277,6 +277,8 @@ export class BattleScene extends Phaser.Scene {
       this.cameras.main.flash(400, 255, 255, 255);
       sfx('evolve');
       await say([`おめでとう！ ${from}は\n${SPECIES[to].name}に しんかした！`]);
+      // しんかした すがたで いまの レベルに おぼえる わざ
+      for (const e of SPECIES[to].learnset) if (e.level === mon.level) await this.learnMove(mon, e.move);
     }
   }
 

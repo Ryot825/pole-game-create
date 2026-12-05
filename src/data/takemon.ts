@@ -101,6 +101,7 @@ const list: SpeciesDef[] = [
   {
     id: 'rikutokong', no: 11, name: 'りくとーこんぐ', type: 'grass',
     base: { hp: 80, atk: 84, def: 82, spd: 52 }, catchRate: 45, baseExp: 142,
+    evolvesTo: { species: 'rikupanman', level: 30 },
     learnset: [
       { level: 1, move: 'tackle' }, { level: 1, move: 'leaf-cutter' }, { level: 1, move: 'harden' },
       { level: 14, move: 'bamboo-spear' }, { level: 19, move: 'takenoko-attack' }, { level: 24, move: 'bamboo-sweep' },
@@ -111,6 +112,7 @@ const list: SpeciesDef[] = [
   {
     id: 'ritsukikong', no: 12, name: 'りつきーこんぐ', type: 'water',
     base: { hp: 72, atk: 82, def: 66, spd: 88 }, catchRate: 45, baseExp: 142,
+    evolvesTo: { species: 'ritsupanman', level: 30 },
     learnset: [
       { level: 1, move: 'tackle' }, { level: 1, move: 'water-gun' }, { level: 1, move: 'quick-attack' },
       { level: 14, move: 'bubble' }, { level: 18, move: 'water-blade' }, { level: 24, move: 'bamboo-sweep' },
@@ -223,6 +225,26 @@ const list: SpeciesDef[] = [
       { level: 28, move: 'kaen-burst' }, { level: 34, move: 'flamethrower' },
     ],
     description: 'かざんじまの いわやに すむ\nうみの ぬし。 からだの ほのおは\nうみの なかでも きえない。',
+  },
+  {
+    id: 'rikupanman', no: 27, name: 'りくぱんまん', type: 'grass',
+    base: { hp: 96, atk: 100, def: 98, spd: 62 }, catchRate: 45, baseExp: 220,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'leaf-cutter' }, { level: 1, move: 'harden' },
+      { level: 14, move: 'bamboo-spear' }, { level: 19, move: 'takenoko-attack' }, { level: 24, move: 'bamboo-sweep' },
+      { level: 30, move: 'takenoko-punch' }, { level: 32, move: 'bamboo-storm' },
+    ],
+    description: 'りくとーこんぐが さいごに しんかした すがた。\nみどりの マフラーを なびかせ\nだいちの ちからで みんなを まもる。',
+  },
+  {
+    id: 'ritsupanman', no: 28, name: 'りつぱんまん', type: 'water',
+    base: { hp: 86, atk: 98, def: 78, spd: 106 }, catchRate: 45, baseExp: 220,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'water-gun' }, { level: 1, move: 'quick-attack' },
+      { level: 14, move: 'bubble' }, { level: 18, move: 'water-blade' }, { level: 24, move: 'bamboo-sweep' },
+      { level: 30, move: 'splash-punch' }, { level: 32, move: 'downpour' },
+    ],
+    description: 'りつきーこんぐが さいごに しんかした すがた。\nみずいろの マフラーを なびかせ\nなみの うえを はしって たすけに いく。',
   },
 ];
 
