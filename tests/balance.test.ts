@@ -190,6 +190,14 @@ describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s
     expect(pct(() => fight([C(evo, 40)], team('gym4-leader', st)))).toBeLessThan(10);
   });
 
+  it('3 だんかいめ（ぱんまん）に しんか しても としおは Lv40 の 3 体で 7〜9 わり', () => {
+    const third = st === 'rikumon' ? 'rikupanman' : 'ritsupanman';
+    const w = pct(() => fight([C(third, 40), C(helper, 39), C('rtdragon', 39)], team('gym4-leader', st)));
+    expect(w).toBeGreaterThanOrEqual(70);
+    expect(w).toBeLessThanOrEqual(90);
+    expect(pct(() => fight([C(third, 40)], team('gym4-leader', st)))).toBeLessThan(10);
+  });
+
   it('としおの さいごは さいきょうの タケモン としぶーで、ゲームで いちばん レベルが たかい', () => {
     const t = team('gym4-leader', st);
     expect(t.at(-1)!.species).toBe('toshibu');

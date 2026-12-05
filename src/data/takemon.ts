@@ -228,7 +228,7 @@ const list: SpeciesDef[] = [
   },
   {
     id: 'rikupanman', no: 27, name: 'りくぱんまん', type: 'grass',
-    base: { hp: 96, atk: 100, def: 98, spd: 62 }, catchRate: 45, baseExp: 220,
+    base: { hp: 86, atk: 88, def: 86, spd: 56 }, catchRate: 45, baseExp: 220,
     learnset: [
       { level: 1, move: 'tackle' }, { level: 1, move: 'leaf-cutter' }, { level: 1, move: 'harden' },
       { level: 14, move: 'bamboo-spear' }, { level: 19, move: 'takenoko-attack' }, { level: 24, move: 'bamboo-sweep' },
@@ -238,7 +238,7 @@ const list: SpeciesDef[] = [
   },
   {
     id: 'ritsupanman', no: 28, name: 'りつぱんまん', type: 'water',
-    base: { hp: 86, atk: 98, def: 78, spd: 106 }, catchRate: 45, baseExp: 220,
+    base: { hp: 76, atk: 86, def: 70, spd: 94 }, catchRate: 45, baseExp: 220,
     learnset: [
       { level: 1, move: 'tackle' }, { level: 1, move: 'water-gun' }, { level: 1, move: 'quick-attack' },
       { level: 14, move: 'bubble' }, { level: 18, move: 'water-blade' }, { level: 24, move: 'bamboo-sweep' },
