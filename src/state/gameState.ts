@@ -1,3 +1,4 @@
+import { MOVES } from '../data/moves';
 import { calcStats, createTakemon, fullHeal, TakemonInstance } from './takemon';
 import { ITEMS } from '../data/items';
 import type { MapId } from '../world/maps';
@@ -86,7 +87,31 @@ export type StoryFlag =
   | 'metTakeKing'
   | 'metTakeJack' // タケマウンテンの たけジャック（たおすか つかまえた）
   | 'emperorAppeared' // キング・クイーン・ジャック・RTドラゴンと たたかった あと ちくりんに エンペラーりょうが あらわれた
-  | 'beatEmperor';  // しんの くろまく エンペラーりょうに かった（しんの エンディング） // でんせつの ちくりんの たけキング（たおすか つかまえた・クリア 2） // しずんだ ふねの、えらばなかった あいぼう（たおすか つかまえた） // かざんじまの かえんりょう（たおすか つかまえた。ふるい なまえの まま）
+  | 'beatEmperor'
+  | 'heardLeague' // エンペラーりょうに かった あと はかせから でんわ（タケモンリーグへ・だい 3 しょう）
+  | 'beatRoute8Trainer1'
+  | 'beatRoute8Trainer2'
+  | 'beatRoute8Trainer3'
+  | 'passedGate1' // チャンピオンロードの バッジの もん（1〜8）
+  | 'passedGate2'
+  | 'passedGate3'
+  | 'passedGate4'
+  | 'passedGate5'
+  | 'passedGate6'
+  | 'passedGate7'
+  | 'passedGate8'
+  | 'beatVroadTrainer1'
+  | 'beatVroadTrainer2'
+  | 'beatVroadTrainer3'
+  | 'baketakeRevealed' // リーグタワーの てんいんさんが ゴーストたけだと わかった
+  | 'metBaketake'
+  | 'beatElite1' // してんのう たけりつ（リーグタワーに はいると けす：まけたら さいしょから）
+  | 'beatElite2' // してんのう たけりく
+  | 'beatElite3' // してんのう たけりえ
+  | 'beatElite4' // してんのう たけりょ
+  | 'beatChampionRun' // こんかいの ちょうせんで チャンピオン Maxたけに かった（リーグタワーで けす）
+  | 'beatChampion' // チャンピオンに いちども かった ことが ある（でんどういり）
+  | 'hallPending'; // でんどういりの へやで エンディングを みせる // ゴーストたけ（たおすか つかまえた）  // しんの くろまく エンペラーりょうに かった（しんの エンディング） // でんせつの ちくりんの たけキング（たおすか つかまえた・クリア 2） // しずんだ ふねの、えらばなかった あいぼう（たおすか つかまえた） // かざんじまの かえんりょう（たおすか つかまえた。ふるい なまえの まま）
 
 export const PARTY_MAX = 6;
 
@@ -193,6 +218,26 @@ export class GameState {
     mon.hp += healed;
     this.bag[itemId]--;
     return healed;
+  }
+
+  /** ひんしの タケモンを げんきに する。もどった HP（つかえなかったら 0） */
+  useReviveItem(itemId: string, mon: TakemonInstance): number {
+    const item = ITEMS[itemId];
+    if (!item?.revive || (this.bag[itemId] ?? 0) <= 0 || mon.hp > 0) return 0;
+    const max = calcStats(mon.species, mon.level).hp;
+    mon.hp = Math.max(1, Math.floor(max * item.revive));
+    this.bag[itemId]--;
+    return mon.hp;
+  }
+
+  /** わざの PP を ぜんぶ もどす（へって いなければ つかわない） */
+  usePpItem(itemId: string, mon: TakemonInstance): boolean {
+    const item = ITEMS[itemId];
+    if (!item?.ppRestore || (this.bag[itemId] ?? 0) <= 0) return false;
+    if (mon.moves.every((m) => m.pp >= MOVES[m.id].pp)) return false;
+    for (const m of mon.moves) m.pp = MOVES[m.id].pp;
+    this.bag[itemId]--;
+    return true;
   }
 
   /** お店で買う。お金が足りなければ false */

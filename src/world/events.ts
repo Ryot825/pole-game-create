@@ -1,6 +1,6 @@
 import { SPECIES } from '../data/takemon';
 import { gameState, GYM_BADGES, PLAYER_NAME } from '../state/gameState';
-import { ask, say } from '../ui/dialog';
+import { ask, pickFromList, say } from '../ui/dialog';
 import { ITEMS } from '../data/items';
 import { sfx } from '../audio/sound';
 import type { MapId } from './maps';
@@ -38,7 +38,7 @@ const starterName = () => (gameState.party[0] ? SPECIES[gameState.party[0].speci
  * 話しかけたときに特別なことが起きる住人（ID ごと）。
  * ここにない住人は maps.ts の lines をそのまま話す。
  */
-async function nurse(mapId: MapId, speaker: string): Promise<void> {
+async function nurse(mapId: MapId, speaker: string, at: { x: number; y: number } = { x: 5, y: 4 }): Promise<void> {
   const i = await ask(['タケモンかいふくセンターへ\nようこそ！', 'ここでは タケモンの\nたいりょくを かいふく します。\nあなたの タケモンを やすませますか？'], ['はい', 'いいえ'], speaker);
   if (i !== 0) {
     await say(['また どうぞ！'], speaker);
@@ -50,7 +50,7 @@ async function nurse(mapId: MapId, speaker: string): Promise<void> {
   }
   gameState.healParty();
   sfx('heal');
-  gameState.respawn = { mapId, x: 5, y: 4, facing: 'up' };
+  gameState.respawn = { mapId, x: at.x, y: at.y, facing: 'up' };
   await say(['それでは おあずかり します！', '……………', 'おまちどうさま！\nあなたの タケモンは\nみんな げんきに なりましたよ！', 'また どうぞ！'], speaker);
 }
 
@@ -60,25 +60,26 @@ export const SHOP_STOCK: Record<string, string[]> = {
   shop1: ['takeball', 'potion', 'spray-100', 'spray-150'],
   shop2: ['takeball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
   shop3: ['takeball', 'good-ball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
-  shop4: ['takeball', 'good-ball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
-  shop5: ['takeball', 'good-ball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
-  shop6: ['good-ball', 'super-ball', 'super-potion', 'hyper-potion', 'spray-100', 'spray-150'],
-  shop7: ['good-ball', 'super-ball', 'super-potion', 'hyper-potion', 'spray-100', 'spray-150'],
-  shop8: ['good-ball', 'super-ball', 'super-potion', 'hyper-potion', 'spray-100', 'spray-150'],
+  shop4: ['takeball', 'good-ball', 'potion', 'super-potion', 'revive', 'spray-100', 'spray-150'],
+  shop5: ['takeball', 'good-ball', 'super-ball', 'potion', 'super-potion', 'revive', 'spray-100', 'spray-150'],
+  shop6: ['good-ball', 'super-ball', 'super-potion', 'hyper-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150'],
+  shop7: ['good-ball', 'super-ball', 'hyper-ball', 'super-potion', 'hyper-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150'],
+  shop8: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150'],
+  tower: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'max-revive', 'pp-restore', 'spray-100', 'spray-150'],
 };
 
 export const SHOP_COUNTS = [1, 5, 10];
-async function shop(stock: string[], speaker: string): Promise<void> {
+/** ショップの いちらんは 1 ページ 5 こまで（がめんから はみださない） */
+export const SHOP_PER_PAGE = 5;
+/** かいものを した ときは true */
+async function shop(stock: string[], speaker: string): Promise<boolean> {
   let first = true;
+  let bought = false;
   for (;;) {
     const greet = first ? 'いらっしゃいませ！\nなにを おもとめですか？' : 'ほかにも なにか いかがですか？';
     first = false;
-    const i = await ask(
-      [`${greet}\n（おかね ${gameState.money}えん）`],
-      [...stock.map((id) => `${ITEMS[id].name}　${ITEMS[id].price}えん`), 'やめる'],
-      speaker,
-    );
-    if (i < 0 || i >= stock.length) break;
+    const i = await pickFromList(`${greet}\n（おかね ${gameState.money}えん）`, stock.map((id) => `${ITEMS[id].name}　${ITEMS[id].price}えん`), speaker, SHOP_PER_PAGE);
+    if (i < 0) break;
     const item = ITEMS[stock[i]];
     const n = await ask(
       [`${item.name}ですね。\n${item.description}`, 'いくつ おもとめですか？'],
@@ -92,9 +93,11 @@ async function shop(stock: string[], speaker: string): Promise<void> {
       continue;
     }
     sfx('money');
+    bought = true;
     await say([`${item.name}を ${count}こ かった！\n（のこり ${gameState.money}えん）`]);
   }
   await say(['まいど ありがとう ございました！'], speaker);
+  return bought;
 }
 
 /** つりびとから ふねを もらう */
@@ -105,25 +108,45 @@ async function giveBoat(speaker: string): Promise<void> {
   await say([`${PLAYER_NAME}は ふねを もらった！`, '（しおさいタウンの みなみの\nさんばしから うみへ でられる！）']);
 }
 
-/** ながい いちらんから 1 つ えらぶ（4 こずつ ページを めくる）。やめたら -1 */
-async function pickFromList(question: string, labels: string[]): Promise<number> {
-  const PER = 4;
-  let page = 0;
-  for (;;) {
-    const start = page * PER;
-    const shown = labels.slice(start, start + PER);
-    const more = labels.length > PER;
-    const choices = [...shown, ...(more ? ['つぎへ'] : []), 'やめる'];
-    const pageNote = more ? `（${page + 1}/${Math.ceil(labels.length / PER)}）` : '';
-    const c = await ask([question + pageNote], choices);
-    if (c < shown.length) return start + c;
-    if (more && c === shown.length) {
-      page = (page + 1) % Math.ceil(labels.length / PER);
-      continue;
-    }
-    return -1;
-  }
+
+/** リーグタワーの ちょうせんしゃの しょうねん（じつは ゴーストたけ）に つづけて はなしかけた かいすう。タワーに はいると 0 */
+let fanTalks = 0;
+export const TOWER_REVEAL_COUNT = 3;
+export function resetTowerFan(): void {
+  fanTalks = 0;
 }
+
+/** チャンピオンロードの バッジの もん（n = 1〜8） */
+const GATE_FLAGS: StoryFlag[] = ['passedGate1', 'passedGate2', 'passedGate3', 'passedGate4', 'passedGate5', 'passedGate6', 'passedGate7', 'passedGate8'];
+async function badgeGate(ctx: EventContext, speaker: string, n: number): Promise<void> {
+  const badge = GYM_BADGES[n - 1].badge;
+  await say([`ここは ${n} ばんめの もん。`, `${badge}を もつ ものだけが\nとおれる！`], speaker);
+  if (!gameState.badges.includes(badge)) {
+    await say([`……${badge}を もって いないな。\nとおす わけには いかない！`], speaker);
+    return;
+  }
+  sfx('select');
+  await say([`${PLAYER_NAME}は ${badge}を みせた！`]);
+  await say([n === 8 ? 'すべての バッジを もつ ものよ……\nこの さき いわの へやだ。\nゆけ！' : 'よし！ とおって よし！'], speaker);
+  gameState.set(GATE_FLAGS[n - 1]);
+  ctx.hideNpc(`vroad-gate${n}`);
+}
+
+/** してんのう（n = 1〜4）：かつと うえの かいだんが つかえる */
+const ELITE_FLAGS: StoryFlag[] = ['beatElite1', 'beatElite2', 'beatElite3', 'beatElite4'];
+async function elite(ctx: EventContext, speaker: string, n: number, intro: string[], won: string[]): Promise<void> {
+  if (gameState.has(ELITE_FLAGS[n - 1])) {
+    await say(won.slice(-1), speaker);
+    return;
+  }
+  await say(intro, speaker);
+  if ((await ctx.battleTrainer(`elite${n}`)) !== 'win') return;
+  ctx.save();
+  await say(won, speaker);
+}
+
+/** リーグタワーに はいった とき：してんのうは さいしょから。まけたら ここへ もどる */
+export const LEAGUE_RUN_FLAGS: StoryFlag[] = [...ELITE_FLAGS, 'beatChampionRun'];
 
 /** ゆきみタウンの ゆきだるま：こもりうたの じゅんばん（ひがし → きた → にし）に しらべる */
 const SNOWMAN_ORDER = ['east', 'north', 'west'];
@@ -154,21 +177,114 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
   'snowman-north': (ctx) => snowman(ctx, 'north'),
   'snowman-west': (ctx) => snowman(ctx, 'west'),
   'snowman-south': (ctx) => snowman(ctx, 'south'),
-  'shop1-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop1, speaker),
-  'shop2-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop2, speaker),
-  'shop3-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop3, speaker),
+  'tower-nurse': (_ctx, speaker) => nurse('leaguetower', speaker, { x: 3, y: 4 }),
+  'tower-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.tower, speaker)),
+  /** ゴーストたけが ばけた ちょうせんしゃの しょうねん：ごびに「ケケ」。3 かい つづけて はなすと しょうたいを あらわす */
+  async 'tower-challenger3'(ctx, speaker) {
+    fanTalks++;
+    if (fanTalks === 1) {
+      await say(['ぼくも これから\nしてんのうに いどむんだケケ！', 'じゅんびは ばっちりだケケ。\n……たぶんケケ。'], speaker);
+      return;
+    }
+    if (fanTalks < TOWER_REVEAL_COUNT) {
+      await say(['……な、なに？\nぼくの かおに なにか\nついて いるケケ？'], speaker);
+      return;
+    }
+    fanTalks = 0;
+    await say(['……し、しつこいケケ……！', '……ケ……ケケ……'], speaker);
+    sfx('spotted');
+    gameState.set('baketakeRevealed');
+    ctx.hideNpc('tower-challenger3');
+    ctx.showNpc('baketake');
+    ctx.save();
+    await say(['ケケケケケッ！！', 'なんと！ ちょうせんしゃの しょうねんの\nしょうたいは タケモンの\nゴーストたけ だった！']);
+  },
+  elite1: (ctx, speaker) =>
+    elite(
+      ctx,
+      speaker,
+      1,
+      ['ようこそ タケモンリーグへ。', 'わたしは してんのうの ひとり\nたけりつ。', 'みずと こおりの しなやかな ちから\nうけとめられるかしら？'],
+      ['……いいわ。 あなたの ちから\nほんものね。', 'うえの かいだんへ すすみなさい。\nつぎの してんのうが まって いるわ。'],
+    ),
+  elite2: (ctx, speaker) =>
+    elite(
+      ctx,
+      speaker,
+      2,
+      ['おれは してんのう たけりく！', 'くさと いわ……だいちの ちからで\nおまえを うけとめて やる！'],
+      ['ふん……みとめて やる。', 'つぎは たけりえだ。\nあつい やつだぞ。 かいだんへ いけ！'],
+    ),
+  elite3: (ctx, speaker) =>
+    elite(
+      ctx,
+      speaker,
+      3,
+      ['やあ！ ぼくは してんのう たけりえ！', 'ほのおと いかずち……\nあつくて はやい しょうぶを しよう！'],
+      ['たのしかった！ でも つぎの\nたけりょは ぼくより つよいよ。', 'うえの かいだんへ どうぞ！'],
+    ),
+  elite4: (ctx, speaker) =>
+    elite(
+      ctx,
+      speaker,
+      4,
+      ['……よく ここまで きた。', 'わしは してんのう さいごの ひとり\nたけりょ。', 'としおも あらたけも\nわしの でしの ような もの。', 'さあ……さいごの かべを\nこえて みせよ！'],
+      ['この うえに いるのが\nチャンピオン Maxたけ。', 'この ちほうで いちばん つよい\nトレーナーじゃ。 ゆけ！'],
+    ),
+  async champion(ctx, speaker) {
+    if (gameState.has('beatChampionRun')) {
+      await say(['うえの でんどういりの へやへ\nいこう！'], speaker);
+      return;
+    }
+    await say(
+      [
+        `……きたね ${PLAYER_NAME}。`,
+        'ぼくが チャンピオンの Maxたけ。',
+        'エンペラーりょうを たおした\nトレーナーが いると きいて\nずっと まって いたんだ。',
+        'ぼくの あいぼう Maxドラゴンは\nエンペラードラゴンにも まけない。',
+        'さあ…… さいごの しょうぶだ！',
+      ],
+      speaker,
+    );
+    if ((await ctx.battleTrainer('champion')) !== 'win') return;
+    gameState.set('beatChampion');
+    gameState.set('hallPending');
+    ctx.save();
+    await say(
+      [
+        'まいった……！\nきみこそ あたらしい チャンピオンだ！',
+        'タケモンと しんじあう こころ……\nそれが きみの つよさ なんだね。',
+        'うえの でんどういりの へやへ いこう。\nきみと タケモンたちの なまえを\nえいえんに きろくするんだ！',
+      ],
+      speaker,
+    );
+  },
+  async 'hall-machine'() {
+    await say(['でんどういりの きかいだ。', 'チャンピオンに なった トレーナーと\nタケモンの なまえが\nきざまれて いる……']);
+  },
+  'vroad-gate1': (ctx, speaker) => badgeGate(ctx, speaker, 1),
+  'vroad-gate2': (ctx, speaker) => badgeGate(ctx, speaker, 2),
+  'vroad-gate3': (ctx, speaker) => badgeGate(ctx, speaker, 3),
+  'vroad-gate4': (ctx, speaker) => badgeGate(ctx, speaker, 4),
+  'vroad-gate5': (ctx, speaker) => badgeGate(ctx, speaker, 5),
+  'vroad-gate6': (ctx, speaker) => badgeGate(ctx, speaker, 6),
+  'vroad-gate7': (ctx, speaker) => badgeGate(ctx, speaker, 7),
+  'vroad-gate8': (ctx, speaker) => badgeGate(ctx, speaker, 8),
+  'shop1-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop1, speaker)),
+  'shop2-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop2, speaker)),
+  'shop3-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop3, speaker)),
   'center3-nurse': (_ctx, speaker) => nurse('center3', speaker),
-  'shop5-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop5, speaker),
+  'shop5-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop5, speaker)),
   'center5-nurse': (_ctx, speaker) => nurse('center5', speaker),
   'center6-nurse': (_ctx, speaker) => nurse('center6', speaker),
-  'shop4-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop4, speaker),
+  'shop4-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop4, speaker)),
   'center4-nurse': (_ctx, speaker) => nurse('center4', speaker),
   'center1-nurse': (_ctx, speaker) => nurse('center1', speaker),
   'center2-nurse': (_ctx, speaker) => nurse('center2', speaker),
   'center7-nurse': (_ctx, speaker) => nurse('center7', speaker),
   'center8-nurse': (_ctx, speaker) => nurse('center8', speaker),
   'center9-nurse': (_ctx, speaker) => nurse('center9', speaker),
-  'shop8-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop8, speaker),
+  'shop8-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop8, speaker)),
 
   async kuromaru2(ctx, speaker) {
     await say(
@@ -278,7 +394,7 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
     sfx('evolve');
     await say(['ゴゴゴゴゴ……！', 'ふるい もんが ひらいた！\nちくりんの おくから\nふしぎな ちからを かんじる……']);
   },
-  'shop7-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop7, speaker),
+  'shop7-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop7, speaker)),
 
   async 'gym7-leader'(ctx, speaker) {
     if (!gameState.has('beatGym7Leader')) {
@@ -308,7 +424,7 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
     }
     await say(['たけのみやこは ひがしの\n7ばんどうろの さきよ。'], speaker);
   },
-  'shop6-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop6, speaker),
+  'shop6-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop6, speaker)),
 
   async 'gym6-leader'(ctx, speaker) {
     if (!gameState.has('beatGym6Leader')) {
@@ -746,8 +862,47 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
   },
 };
 
+async function leagueCall(ctx: EventContext): Promise<void> {
+  if (!gameState.has('beatEmperor') || gameState.has('heardLeague')) return;
+  sfx('select');
+  await say(['プルルル……　プルルル……', '（はかせから でんわだ！）']);
+  await say(
+    [
+      `${PLAYER_NAME}くん！ エンペラーりょうを\nたおしたんだって！？ すごいぞ！`,
+      'その はなしを きいて\nタケモンリーグから\nしょうたいじょうが とどいたんだ！',
+      'タケモンリーグには\nしてんのう と よばれる\n4 にんの つよい トレーナーと……',
+      'この ちほう さいきょうの\nチャンピオン Maxたけが いる。',
+      'たけのみやこの きたの もんが\nひらいた はずだ。',
+      '8ばんどうろ と チャンピオンロードを\nこえた さきに リーグが ある。',
+      'きみなら きっと\nチャンピオンに なれる！',
+    ],
+    'タケモンはかせ',
+  );
+  gameState.set('heardLeague');
+  ctx.save();
+  await say(['（たけのみやこの きたの もんが\nひらいた！）']);
+}
+
 /** マップに はいった ときの イベント */
 export const ENTER_SCRIPTS: Partial<Record<MapId, (ctx: EventContext) => Promise<void>>> = {
+  /** エンペラーりょうに かった あと：はかせから でんわ（だい 3 しょうの はじまり） */
+  town1: leagueCall,
+  town8: leagueCall,
+  /** リーグタワー：してんのうは さいしょから。まけたら ここで ふっかつ */
+  async leaguetower() {
+    fanTalks = 0;
+    for (const f of LEAGUE_RUN_FLAGS) gameState.unset(f);
+    gameState.respawn = { mapId: 'leaguetower', x: 3, y: 4, facing: 'up' };
+  },
+  /** チャンピオンに かった あと：でんどういり → だい 3 しょうの エンディング */
+  async leaguehall(ctx) {
+    if (!gameState.has('hallPending')) return;
+    gameState.unset('hallPending');
+    sfx('evolve');
+    await say(['でんどういりの きかいが ひかりだした……！', `${PLAYER_NAME}と タケモンたちの なまえが\nきざまれて いく……`]);
+    ctx.save();
+    await ctx.ending(4);
+  },
   /** キング・クイーン・ジャック・RTドラゴンと たたかった あと：しんの くろまくが あらわれる */
   async grove(ctx) {
     if (gameState.has('emperorAppeared')) return;

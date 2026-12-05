@@ -7,7 +7,7 @@ import { TYPE_COLORS, TYPE_NAMES } from '../data/types';
 import { gameState, GYM_BADGES, PLAYER_NAME } from '../state/gameState';
 import { calcStats, expForLevel, MAX_LEVEL, TakemonInstance } from '../state/takemon';
 import { saveGame, SavePosition } from '../state/save';
-import { ask, say } from '../ui/dialog';
+import { ask, pickFromList, say } from '../ui/dialog';
 import { isMuted, setMuted, sfx } from '../audio/sound';
 import type { PvpSceneData } from './PvpScene';
 import { MAPS } from '../world/maps';
@@ -210,8 +210,8 @@ export class MenuScene extends Phaser.Scene {
         await say(['バッグに なにも はいって いない！']);
         return;
       }
-      const i = await ask(['どれを つかう？'], [...ids.map((id) => `${ITEMS[id].name} ×${gameState.bag[id]}`), 'もどる']);
-      if (i < 0 || i >= ids.length) return;
+      const i = await pickFromList('どれを つかう？', ids.map((id) => `${ITEMS[id].name} ×${gameState.bag[id]}`), undefined, 5);
+      if (i < 0) return;
       const item = ITEMS[ids[i]];
       if (item.spraySteps) {
         if (gameState.sprayLeft > 0) {
@@ -223,7 +223,7 @@ export class MenuScene extends Phaser.Scene {
         await say([`${item.name}を つかった！`, `${item.spraySteps}ぽ あるく あいだ\nやせいの タケモンに あわなく なる。`]);
         continue;
       }
-      if (!item.heal) {
+      if (!item.heal && !item.revive && !item.ppRestore) {
         await say([item.description, 'ここでは つかえない！']);
         continue;
       }
@@ -231,6 +231,27 @@ export class MenuScene extends Phaser.Scene {
       const m = await ask([`${item.name}を\nだれに つかう？`], [...this.partyLabels(), 'もどる']);
       if (m < 0 || m >= gameState.party.length) continue;
       const t = gameState.party[m];
+      if (item.revive) {
+        const name = SPECIES[t.species].name;
+        if (gameState.useReviveItem(item.id, t) <= 0) {
+          await say(['つかっても こうかが ないよ']);
+          continue;
+        }
+        sfx('heal');
+        this.drawParty();
+        await say([`${name}は げんきを とりもどした！`]);
+        continue;
+      }
+      if (item.ppRestore) {
+        const name = SPECIES[t.species].name;
+        if (!gameState.usePpItem(item.id, t)) {
+          await say(['つかっても こうかが ないよ']);
+          continue;
+        }
+        sfx('heal');
+        await say([`${name}の わざの PPが\nぜんぶ もどった！`]);
+        continue;
+      }
       const healed = gameState.useHealItem(item.id, t);
       const name = SPECIES[t.species].name;
       if (healed <= 0) {

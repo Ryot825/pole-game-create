@@ -149,3 +149,26 @@ export function wrapText(text: string, maxCols: number): string {
   }
   return out.join('\n');
 }
+
+/**
+ * ながい いちらんから 1 つ えらぶ（per こずつ ページを めくる）。やめたら -1。
+ * question の うしろに （1/3）のように ページを つける
+ */
+export async function pickFromList(question: string, labels: string[], speaker?: string, per = 4): Promise<number> {
+  let page = 0;
+  const pages = Math.max(1, Math.ceil(labels.length / per));
+  for (;;) {
+    const start = page * per;
+    const shown = labels.slice(start, start + per);
+    const more = labels.length > per;
+    const choices = [...shown, ...(more ? ['つぎへ'] : []), 'やめる'];
+    const pageNote = more ? `（${page + 1}/${pages}）` : '';
+    const c = await ask([question + pageNote], choices, speaker);
+    if (c >= 0 && c < shown.length) return start + c;
+    if (more && c === shown.length) {
+      page = (page + 1) % pages;
+      continue;
+    }
+    return -1;
+  }
+}

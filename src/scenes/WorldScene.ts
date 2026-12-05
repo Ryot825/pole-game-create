@@ -81,6 +81,17 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   grove: 'cave',
   iceshrine: 'cave',
   takemountain: 'cave',
+  route8: 'route',
+  vroad1: 'cave',
+  vroad2: 'cave',
+  leagueyard: 'town3',
+  leaguetower: 'center',
+  league1: 'castle',
+  league2: 'castle',
+  league3: 'castle',
+  league4: 'castle',
+  champroom: 'castle',
+  leaguehall: 'castle',
   islet: 'cave',
 };
 const HAS = (f: StoryFlag) => gameState.has(f);
@@ -423,6 +434,10 @@ export class WorldScene extends Phaser.Scene {
       gameState.set(sym.flag);
       n.sprite.destroy();
       this.npcs = this.npcs.filter((o) => o !== n);
+      if (sym.thenShow) {
+        this.eventContext().showNpc(sym.thenShow);
+        if (sym.afterLines) await say(sym.afterLines);
+      }
       this.autoSave();
       if (sym.ending) {
         // たけキング：でんせつの おわり（エンディング 2）

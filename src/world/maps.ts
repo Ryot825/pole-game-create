@@ -58,6 +58,17 @@ export type MapId =
   | 'grove'
   | 'iceshrine'
   | 'takemountain'
+  | 'route8'
+  | 'vroad1'
+  | 'vroad2'
+  | 'leagueyard'
+  | 'leaguetower'
+  | 'league1'
+  | 'league2'
+  | 'league3'
+  | 'league4'
+  | 'champroom'
+  | 'leaguehall'
   | 'islet';
 
 /** このマスに乗ると別のマップへ移動する */
@@ -92,7 +103,16 @@ export interface NpcDef {
   /** マップに 姿が 見えている 野生の タケモン（しらべると 勝負） */
   /** otherStarter：さいしょに えらばなかった ほうの あいぼう（species は その ときの かわり） */
   /** ending：たおすか つかまえると エンディング 2（たけキング） */
-  symbol?: { species: string; level: number; flag: StoryFlag; otherStarter?: boolean; ending?: boolean };
+  /** thenShow：たおすか つかまえた あと この NPC を だす（afterLines を はなす） */
+  symbol?: {
+    species: string;
+    level: number;
+    flag: StoryFlag;
+    otherStarter?: boolean;
+    ending?: boolean;
+    thenShow?: string;
+    afterLines?: string[];
+  };
   /** この フラグが たって いる ときだけ いる */
   showIf?: StoryFlag;
   /** この フラグが たったら いなくなる */
@@ -2188,12 +2208,453 @@ const route7: GameMap = {
 };
 
 /** ちほうで いちばん おおきな みやこ */
+/** たけのみやこの きた。タケモンリーグへ つづく 8ばんどうろ（だい 3 しょう） */
+const route8: GameMap = {
+  id: 'route8',
+  name: '8ばんどうろ',
+  rows: [
+    'TTTTTTTTTT=TTTTTTTTT',
+    'T,,,,TTTTT=TTTT,,,,T',
+    'T,,,,,,,,,=,,,,,,,,T',
+    'T,TTTT,,,,=,,,,TTT,T',
+    'T,T,,,,,..=...,,,T,T',
+    'T,T,,TTTTT=TTTTT,,,T',
+    'T,,,,T,,,,=,,,,T,,,T',
+    'TTTT,T,,,,=,,,,T,TTT',
+    'T,,,,,,,..=,,,,,,,,T',
+    'T,TTTTTT,,=,TTTTTT,T',
+    'T,,,,,,T,,=,T,,,,,,T',
+    'TTTT,,,T,,=,T,,TTTTT',
+    'T,,,,,,,,,=,,,,,,,,T',
+    'T,,TTTTT,.=..TTTT,,T',
+    'T,,,,,,,,,=,,,,,,,,T',
+    'TTTTTT,,,,=,,,,TTTTT',
+    'T,,,,,,,S.=.,,,,,,,T',
+    'TTTTTTTTTT=TTTTTTTTT',
+  ],
+  warps: [
+    { x: 10, y: 17, to: 'town8', tx: 21, ty: 1, facing: 'down' },
+    { x: 10, y: 0, to: 'vroad1', tx: 7, ty: 17, facing: 'up' },
+  ],
+  npcs: [
+    {
+      id: 'route8-trainer1',
+      x: 12,
+      y: 13,
+      facing: 'left',
+      sprite: 'boy',
+      name: 'エリートトレーナー カイ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'route8-trainer1',
+    },
+    {
+      id: 'route8-trainer2',
+      x: 8,
+      y: 8,
+      facing: 'right',
+      sprite: 'girl',
+      name: 'エリートトレーナー ミオ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'route8-trainer2',
+    },
+    {
+      id: 'route8-trainer3',
+      x: 12,
+      y: 4,
+      facing: 'left',
+      sprite: 'oldman',
+      name: 'やまおとこ ゴウ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'route8-trainer3',
+    },
+  ],
+  signs: [{ x: 8, y: 16, lines: ['8ばんどうろ\n「この さき チャンピオンロード\nタケモンリーグ」'] }],
+};
+
+/** チャンピオンロード 1F：バッジの もん 8 つ と いわの へや */
+const vroad1: GameMap = {
+  id: 'vroad1',
+  name: 'チャンピオンロード',
+  rows: [
+    'UUUUUUUuUUUUUUU',
+    'UvUvvvvvvvvvUvU',
+    'UUUvvvvvUUvvvvU',
+    'UvvUvUvUvvvUvvU',
+    'UuuuUuUuuuUuuuU',
+    'UuuUuUuuuuuuuuU',
+    'UuuuuuuuuUuuUuU',
+    'UuuuuuuuUuuuuuU',
+    'UUUUUUU|UUUUUUU',
+    'UUUUUUUuUUUUUUU',
+    'UUUUUUUuUUUUUUU',
+    'UUUUUUUuUUUUUUU',
+    'UUUUUUUuUUUUUUU',
+    'UUUUUUUuUUUUUUU',
+    'UUUUUUUuUUUUUUU',
+    'UUUUUUUuUUUUUUU',
+    'UUUUUUUuUUUUUUU',
+    'UUUUUUUuUUUUUUU',
+    'UUUUUUUuUUUUUUU',
+  ],
+  warps: [
+    { x: 7, y: 18, to: 'route8', tx: 10, ty: 1, facing: 'down' },
+    { x: 7, y: 0, to: 'vroad2', tx: 7, ty: 15, facing: 'up' },
+  ],
+  boulders: [
+    { x: 8, y: 5 },
+    { x: 13, y: 1 },
+    { x: 4, y: 6 },
+    { x: 8, y: 1 },
+  ],
+  npcs: [
+    {
+      id: 'vroad-gate1',
+      x: 7,
+      y: 16,
+      facing: 'down',
+      sprite: 'gymtrainer',
+      name: 'もんばん',
+      lines: ['（events.ts の NPC_SCRIPTS で はなす）'],
+      hideIf: 'passedGate1',
+    },
+    {
+      id: 'vroad-gate2',
+      x: 7,
+      y: 15,
+      facing: 'down',
+      sprite: 'gymtrainer',
+      name: 'もんばん',
+      lines: ['（events.ts の NPC_SCRIPTS で はなす）'],
+      hideIf: 'passedGate2',
+    },
+    {
+      id: 'vroad-gate3',
+      x: 7,
+      y: 14,
+      facing: 'down',
+      sprite: 'gymtrainer',
+      name: 'もんばん',
+      lines: ['（events.ts の NPC_SCRIPTS で はなす）'],
+      hideIf: 'passedGate3',
+    },
+    {
+      id: 'vroad-gate4',
+      x: 7,
+      y: 13,
+      facing: 'down',
+      sprite: 'gymtrainer',
+      name: 'もんばん',
+      lines: ['（events.ts の NPC_SCRIPTS で はなす）'],
+      hideIf: 'passedGate4',
+    },
+    {
+      id: 'vroad-gate5',
+      x: 7,
+      y: 12,
+      facing: 'down',
+      sprite: 'gymtrainer',
+      name: 'もんばん',
+      lines: ['（events.ts の NPC_SCRIPTS で はなす）'],
+      hideIf: 'passedGate5',
+    },
+    {
+      id: 'vroad-gate6',
+      x: 7,
+      y: 11,
+      facing: 'down',
+      sprite: 'gymtrainer',
+      name: 'もんばん',
+      lines: ['（events.ts の NPC_SCRIPTS で はなす）'],
+      hideIf: 'passedGate6',
+    },
+    {
+      id: 'vroad-gate7',
+      x: 7,
+      y: 10,
+      facing: 'down',
+      sprite: 'gymtrainer',
+      name: 'もんばん',
+      lines: ['（events.ts の NPC_SCRIPTS で はなす）'],
+      hideIf: 'passedGate7',
+    },
+    {
+      id: 'vroad-gate8',
+      x: 7,
+      y: 9,
+      facing: 'down',
+      sprite: 'gymtrainer',
+      name: 'もんばん',
+      lines: ['（events.ts の NPC_SCRIPTS で はなす）'],
+      hideIf: 'passedGate8',
+    },
+  ],
+  signs: [],
+};
+
+/** チャンピオンロード 2F：かくしつうろ と こおりの へや */
+const vroad2: GameMap = {
+  id: 'vroad2',
+  name: 'チャンピオンロード 2F',
+  rows: [
+    'UUUUUUUuUUUUUUU',
+    'UUUUUUuuuUUUUUU',
+    'UUUUUUuuuUUUUUU',
+    'UUUUUUUuUUUUUUU',
+    'U///////U//U//U',
+    'U///U/UU/////UU',
+    'U/////U///////U',
+    'UUU///U///////U',
+    'UU/U//////////U',
+    'U/////////U///U',
+    'U////////U//UUU',
+    'UUUUUUUuUUUUUUU',
+    'UUUUUUUYYYYYYYU',
+    'UvvvvvvUUUUUUvU',
+    'UvvvvvvvvvvvvvU',
+    'UvvvvvvuvvvvvvU',
+    'UUUUUUUuUUUUUUU',
+  ],
+  warps: [
+    { x: 7, y: 16, to: 'vroad1', tx: 7, ty: 1, facing: 'down' },
+    { x: 7, y: 0, to: 'leagueyard', tx: 8, ty: 10, facing: 'up' },
+  ],
+  npcs: [
+    {
+      id: 'vroad-trainer1',
+      x: 3,
+      y: 14,
+      facing: 'right',
+      sprite: 'boy',
+      name: 'エリートトレーナー レン',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'vroad-trainer1',
+    },
+    {
+      id: 'vroad-trainer2',
+      x: 10,
+      y: 15,
+      facing: 'left',
+      sprite: 'girl',
+      name: 'エリートトレーナー ユイ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'vroad-trainer2',
+    },
+    {
+      id: 'vroad-trainer3',
+      x: 6,
+      y: 2,
+      facing: 'right',
+      sprite: 'boy',
+      name: 'ドラゴンつかい ゲン',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'vroad-trainer3',
+    },
+  ],
+  signs: [],
+};
+
+/** タケモンリーグの まえ。おおきな タワーが たつ */
+const leagueyard: GameMap = {
+  id: 'leagueyard',
+  name: 'タケモンリーグ',
+  rows: [
+    'TTTTTTTTTTTTTTTTT',
+    'TTTTTTLQQQLTTTTTT',
+    'TTTTTTKVKVKTTTTTT',
+    'TTTTTTKKVKKTTTTTT',
+    'T*.LQQKVKVKQQL.*T',
+    'T..KVKKKKKKKVK..T',
+    'T..KKKKKGKKKKK..T',
+    'T.......=.......T',
+    'T..S....=....*..T',
+    'T*......=......*T',
+    'RRRRRRRR=RRRRRRRR',
+    'RRRRRRRRHRRRRRRRR',
+  ],
+  warps: [
+    { x: 8, y: 11, to: 'vroad2', tx: 7, ty: 1, facing: 'down' },
+    { x: 8, y: 6, to: 'leaguetower', tx: 8, ty: 6, facing: 'up' },
+  ],
+  npcs: [],
+  signs: [{ x: 3, y: 8, lines: ['タケモンリーグ タワー\n「えらばれし トレーナーよ\nうえへ のぼれ」'] }],
+};
+
+/** リーグタワー 1F：かいふくセンター と ショップ。まんなかの かいだんで してんのうへ */
+const leaguetower: GameMap = {
+  id: 'leaguetower',
+  name: 'リーグタワー 1F',
+  rows: [
+    'wwwwwwwwwwwwwwwww',
+    'wxffxPww[wwPkkkkw',
+    'wfffffwwCwwfffffw',
+    'wcccccwwCwwcccccw',
+    'wffff@ffCfffffffw',
+    'wfffffffCfffffffw',
+    'wPffffffCffffffPw',
+    'wwwwwwwwmwwwwwwww',
+  ],
+  warps: [
+    { x: 8, y: 7, to: 'leagueyard', tx: 8, ty: 7, facing: 'down' },
+    { x: 8, y: 1, to: 'league1', tx: 5, ty: 8, facing: 'up' },
+  ],
+  inspects: [{ x: 5, y: 4, script: 'box-pc' }],
+  npcs: [
+    {
+      id: 'tower-nurse',
+      x: 3,
+      y: 2,
+      facing: 'down',
+      sprite: 'nurse',
+      name: 'かいふくセンターの おねえさん',
+      lines: ['（events.ts の NPC_SCRIPTS で はなす）'],
+    },
+    {
+      id: 'tower-clerk',
+      x: 13,
+      y: 2,
+      facing: 'down',
+      sprite: 'clerk',
+      name: 'てんいん',
+      lines: ['（events.ts の NPC_SCRIPTS で はなす）'],
+    },
+    {
+      // じつは ゴーストたけが ばけて いる（3 かい つづけて はなしかけると しょうたいを あらわす）
+      id: 'tower-challenger3',
+      x: 4,
+      y: 6,
+      facing: 'up',
+      sprite: 'boy',
+      name: 'ちょうせんしゃの しょうねん',
+      lines: ['（events.ts の NPC_SCRIPTS で はなす）'],
+      hideIf: 'baketakeRevealed',
+    },
+    {
+      id: 'baketake',
+      x: 4,
+      y: 6,
+      facing: 'up',
+      sprite: 'takemon-baketake',
+      name: 'ゴーストたけ',
+      lines: ['ケケケケッ！'],
+      showIf: 'baketakeRevealed',
+      symbol: {
+        species: 'baketake',
+        level: 75,
+        flag: 'metBaketake',
+      },
+    },
+    {
+      id: 'tower-guard',
+      x: 9,
+      y: 4,
+      facing: 'left',
+      sprite: 'gymtrainer',
+      name: 'リーグの かかりいん',
+      lines: ['この かいだんの うえが\nしてんのうの へやです。', 'いちど のぼったら\nチャンピオンに かつまで\nおりられません！', 'あいだで かいふくは できません。\nどうぐを たっぷり もって いきましょう。', 'まけたら してんのうは\nさいしょから ですよ！'],
+    },
+    // してんのうに いどむ じゅんびを して いる ちょうせんしゃ 3 にん（ひとりは ゴーストたけ）
+    {
+      id: 'tower-challenger1',
+      x: 12,
+      y: 5,
+      facing: 'left',
+      sprite: 'girl',
+      name: 'ちょうせんしゃの おねえさん',
+      lines: [
+        'わたしも これから\nしてんのうに いどむの。',
+        'まんたんのくすりと\nげんきのかけらを\nたっぷり かいこんだわ！',
+        '……ねえ、あそこの おとこのこ\nことばの おわりに\n「ケケ」って いうのよ。',
+        'なんども はなしかけたら\nどうなるのかしら……？',
+      ],
+    },
+    {
+      id: 'tower-challenger2',
+      x: 14,
+      y: 6,
+      facing: 'up',
+      sprite: 'oldman',
+      name: 'ちょうせんしゃの おじいさん',
+      lines: [
+        'わしも してんのうに\nいどむ じゅんびちゅうじゃ。',
+        'さいしょの たけりつは\nみずと こおり。\nでんきや くさが ききそうじゃ。',
+        'たけりくは くさと いわ、\nたけりえは ほのおと でんき……',
+        'のぼったら もどれん。\nレベルを あげて から いくのじゃぞ。',
+      ],
+    },
+  ],
+  signs: [],
+};
+
+/** リーグタワーの うえの へや（してんのう・チャンピオン）。かつと うえの かいだんが つかえる */
+function makeLeagueRoom(id: MapId, name: string, npcId: string, sprite: string, npcName: string, requires: StoryFlag, next: MapId): GameMap {
+  return {
+    id,
+    name,
+    rows: [
+      'ZZZZZ[ZZZZZ',
+      'ZANXXCXXNAZ',
+      'ZXXXXCXXXXZ',
+      'ZIXXXCXXXIZ',
+      'ZXXXXCXXXXZ',
+      'ZXXXXCXXXXZ',
+      'ZIXXXCXXXIZ',
+      'ZXXXXCXXXXZ',
+      'ZXXXXCXXXXZ',
+      'ZZZZZZZZZZZ',
+    ],
+    warps: [
+      {
+        x: 5,
+        y: 0,
+        to: next,
+        tx: 5,
+        ty: next === 'leaguehall' ? 6 : 8,
+        facing: 'up',
+        requires,
+        blockedLines: ['かいだんの まえに みえない かべが ある……', `${npcName}に かたないと\nうえへは いけない！`],
+      },
+    ],
+    npcs: [
+      {
+        id: npcId,
+        x: 5,
+        y: 2,
+        facing: 'down',
+        sprite,
+        name: npcName,
+        lines: ['（events.ts の NPC_SCRIPTS で はなす）'],
+      },
+    ],
+    signs: [],
+  };
+}
+
+/** でんどういりの へや：チャンピオンに かった トレーナーと タケモンを きろくする */
+const leaguehall: GameMap = {
+  id: 'leaguehall',
+  name: 'でんどういりの へや',
+  rows: [
+    'ZZZZZZZZZZZ',
+    'ZANZxxxZNAZ',
+    'ZXXXXCXXXXZ',
+    'ZIXXXCXXXIZ',
+    'ZXXXXCXXXXZ',
+    'ZIXXXCXXXIZ',
+    'ZXXXXCXXXXZ',
+    'ZZZZZmZZZZZ',
+  ],
+  warps: [{ x: 5, y: 7, to: 'leaguetower', tx: 8, ty: 4, facing: 'down' }],
+  inspects: [{ x: 5, y: 1, script: 'hall-machine' }],
+  npcs: [],
+  signs: [],
+};
+
 const town8: GameMap = {
   id: 'town8',
   name: 'たけのみやこ',
   rows: [
-    'TTTTTTTTTTTTTTTTTTTTTTTTTT',
-    'T.....LQQQQQQQQQL........T',
+    'TTTTTTTTTTTTTTTTTTTTT=TTTT',
+    'T.....LQQQQQQQQQL....=...T',
     'T.....KKKKKKKKKKK........T',
     'T.....KKVKKGKKVKK........T',
     'T..........=.S...........T',
@@ -2212,6 +2673,16 @@ const town8: GameMap = {
   ],
   warps: [
     { x: 0, y: 9, to: 'route7', tx: 34, ty: 6, facing: 'left' },
+    {
+      x: 21,
+      y: 0,
+      to: 'route8',
+      tx: 10,
+      ty: 16,
+      facing: 'up',
+      requires: 'heardLeague',
+      blockedLines: ['きたの もんは かたく とざされて いる。', '「この さき タケモンリーグ。\nしょうたいじょうの ない ものは\nとおれません」'],
+    },
     {
       x: 11,
       y: 3,
@@ -2562,6 +3033,17 @@ export const MAPS: Record<MapId, GameMap> = {
   grove,
   iceshrine,
   takemountain,
+  route8,
+  vroad1,
+  vroad2,
+  leagueyard,
+  leaguetower,
+  league1: makeLeagueRoom('league1', 'してんのう たけりつの へや', 'elite1', 'elite1', 'してんのう たけりつ', 'beatElite1', 'league2'),
+  league2: makeLeagueRoom('league2', 'してんのう たけりくの へや', 'elite2', 'elite2', 'してんのう たけりく', 'beatElite2', 'league3'),
+  league3: makeLeagueRoom('league3', 'してんのう たけりえの へや', 'elite3', 'elite3', 'してんのう たけりえ', 'beatElite3', 'league4'),
+  league4: makeLeagueRoom('league4', 'してんのう たけりょの へや', 'elite4', 'elite4', 'してんのう たけりょ', 'beatElite4', 'champroom'),
+  champroom: makeLeagueRoom('champroom', 'チャンピオンの へや', 'champion', 'champion', 'チャンピオン Maxたけ', 'beatChampionRun', 'leaguehall'),
+  leaguehall,
   islet,
 };
 

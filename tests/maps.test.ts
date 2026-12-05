@@ -62,6 +62,9 @@ describe('マップデータ', () => {
   it('ドアから入って出ると元の場所の前に戻る', () => {
     for (const map of Object.values(MAPS)) {
       for (const w of map.warps) {
+        // タケモンリーグの うえの へやは のぼったら もどれない（かつまで すすむ）
+        const up = ['league1', 'league2', 'league3', 'league4', 'champroom', 'leaguehall'];
+        if (up.includes(w.to) || up.includes(map.id)) continue;
         const back = MAPS[w.to].warps.find((b) => b.to === map.id);
         expect(back, `${w.to} から ${map.id} へ戻る道`).toBeDefined();
       }
@@ -91,7 +94,8 @@ describe('マップデータ', () => {
 describe('歩いてたどり着けるか', () => {
   for (const map of Object.values(MAPS)) {
     it(`${map.id}: 入口から全ての出口へ歩けて、全員・全看板に話しかけられる`, () => {
-      const occupied = new Set(map.npcs.map((n) => `${n.x},${n.y}`));
+      // hideIf の ある 人（もんばん など）は いつか どくので、みちを ふさいで いても よい
+      const occupied = new Set(map.npcs.filter((n) => !n.hideIf).map((n) => `${n.x},${n.y}`));
       const ok = (x: number, y: number) => walkable(map.id, x, y) && !occupied.has(`${x},${y}`);
       // このマップへ入ってくる着地点から探索する
       const starts = Object.values(MAPS).flatMap((m) => m.warps.filter((w) => w.to === map.id).map((w) => [w.tx, w.ty]));
