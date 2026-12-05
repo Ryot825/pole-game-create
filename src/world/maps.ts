@@ -1565,7 +1565,7 @@ const islet: GameMap = {
       sprite: 'takemon-kaenryou',
       name: 'かえんりょう',
       lines: ['ゴアアアアッ！'],
-      symbol: { species: 'kaenryou', level: 28, flag: 'metUzuryu' },
+      symbol: { species: 'kaenryou', level: 30, flag: 'metUzuryu' },
     },
   ],
   signs: [],
