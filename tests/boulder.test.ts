@@ -122,6 +122,17 @@ describe('タケマウンテン（7ばんどうろの かくれみちの さき�
   it('でんせつの RTドラゴンは どこの マップでも やせいで でない（どうくつの シンボルだけ）', () => {
     for (const [id, list] of Object.entries(ENCOUNTERS)) expect((list ?? []).map((e) => e.species), id).not.toContain('rtdragon');
   });
+  it('エンペラーりょうの じょうけんの 4 たいは シンボルでしか あえない（やせい・トレーナーに いない）', () => {
+    const legends = ['takeking', 'takequeen', 'takejack', 'rtdragon'];
+    const wild = Object.values(ENCOUNTERS).flatMap((l) => (l ?? []).map((e) => e.species));
+    const trainer = Object.values(TRAINERS).flatMap((t) => [t.team, ...Object.values(t.teamVs ?? {})].flat().map((s) => s.species));
+    const symbols = Object.values(MAPS).flatMap((m) => m.npcs.flatMap((n) => (n.symbol ? [n.symbol.species] : [])));
+    for (const sp of legends) {
+      expect(wild, sp).not.toContain(sp);
+      expect(trainer, sp).not.toContain(sp);
+      expect(symbols.filter((x) => x === sp), sp).toHaveLength(1);
+    }
+  });
   it('でんせつの RTドラゴンは トレーナーも つかわない', () => {
     for (const t of Object.values(TRAINERS)) {
       const all = [t.team, ...Object.values(t.teamVs ?? {})].flat();
