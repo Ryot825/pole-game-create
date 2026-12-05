@@ -22,7 +22,10 @@ export class PvpSession {
   /** てもちを みせあって、おなじ たねを きめる */
   async start(myParty: TakemonInstance[]): Promise<void> {
     this.link.send({ t: 'hello', v: PROTOCOL, party: partyForWire(myParty) });
-    const hello = (await this.mailbox.next((m) => m.t === 'hello')) as Extract<NetMessage, { t: 'hello' }>;
+    const got = await this.mailbox.next((m) => m.t === 'hello' || m.t === 'record');
+    // あいてが「きろくを みる」を えらんで いた
+    if (got.t === 'record') throw new Error('mode');
+    const hello = got as Extract<NetMessage, { t: 'hello' }>;
     if (hello.v !== PROTOCOL) throw new Error('version');
     const oppParty = sanitizeParty(hello.party);
     if (oppParty.length === 0) throw new Error('party');

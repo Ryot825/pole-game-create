@@ -12,9 +12,14 @@ import { ButtonGrid, GridItem } from '../ui/ButtonGrid';
 import { controls } from '../input/Controls';
 import { hostRoom, joinRoom, Link, PendingRoom } from '../net/link';
 import { PvpSession } from '../net/session';
+import { buildRecord, exchangeRecords, TrainerRecord } from '../net/record';
 
 export interface PvpSceneData {
   onDone: () => void;
+  /** 'record' なら たたかわずに おたがいの きろくを みせあう */
+  mode?: 'battle' | 'record';
+  /** いま いる ばしょの なまえ（きろくで あいてに みせる） */
+  place?: string;
 }
 
 type View = 'player' | 'enemy';
@@ -74,6 +79,7 @@ export class PvpScene extends Phaser.Scene {
   // ---------------- つなぐ まで ----------------
 
   private async run(): Promise<void> {
+    if (this.data_.mode === 'record') return this.runRecord();
     if (gameState.party.length === 0) {
       await say(['タケモンを もって いないと\nつうしん たいせんは できない！']);
       return;
@@ -100,13 +106,114 @@ export class PvpScene extends Phaser.Scene {
       await session.start(gameState.party);
     } catch (e) {
       this.clearStatus();
-      await say([(e as Error).message === 'version' ? 'あいての ゲームの バージョンが\nちがう みたい……\nアプリを ひらきなおして みてね。' : 'つうしんが きれました……']);
+      const msg = (e as Error).message;
+      if (msg === 'mode') {
+        await say(['あいては「ともだちの きろく」を\nえらんで いる みたい……', 'おなじ ものを えらんで\nもういちど つないでね。']);
+        session.close();
+        return;
+      }
+      await say([msg === 'version' ? 'あいての ゲームの バージョンが\nちがう みたい……\nアプリを ひらきなおして みてね。' : 'つうしんが きれました……']);
       session.close();
       return;
     }
     this.clearStatus();
     sfx('select');
     await this.battle();
+  }
+
+  // ---------------- ともだちの きろく ----------------
+
+  private async runRecord(): Promise<void> {
+    const c = await ask(
+      ['ともだちの きろくを みよう！\nバッジ・てもち・ボックスの\nタケモンを みせあうよ。', '（みる だけ なので\nタケモンは かわらないよ）', 'どうする？'],
+      ['へやを つくる', 'へやに はいる', 'やめる'],
+    );
+    if (c === 2) return;
+    let link: Link | null;
+    try {
+      link = c === 0 ? await this.host() : await this.join();
+    } catch (e) {
+      console.warn(e);
+      this.clearStatus();
+      await say(['つうしんに しっぱい しました……', 'インターネットに つながって いるか\nたしかめて もういちど ためしてね。']);
+      return;
+    }
+    if (!link) return;
+    this.setStatus('きろくを もらって います……');
+    let rec: TrainerRecord;
+    try {
+      rec = await exchangeRecords(link, buildRecord(gameState, this.data_.place ?? '？？？'));
+    } catch (e) {
+      this.clearStatus();
+      const msg = (e as Error).message;
+      await say([
+        msg === 'mode'
+          ? 'あいては「つうしん たいせん」を\nえらんで いる みたい……\nおなじ ものを えらんでね。'
+          : msg === 'version'
+            ? 'あいての ゲームの バージョンが\nちがう みたい……\nアプリを ひらきなおして みてね。'
+            : 'つうしんが きれました……',
+      ]);
+      link.close();
+      return;
+    }
+    this.clearStatus();
+    // みせあったら もう つうしんは いらない（すこし まって とじる）
+    this.time.delayedCall(1500, () => link!.close());
+    sfx('select');
+    await this.showRecord(rec);
+  }
+
+  /** ともだちの きろくを みせる */
+  private async showRecord(rec: TrainerRecord): Promise<void> {
+    const { width } = this.scale;
+    const panel = this.add.container(0, 0);
+    const txt = (x: number, y: number, t: string, size: number, color = '#ffffff') =>
+      this.add.text(x, y, t, { fontFamily: FONT_FAMILY, fontSize: `${size}px`, color }).setResolution(2);
+    let page = -1; // -1 = てもち、0〜 = ボックスの ページ
+    const PER = 10;
+    const pages = Math.max(1, Math.ceil(rec.box.length / PER));
+    const starterName = rec.starter ? SPECIES[rec.starter].name : '？？？';
+    for (;;) {
+      panel.removeAll(true);
+      panel.add(txt(32, 20, 'ともだちの きろく', 40, '#ffe066'));
+      if (rec.cleared) panel.add(txt(width - 32, 28, '★ クリア', 30, '#ffb0e0').setOrigin(1, 0));
+      panel.add(txt(32, 76, `いる ところ：${rec.place}`, 24));
+      panel.add(txt(32, 110, `あいぼう：${starterName}　バッジ ${rec.badges.length}こ　しゅるい ${rec.kinds}`, 24));
+      panel.add(txt(32, 142, rec.badges.length ? rec.badges.join(' ') : '（バッジは まだ ないよ）', 20, '#c8e8a0'));
+      const top = 186;
+      if (page < 0) {
+        panel.add(txt(32, top, `てもち（${rec.party.length}）`, 28, '#ffe066'));
+        const cw = (width - 48) / 3;
+        rec.party.forEach((m, i) => {
+          const x = 24 + (i % 3) * cw;
+          const y = top + 44 + Math.floor(i / 3) * 150;
+          const g = this.add.graphics().fillStyle(0x2d3f24, 1).fillRoundedRect(x + 4, y, cw - 8, 140, 14);
+          const img = this.add.image(x + cw / 2, y + 86, `takemon-${m.species}`).setOrigin(0.5, 1).setScale(2.4);
+          panel.add([g, img, txt(x + cw / 2, y + 92, `${SPECIES[m.species].name}`, 20).setOrigin(0.5, 0), txt(x + cw / 2, y + 114, `Lv${m.level}`, 20, '#ffe066').setOrigin(0.5, 0)]);
+        });
+        if (!rec.party.length) panel.add(txt(32, top + 50, '（てもちは いないよ）', 24));
+      } else {
+        panel.add(txt(32, top, `ボックス（${rec.box.length}）　${page + 1}/${pages}`, 28, '#ffe066'));
+        const list = rec.box.slice(page * PER, page * PER + PER);
+        list.forEach((m, i) => {
+          const x = 40 + (i % 2) * ((width - 80) / 2);
+          const y = top + 50 + Math.floor(i / 2) * 50;
+          panel.add(txt(x, y, `${SPECIES[m.species].name} Lv${m.level}`, 26));
+        });
+        if (!rec.box.length) panel.add(txt(32, top + 50, '（ボックスは からっぽ）', 24));
+      }
+      const labels = page < 0 ? ['ボックスを みる', 'とじる'] : page + 1 < pages ? ['つぎへ', 'てもち', 'とじる'] : ['てもち', 'とじる'];
+      this.menu = new ButtonGrid(this, labels.map((label) => ({ label })), { x: 24, y: this.viewH - 112, w: width - 48, h: 96 }, true, labels.length);
+      const i = await this.menu.choose();
+      this.destroyMenu();
+      const pick = labels[i];
+      if (i < 0 || pick === 'とじる') break;
+      sfx('select');
+      if (pick === 'ボックスを みる') page = 0;
+      else if (pick === 'つぎへ') page++;
+      else page = -1;
+    }
+    panel.destroy();
   }
 
   /** へやを つくって まつ（やめたら null） */
