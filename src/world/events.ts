@@ -71,30 +71,12 @@ export const SHOP_STOCK: Record<string, string[]> = {
 export const SHOP_COUNTS = [1, 5, 10];
 /** ショップの いちらんは 1 ページ 5 こまで（がめんから はみださない） */
 export const SHOP_PER_PAGE = 5;
-/** ショップの あいさつ（リーグタワーの にせものの てんいんさんは ごびが へん） */
-interface ShopWords {
-  greet: string;
-  again: string;
-  thanks: string;
-}
-const NORMAL_WORDS: ShopWords = {
-  greet: 'いらっしゃいませ！\nなにを おもとめですか？',
-  again: 'ほかにも なにか いかがですか？',
-  thanks: 'まいど ありがとう ございました！',
-};
-/** ゴーストたけが ばけた てんいんさん：ごびに「ケケ」が でて しまう */
-export const GHOST_WORDS: ShopWords = {
-  greet: 'いらっしゃいませ……ケケ！\nなにを おもとめですかケケ？',
-  again: 'ほかにも なにか いかがですかケケ？',
-  thanks: 'まいど ありがとう ございましたケケ……',
-};
-
 /** かいものを した ときは true */
-async function shop(stock: string[], speaker: string, words: ShopWords = NORMAL_WORDS): Promise<boolean> {
+async function shop(stock: string[], speaker: string): Promise<boolean> {
   let first = true;
   let bought = false;
   for (;;) {
-    const greet = first ? words.greet : words.again;
+    const greet = first ? 'いらっしゃいませ！\nなにを おもとめですか？' : 'ほかにも なにか いかがですか？';
     first = false;
     const i = await pickFromList(`${greet}\n（おかね ${gameState.money}えん）`, stock.map((id) => `${ITEMS[id].name}　${ITEMS[id].price}えん`), speaker, SHOP_PER_PAGE);
     if (i < 0) break;
@@ -114,7 +96,7 @@ async function shop(stock: string[], speaker: string, words: ShopWords = NORMAL_
     bought = true;
     await say([`${item.name}を ${count}こ かった！\n（のこり ${gameState.money}えん）`]);
   }
-  await say([words.thanks], speaker);
+  await say(['まいど ありがとう ございました！'], speaker);
   return bought;
 }
 
@@ -127,11 +109,11 @@ async function giveBoat(speaker: string): Promise<void> {
 }
 
 
-/** リーグタワーの てんいんさん：なにも かわずに つづけて はなしかけた かいすう */
-let towerNoBuy = 0;
+/** リーグタワーの ファンの おとこのこ（じつは ゴーストたけ）に つづけて はなしかけた かいすう。タワーに はいると 0 */
+let fanTalks = 0;
 export const TOWER_REVEAL_COUNT = 3;
-export function resetTowerClerk(): void {
-  towerNoBuy = 0;
+export function resetTowerFan(): void {
+  fanTalks = 0;
 }
 
 /** チャンピオンロードの バッジの もん（n = 1〜8） */
@@ -196,25 +178,26 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
   'snowman-west': (ctx) => snowman(ctx, 'west'),
   'snowman-south': (ctx) => snowman(ctx, 'south'),
   'tower-nurse': (_ctx, speaker) => nurse('leaguetower', speaker, { x: 3, y: 4 }),
-  async 'tower-clerk'(ctx, speaker) {
-    if (await shop(SHOP_STOCK.tower, speaker, GHOST_WORDS)) {
-      towerNoBuy = 0;
+  'tower-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.tower, speaker)),
+  /** ゴーストたけが ばけた おとこのこ：ごびに「ケケ」。3 かい つづけて はなすと しょうたいを あらわす */
+  async 'tower-fan'(ctx, speaker) {
+    fanTalks++;
+    if (fanTalks === 1) {
+      await say(['チャンピオンの Maxたけさんを\nみに きたんだケケ！', 'ぼく ずっと ここで\nまって いるんだケケ。'], speaker);
       return;
     }
-    towerNoBuy++;
-    if (towerNoBuy < TOWER_REVEAL_COUNT) return;
-    towerNoBuy = 0;
-    await say(['……………', '……おきゃくさん\nまた なにも かわないの？', '……ケ……ケケ……'], speaker);
+    if (fanTalks < TOWER_REVEAL_COUNT) {
+      await say(['……な、なに？\nぼくの かおに なにか\nついて いるケケ？'], speaker);
+      return;
+    }
+    fanTalks = 0;
+    await say(['……し、しつこいケケ……！', '……ケ……ケケ……'], speaker);
     sfx('spotted');
     gameState.set('baketakeRevealed');
-    ctx.hideNpc('tower-clerk');
+    ctx.hideNpc('tower-fan');
     ctx.showNpc('baketake');
     ctx.save();
-    await say(['ケケケケケッ！！', 'なんと！ てんいんさんの しょうたいは\nタケモンの ゴーストたけ だった！']);
-  },
-  async 'tower-clerk2'(_ctx, speaker) {
-    await say(['ゴーストたけを おいはらって くれて\nありがとう ございます！', 'おくで ねむらされて いたんです……\nおれいに がんばって うりますね！'], speaker);
-    await shop(SHOP_STOCK.tower, speaker);
+    await say(['ケケケケケッ！！', 'なんと！ おとこのこの しょうたいは\nタケモンの ゴーストたけ だった！']);
   },
   elite1: (ctx, speaker) =>
     elite(
@@ -907,6 +890,7 @@ export const ENTER_SCRIPTS: Partial<Record<MapId, (ctx: EventContext) => Promise
   town8: leagueCall,
   /** リーグタワー：してんのうは さいしょから。まけたら ここで ふっかつ */
   async leaguetower() {
+    fanTalks = 0;
     for (const f of LEAGUE_RUN_FLAGS) gameState.unset(f);
     gameState.respawn = { mapId: 'leaguetower', x: 3, y: 4, facing: 'up' };
   },

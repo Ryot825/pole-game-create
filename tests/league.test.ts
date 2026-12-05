@@ -4,7 +4,7 @@ import { MAPS, MapId } from '../src/world/maps';
 import { passable, pushBoulder, slideMove } from '../src/world/movement';
 import { TILES } from '../src/world/tiles';
 import { ENCOUNTERS } from '../src/world/encounters';
-import { ENTER_SCRIPTS, NPC_SCRIPTS, SHOP_PER_PAGE, SHOP_STOCK, resetTowerClerk } from '../src/world/events';
+import { ENTER_SCRIPTS, NPC_SCRIPTS, SHOP_PER_PAGE, SHOP_STOCK, resetTowerFan } from '../src/world/events';
 import type { EventContext } from '../src/world/events';
 import { gameState, GYM_BADGES, newGame } from '../src/state/gameState';
 import { dialog } from '../src/ui/dialog';
@@ -207,7 +207,7 @@ function ctxOf(over: Partial<EventContext> = {}): EventContext {
 describe('だい 3 しょうの イベント', () => {
   beforeEach(() => {
     newGame();
-    resetTowerClerk();
+    resetTowerFan();
     pages.length = 0;
     picks.length = 0;
   });
@@ -237,52 +237,47 @@ describe('だい 3 しょうの イベント', () => {
     expect(gameState.has('passedGate8')).toBe(true);
   });
 
-  // 1 ページめの「やめる」（5 こ ＋ つぎへ の つぎ）
-  const quit = Math.min(SHOP_STOCK.tower.length, SHOP_PER_PAGE) + (SHOP_STOCK.tower.length > SHOP_PER_PAGE ? 1 : 0);
-
-  it('まさかの しかけ：なにも かわずに 3 かい はなしかけると てんいんさんは ゴーストたけ', async () => {
+  it('まさかの しかけ：ファンの おとこのこに 3 かい つづけて はなしかけると ゴーストたけ', async () => {
     const hidden: string[] = [];
     const shown: string[] = [];
     const c = ctxOf({ hideNpc: (id) => hidden.push(id), showNpc: (id) => shown.push(id) });
-    for (let i = 0; i < 2; i++) {
-      picks.push(quit);
-      await NPC_SCRIPTS['tower-clerk'](c, 'てんいん');
-    }
+    for (let i = 0; i < 2; i++) await NPC_SCRIPTS['tower-fan'](c, 'おとこのこ');
     expect(gameState.has('baketakeRevealed')).toBe(false);
-    picks.push(quit);
-    await NPC_SCRIPTS['tower-clerk'](c, 'てんいん');
+    // ヒント：ごびが へん
+    expect(pages.some((p) => p.includes('ケケ'))).toBe(true);
+    await NPC_SCRIPTS['tower-fan'](c, 'おとこのこ');
     expect(gameState.has('baketakeRevealed')).toBe(true);
-    expect(hidden).toEqual(['tower-clerk']);
+    expect(hidden).toEqual(['tower-fan']);
     expect(shown).toEqual(['baketake']);
     expect(pages.some((p) => p.includes('ゴーストたけ'))).toBe(true);
-    // ヒント：にせものの てんいんさんは ごびが へん
-    expect(pages.some((p) => p.includes('ケケ？'))).toBe(true);
   });
 
-  it('かいものを すると かぞえなおし', async () => {
+  it('タワーに はいりなおすと かぞえなおし', async () => {
     const c = ctxOf();
-    for (let i = 0; i < 2; i++) {
-      picks.push(quit);
-      await NPC_SCRIPTS['tower-clerk'](c, 'てんいん');
-    }
-    picks.push(0, 0, quit); // すごいたけボールを 1 こ かう
-    await NPC_SCRIPTS['tower-clerk'](c, 'てんいん');
-    expect(gameState.bag['super-ball']).toBe(1);
-    for (let i = 0; i < 2; i++) {
-      picks.push(quit);
-      await NPC_SCRIPTS['tower-clerk'](c, 'てんいん');
-    }
+    for (let i = 0; i < 2; i++) await NPC_SCRIPTS['tower-fan'](c, 'おとこのこ');
+    await ENTER_SCRIPTS.leaguetower!(c);
+    for (let i = 0; i < 2; i++) await NPC_SCRIPTS['tower-fan'](c, 'おとこのこ');
     expect(gameState.has('baketakeRevealed')).toBe(false);
   });
 
-  it('ゴーストたけは シンボル。たおすと ほんものの てんいんさんが でて くる', () => {
+  it('ゴーストたけは タワー 1F の おとこのこに ばけた シンボル。ショップの てんいんさんは ふつう', async () => {
     const tower = MAPS.leaguetower;
     const bk = tower.npcs.find((n) => n.id === 'baketake')!;
+    const fan = tower.npcs.find((n) => n.id === 'tower-fan')!;
     expect(bk.showIf).toBe('baketakeRevealed');
     expect(bk.symbol?.species).toBe('baketake');
-    expect(bk.symbol?.thenShow).toBe('tower-clerk2');
-    expect(tower.npcs.find((n) => n.id === 'tower-clerk')!.hideIf).toBe('baketakeRevealed');
-    expect(tower.npcs.find((n) => n.id === 'tower-clerk2')!.showIf).toBe(bk.symbol?.flag);
+    expect(bk.symbol?.level).toBe(75);
+    expect([bk.x, bk.y]).toEqual([fan.x, fan.y]);
+    expect(fan.hideIf).toBe('baketakeRevealed');
+    const clerk = tower.npcs.find((n) => n.id === 'tower-clerk')!;
+    expect(clerk.hideIf).toBeUndefined();
+    const quit = Math.min(SHOP_STOCK.tower.length, SHOP_PER_PAGE) + (SHOP_STOCK.tower.length > SHOP_PER_PAGE ? 1 : 0);
+    for (let i = 0; i < 4; i++) {
+      picks.push(quit);
+      await NPC_SCRIPTS['tower-clerk'](ctxOf(), 'てんいん');
+    }
+    expect(gameState.has('baketakeRevealed')).toBe(false);
+    expect(pages.some((p) => p.includes('ケケ'))).toBe(false);
   });
 
   it('タワーの かいふくセンターで やすむと タワーで ふっかつ', async () => {
