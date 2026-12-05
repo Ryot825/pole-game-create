@@ -220,15 +220,17 @@ describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s
     expect(t.at(-1)!.species).toBe('toshibu');
   });
 
-  it('タケモンリーグ：してんのうは Lv80 では かちにくく Lv90 なら かちこせる。チャンピオンは Lv84 で ほぼ まけ、Lv92 で かちこせる', () => {
+  it('タケモンリーグ：してんのうは Lv78 では かちにくく Lv90 なら かちこせる。チャンピオンは Lv80 で ほぼ まけ、Lv90 で かちこせる', () => {
     const third = st === 'rikumon' ? 'rikupanman' : 'ritsupanman';
     const P = (lv: number) => [C(third, lv), C('kaenryou', lv - 1), C('rtdragon', lv - 1), C('goroiwa', lv - 2), C('tsuraratake', lv - 2), C('takequeen', lv - 2)];
     for (const id of ['elite1', 'elite2', 'elite3', 'elite4']) {
-      expect(pct(() => fight(P(80), team(id, st), 5)), id).toBeLessThan(60);
+      expect(pct(() => fight(P(78), team(id, st), 5)), id).toBeLessThan(60);
       expect(pct(() => fight(P(90), team(id, st), 5)), id).toBeGreaterThan(65);
     }
-    expect(pct(() => fight(P(84), team('champion', st), 5))).toBeLessThan(25);
-    expect(pct(() => fight(P(92), team('champion', st), 5))).toBeGreaterThan(45);
+    expect(pct(() => fight(P(80), team('champion', st), 5))).toBeLessThan(30);
+    expect(pct(() => fight(P(90), team('champion', st), 5))).toBeGreaterThan(60);
+    // エンペラーりょうと チャンピオンの エースの レベルの さは 7 くらい
+    expect(team('champion', st).at(-1)!.level - team('emperor', st).at(-1)!.level).toBe(7);
     expect(team('champion', st).at(-1)!.species).toBe('maxdragon');
   });
 

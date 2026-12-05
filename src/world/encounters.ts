@@ -66,6 +66,9 @@ export const ENCOUNTERS: Partial<Record<MapId, EncounterSlot[]>> = {
     { species: 'oohappane', weight: 25, minLevel: 51, maxLevel: 54 },
     { species: 'goroiwa', weight: 25, minLevel: 52, maxLevel: 54 },
     { species: 'tsuraratake', weight: 25, minLevel: 52, maxLevel: 54 },
+    // めずらしい：エンペラーりょうの -10 くらい（レベルあげ よう）
+    { species: 'ootake', weight: 12, minLevel: 71, maxLevel: 73 },
+    { species: 'kurotake', weight: 8, minLevel: 70, maxLevel: 72 },
   ],
   cave2: [
     { species: 'goroishi', weight: 35, minLevel: 38, maxLevel: 41 },

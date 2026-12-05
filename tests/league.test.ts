@@ -366,6 +366,14 @@ describe('あたらしい どうぐ', () => {
     expect(gameState.usePpItem('pp-restore', t)).toBe(true);
     expect(t.moves.map((m) => m.pp)).toEqual(full);
   });
+  it('でんせつの ちくりんに エンペラーりょうの -10 くらいの めずらしい やせい（レベルあげ よう）', () => {
+    const ace = TRAINERS.emperor.team.at(-1)!.level;
+    const rare = ENCOUNTERS.grove!.filter((e) => e.minLevel >= ace - 12);
+    expect(rare.length).toBeGreaterThan(0);
+    for (const e of rare) expect(Math.abs((e.minLevel + e.maxLevel) / 2 - (ace - 10))).toBeLessThanOrEqual(2);
+    const w = ENCOUNTERS.grove!.reduce((a, e) => a + e.weight, 0);
+    expect(rare.reduce((a, e) => a + e.weight, 0) / w).toBeLessThan(0.25);
+  });
   it('ゴーストたけの ヒントを くれる トレーナーが いる', () => {
     const hints = Object.values(TRAINERS).filter((t) => t.chapter === 3 && t.after.some((l) => l.includes('ケケ') || l.includes('しょうたい')));
     expect(hints.length).toBeGreaterThanOrEqual(3);
