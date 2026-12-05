@@ -12,6 +12,47 @@ export interface EncounterSlot {
 export const ENCOUNTER_RATE = 0.1;
 
 export const ENCOUNTERS: Partial<Record<MapId, EncounterSlot[]>> = {
+  // ---- だい 2 しょう ----
+  route5: [
+    { species: 'goroishi', weight: 30, minLevel: 41, maxLevel: 44 },
+    { species: 'iwatake', weight: 25, minLevel: 41, maxLevel: 44 },
+    { species: 'mogutake', weight: 20, minLevel: 42, maxLevel: 44 },
+    { species: 'gorumon', weight: 15, minLevel: 42, maxLevel: 45 },
+    { species: 'kurotake', weight: 10, minLevel: 42, maxLevel: 44 },
+  ],
+  route6: [
+    { species: 'yukitake', weight: 35, minLevel: 46, maxLevel: 49 },
+    { species: 'koorimon', weight: 25, minLevel: 47, maxLevel: 49 },
+    { species: 'amagumon', weight: 20, minLevel: 47, maxLevel: 49 },
+    { species: 'kurotake', weight: 15, minLevel: 47, maxLevel: 49 },
+    { species: 'tsuraratake', weight: 5, minLevel: 48, maxLevel: 50 },
+  ],
+  route7: [
+    { species: 'koorimon', weight: 20, minLevel: 52, maxLevel: 55 },
+    { species: 'oohappane', weight: 20, minLevel: 53, maxLevel: 55 },
+    { species: 'kurotake', weight: 20, minLevel: 53, maxLevel: 55 },
+    { species: 'tsuraratake', weight: 15, minLevel: 52, maxLevel: 54 },
+    { species: 'goroiwa', weight: 15, minLevel: 52, maxLevel: 54 },
+    { species: 'takitake', weight: 10, minLevel: 53, maxLevel: 55 },
+  ],
+  takemountain: [
+    { species: 'goroiwa', weight: 30, minLevel: 50, maxLevel: 54 },
+    { species: 'iwatake', weight: 30, minLevel: 50, maxLevel: 54 },
+    { species: 'kurotake', weight: 20, minLevel: 51, maxLevel: 54 },
+    { species: 'mogutake', weight: 20, minLevel: 50, maxLevel: 53 },
+  ],
+  grove: [
+    { species: 'kurotake', weight: 25, minLevel: 56, maxLevel: 59 },
+    { species: 'oohappane', weight: 25, minLevel: 56, maxLevel: 59 },
+    { species: 'goroiwa', weight: 25, minLevel: 57, maxLevel: 59 },
+    { species: 'tsuraratake', weight: 25, minLevel: 57, maxLevel: 59 },
+  ],
+  cave2: [
+    { species: 'goroishi', weight: 35, minLevel: 43, maxLevel: 46 },
+    { species: 'iwatake', weight: 30, minLevel: 43, maxLevel: 46 },
+    { species: 'mogutake', weight: 20, minLevel: 44, maxLevel: 46 },
+    { species: 'kurotake', weight: 15, minLevel: 44, maxLevel: 46 },
+  ],
   route1: [
     { species: 'koromon', weight: 40, minLevel: 2, maxLevel: 4 },
     { species: 'happane', weight: 25, minLevel: 3, maxLevel: 5 },

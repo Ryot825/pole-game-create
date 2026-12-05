@@ -76,7 +76,7 @@ function validPos(p: unknown): p is SavePosition {
 /** なまえが かわった わざ（ふるい セーブを よめる ように） */
 const RENAMED_MOVES: Record<string, string> = { 'whirlpool-strike': 'kaen-burst', 'whirl-leaf': 'kaen-burst' };
 /** なまえが かわった タケモン（うずしおりゅう → かえんりょう） */
-const RENAMED_SPECIES: Record<string, string> = { uzuryu: 'kaenryou' };
+const RENAMED_SPECIES: Record<string, string> = { uzuryu: 'kaenryou', hyouryuu: 'takequeen' };
 
 function renameMoves(list: unknown): void {
   if (!Array.isArray(list)) return;
@@ -106,12 +106,14 @@ function validMon(m: unknown): m is TakemonInstance {
 /** 保存データを読み込んで GameState を作る（壊れていたら null） */
 export function fromSaveData(raw: unknown): { state: GameState; position: SavePosition } | null {
   const d = raw as SaveData;
+  // なくなった マップ（いわの ほこら → タケマウンテン）
+  for (const p of [d?.position, d?.respawn] as { mapId: string }[]) if (p && typeof p === 'object' && p.mapId === 'rockshrine') p.mapId = 'takemountain';
   if (!d || typeof d !== 'object' || d.version !== VERSION || !validPos(d.position)) return null;
   renameMoves(d.party);
   renameMoves(d.box);
   if (!Array.isArray(d.party) || !d.party.every(validMon)) return null;
   const s = new GameState();
-  s.flags = new Set(Array.isArray(d.flags) ? d.flags : []);
+  s.flags = new Set(Array.isArray(d.flags) ? d.flags.map((f) => ((f as string) === 'metHyouryuu' ? 'metTakeQueen' : f)) : []);
   s.party = d.party;
   s.box = Array.isArray(d.box) ? d.box.filter(validMon) : [];
   s.bag = {};

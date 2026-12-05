@@ -3,7 +3,7 @@ import { controls } from '../input/Controls';
 import { DIR_VECTORS, Direction } from '../input/direction';
 import { PAD_AREA_HEIGHT, TILE_SIZE, WORLD_ZOOM } from '../config/layout';
 import { GameMap, MAPS, MapId, NpcDef, npcPresent, START_POSITION, symbolSpecies, tileAt } from '../world/maps';
-import { currentAt, effectiveChar, passable, tileTexture } from '../world/movement';
+import { currentAt, effectiveChar, isIce, passable, pushBoulder, tileTexture } from '../world/movement';
 import { isEncounterTile, TILES } from '../world/tiles';
 import { ask, dialog, say } from '../ui/dialog';
 import { SPECIES } from '../data/takemon';
@@ -61,6 +61,26 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   islandgym: 'route2',
   wreck: 'hideout',
   wreck2: 'hideout',
+  route5: 'route2',
+  cave2: 'cave',
+  town6: 'town3',
+  center7: 'center',
+  shop6: 'town3',
+  gym6: 'route2',
+  route6: 'route2',
+  town7: 'town4',
+  center8: 'center',
+  shop7: 'town4',
+  gym7: 'route2',
+  route7: 'route',
+  town8: 'town3',
+  center9: 'center',
+  shop8: 'town3',
+  hideout3: 'hideout',
+  gym8: 'castle',
+  grove: 'cave',
+  iceshrine: 'cave',
+  takemountain: 'cave',
   islet: 'cave',
 };
 const HAS = (f: StoryFlag) => gameState.has(f);
@@ -89,6 +109,7 @@ export class WorldScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Sprite;
   private grassOverlay!: Phaser.GameObjects.Image;
   private npcs: Npc[] = [];
+  private boulders: { x: number; y: number; sprite: Phaser.GameObjects.Image }[] = [];
   private tileImages = new Map<string, Phaser.GameObjects.Image>();
   private tileX = 0;
   private tileY = 0;
@@ -117,6 +138,7 @@ export class WorldScene extends Phaser.Scene {
     this.warping = false;
     this.busy = false;
     this.npcs = [];
+    this.boulders = [];
   }
 
   create(): void {
@@ -136,20 +158,12 @@ export class WorldScene extends Phaser.Scene {
 
     for (const def of map.npcs) {
       // ストーリーの すすみぐあいで いたり いなかったり する（どろぼうだん など）
-      if (!npcPresent(def, (f) => gameState.has(f))) continue;
-      if (def.symbol) {
-        // 姿の 見えている 野生の タケモン（倒すか つかまえると いなくなる）
-        const [cx, cy] = center(def.x, def.y);
-        const tex = def.symbol.otherStarter ? `takemon-${symbolSpecies(def.symbol, gameState.starterLine)}` : def.sprite;
-        const sprite = this.add.sprite(cx, cy + TILE_SIZE / 2, tex).setOrigin(0.5, 1).setScale(0.75);
-        this.tweens.add({ targets: sprite, scaleY: 0.7, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-        this.npcs.push({ def, sprite, x: def.x, y: def.y });
-        continue;
-      }
-      const sprite = this.add.sprite(0, 0, `${def.sprite}-down`).setPosition(...center(def.x, def.y));
-      const npc = { def, sprite, x: def.x, y: def.y };
-      setFacingTexture(sprite, def.sprite, def.facing);
-      this.npcs.push(npc);
+      if (npcPresent(def, (f) => gameState.has(f))) this.spawnNpc(def);
+    }
+
+    // おして うごかせる いわ（はいる たびに もとの ばしょ）
+    for (const b of map.boulders ?? []) {
+      this.boulders.push({ x: b.x, y: b.y, sprite: this.add.image(...center(b.x, b.y), 'boulder') });
     }
 
     this.player = this.add.sprite(...center(this.tileX, this.tileY), this.map.boat ? 'boat-down' : 'trainer-down');
@@ -214,6 +228,25 @@ export class WorldScene extends Phaser.Scene {
     const v = DIR_VECTORS[dir];
     const nx = this.tileX + v.x;
     const ny = this.tileY + v.y;
+    // いわを おす
+    const rock = this.boulders.find((b) => b.x === nx && b.y === ny);
+    if (rock) {
+      const to = pushBoulder(this.map, this.boulders, nx, ny, dir, HAS, (x, y) => this.npcs.some((n) => n.x === x && n.y === y) || (x === this.tileX && y === this.tileY));
+      if (to) {
+        rock.x = to.x;
+        rock.y = to.y;
+        sfx('bump');
+        const [rx, ry] = center(to.x, to.y);
+        this.tweens.add({ targets: rock.sprite, x: rx, y: ry, duration: STEP_MS, onUpdate: () => this.sortDepth() });
+      } else {
+        const now = this.time.now;
+        if (now - this.lastBump > 350) {
+          this.lastBump = now;
+          sfx('bump');
+        }
+        return;
+      }
+    }
     if (!this.isWalkable(nx, ny)) {
       const now = this.time.now;
       if (now - this.lastBump > 350) {
@@ -302,6 +335,17 @@ export class WorldScene extends Phaser.Scene {
     }
     if (warp) return;
 
+    // こおりの うえでは とまれる ところまで すべる
+    if (isIce(this.map, this.tileX, this.tileY, HAS)) {
+      const v = DIR_VECTORS[this.facing];
+      const nx = this.tileX + v.x;
+      const ny = this.tileY + v.y;
+      if (this.isWalkable(nx, ny)) {
+        this.drift(this.facing, nx, ny);
+        return;
+      }
+    }
+
     // うみの ながれに のって いたら ながされる
     const flow = currentAt(this.map, this.tileX, this.tileY, HAS);
     if (flow) {
@@ -374,12 +418,21 @@ export class WorldScene extends Phaser.Scene {
     );
     // なきごえは マップに かいた セリフ（キングりょう：ビリリッ、コタロー：ピュルル、RTドラゴン：グルルル）
     await say([n.def.lines[0] ?? '……！！', `${name}が おそいかかって きた！`]);
-    const result = await this.battle([createTakemon(species, sym.level)], 'wild', undefined, 'trainer');
+    const result = await this.battle([createTakemon(species, sym.level)], 'wild', undefined, sym.ending ? 'lastbattle' : 'trainer');
     if (result === 'win' || result === 'caught') {
       gameState.set(sym.flag);
       n.sprite.destroy();
       this.npcs = this.npcs.filter((o) => o !== n);
       this.autoSave();
+      if (sym.ending) {
+        // たけキング：でんせつの おわり（エンディング 2）
+        await say(
+          result === 'caught'
+            ? [`${name}が なかまに なった！`, 'ちくりんに やさしい かぜが ふいた……', 'かれかけた たけが\nいっせいに みどりを とりもどして いく！']
+            : [`${name}は しずかに めを とじた……`, 'ちくりんに やさしい かぜが ふいた……', 'かれかけた たけが\nいっせいに みどりを とりもどして いく！'],
+        );
+        await this.eventContext().ending(2);
+      }
     }
   }
 
@@ -540,6 +593,22 @@ export class WorldScene extends Phaser.Scene {
       });
   }
 
+  /** マップに NPC を おく（イベントで あとから あらわれる ときも） */
+  private spawnNpc(def: NpcDef): void {
+    if (def.symbol) {
+      // 姿の 見えている 野生の タケモン（倒すか つかまえると いなくなる）
+      const [cx, cy] = center(def.x, def.y);
+      const tex = def.symbol.otherStarter ? `takemon-${symbolSpecies(def.symbol, gameState.starterLine)}` : def.sprite;
+      const sprite = this.add.sprite(cx, cy + TILE_SIZE / 2, tex).setOrigin(0.5, 1).setScale(0.75);
+      this.tweens.add({ targets: sprite, scaleY: 0.7, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      this.npcs.push({ def, sprite, x: def.x, y: def.y });
+      return;
+    }
+    const sprite = this.add.sprite(0, 0, `${def.sprite}-down`).setPosition(...center(def.x, def.y));
+    setFacingTexture(sprite, def.sprite, def.facing);
+    this.npcs.push({ def, sprite, x: def.x, y: def.y });
+  }
+
   private eventContext(): EventContext {
     return {
       chooseStarter: () =>
@@ -554,18 +623,24 @@ export class WorldScene extends Phaser.Scene {
         n.sprite.destroy();
         this.npcs = this.npcs.filter((o) => o !== n);
       },
+      showNpc: (id) => {
+        const def = this.map.npcs.find((d) => d.id === id);
+        if (!def || this.npcs.some((o) => o.def.id === id)) return;
+        this.spawnNpc(def);
+        this.sortDepth();
+      },
       moveNpc: (id, path) => this.moveNpc(id, path),
       save: () => this.autoSave(),
       refreshTiles: () => {
         this.refreshTiles();
         this.cameras.main.shake(500, 0.006);
       },
-      ending: () =>
+      ending: (chapter?: number) =>
         new Promise((resolve) => {
           this.warping = true;
           this.cameras.main.fadeOut(800, 255, 255, 255);
           this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-            this.scene.start('EndingScene');
+            this.scene.start('EndingScene', { chapter: chapter ?? 1 });
             resolve();
           });
         }),
@@ -588,6 +663,7 @@ export class WorldScene extends Phaser.Scene {
 
   private isWalkable(x: number, y: number): boolean {
     if (!passable(this.map, x, y, HAS)) return false;
+    if (this.boulders.some((b) => b.x === x && b.y === y)) return false;
     return !this.npcs.some((n) => n.x === x && n.y === y);
   }
 
@@ -606,6 +682,7 @@ export class WorldScene extends Phaser.Scene {
   /** 下にいるものほど手前に描く */
   private sortDepth(): void {
     for (const n of this.npcs) n.sprite.setDepth(n.sprite.y);
+    for (const b of this.boulders) b.sprite.setDepth(b.sprite.y);
     this.player.setDepth(this.player.y);
     this.grassOverlay.setDepth(this.player.y + 1);
   }

@@ -12,6 +12,7 @@ function ctxOf(over: Partial<EventContext> = {}): EventContext {
     battleTrainer: async () => 'win',
     ending: async () => {},
     hideNpc: () => {},
+    showNpc: () => {},
     moveNpc: async () => {},
     refreshTiles: () => {},
     save: () => {},
@@ -349,5 +350,44 @@ describe('ショップの スプレー', () => {
     const { SHOP_STOCK } = await import('../src/world/events');
     expect(Object.keys(SHOP_STOCK).length).toBeGreaterThanOrEqual(5);
     for (const stock of Object.values(SHOP_STOCK)) expect(stock).toEqual(expect.arrayContaining(['spray-100', 'spray-150']));
+  });
+});
+
+describe('ゆきみタウンの ゆきだるま と しんの くろまく', () => {
+  beforeEach(() => newGame());
+
+  it('ゆきだるまを うたの じゅんばん（ひがし → きた → にし）に しらべると ほこらが ひらく', async () => {
+    const c = ctxOf();
+    await NPC_SCRIPTS['snowman-east'](c, '');
+    await NPC_SCRIPTS['snowman-west'](c, '');
+    expect(gameState.has('openedIceShrine')).toBe(false);
+    for (const w of ['east', 'north', 'south']) await NPC_SCRIPTS[`snowman-${w}`](c, '');
+    expect(gameState.has('openedIceShrine')).toBe(false);
+    for (const w of ['east', 'north', 'west']) await NPC_SCRIPTS[`snowman-${w}`](c, '');
+    expect(gameState.has('openedIceShrine')).toBe(true);
+  });
+
+  it('キング・クイーン・ジャック・RTドラゴン ぜんぶと たたかうまで エンペラーりょうは あらわれない', async () => {
+    const shown: string[] = [];
+    const c = ctxOf({ showNpc: (id) => shown.push(id) });
+    gameState.set('metTakeKing');
+    gameState.set('metTakeQueen');
+    gameState.set('metTakeJack');
+    await ENTER_SCRIPTS.grove!(c);
+    expect(gameState.has('emperorAppeared')).toBe(false);
+    gameState.set('metRTDragon');
+    await ENTER_SCRIPTS.grove!(c);
+    expect(gameState.has('emperorAppeared')).toBe(true);
+    expect(shown).toEqual(['emperor']);
+  });
+
+  it('エンペラーりょうに かつと しんの エンディング（3）', async () => {
+    let chapter = 0;
+    let fought = '';
+    const c = ctxOf({ battleTrainer: async (id) => ((fought = id), 'win'), ending: async (ch) => void (chapter = ch ?? 0) });
+    await NPC_SCRIPTS.emperor(c, 'エンペラーりょう');
+    expect(fought).toBe('emperor');
+    expect(gameState.has('beatEmperor')).toBe(true);
+    expect(chapter).toBe(3);
   });
 });

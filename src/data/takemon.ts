@@ -94,8 +94,11 @@ const list: SpeciesDef[] = [
   },
   {
     id: 'takeking', no: 10, name: 'たけキング', type: 'normal',
-    base: { hp: 88, atk: 90, def: 80, spd: 60 }, catchRate: 3, baseExp: 200,
-    learnset: [{ level: 1, move: 'tackle' }, { level: 1, move: 'harden' }, { level: 10, move: 'takenoko-attack' }, { level: 18, move: 'bamboo-sweep' }],
+    base: { hp: 100, atk: 100, def: 90, spd: 80 }, catchRate: 30, baseExp: 260,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'harden' }, { level: 10, move: 'takenoko-attack' }, { level: 18, move: 'bamboo-sweep' },
+      { level: 40, move: 'bamboo-storm' }, { level: 50, move: 'landslide' }, { level: 58, move: 'king-bamboo' },
+    ],
     description: 'ちくりんの おう。\nいっぽんの たけで やまを ゆらすという。',
   },
   {
@@ -254,6 +257,99 @@ const list: SpeciesDef[] = [
       { level: 34, move: 'queen-strike' },
     ],
     description: 'いかずちじょうの じょおう。\nとしおの もう ひとりの あいぼうで\nおうかんを かかげて たたかう。',
+  },
+  {
+    id: 'goroishi', no: 30, name: 'ごろいし', type: 'rock',
+    base: { hp: 50, atk: 64, def: 72, spd: 30 }, catchRate: 120, baseExp: 86,
+    evolvesTo: { species: 'goroiwa', level: 40 },
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'harden' }, { level: 30, move: 'rock-drop' },
+      { level: 38, move: 'takenoko-attack' }, { level: 44, move: 'landslide' },
+    ],
+    description: 'やまみちに ころがる いしの タケモン。\nふまれても へいきな かおを して いる。',
+  },
+  {
+    id: 'goroiwa', no: 31, name: 'ごろいわ', type: 'rock',
+    base: { hp: 80, atk: 94, def: 100, spd: 40 }, catchRate: 45, baseExp: 170,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'harden' }, { level: 1, move: 'rock-drop' },
+      { level: 38, move: 'takenoko-attack' }, { level: 44, move: 'landslide' }, { level: 52, move: 'boulder-crash' },
+    ],
+    description: 'からだじゅう いわで できて いる。\nころがりだすと だれにも とめられない。',
+  },
+  {
+    id: 'iwatake', no: 32, name: 'いわたけ', type: 'rock',
+    base: { hp: 66, atk: 74, def: 82, spd: 52 }, catchRate: 90, baseExp: 140,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'leaf-cutter' }, { level: 30, move: 'rock-drop' },
+      { level: 36, move: 'bamboo-spear' }, { level: 42, move: 'landslide' },
+    ],
+    description: 'いわの すきまから はえる たけのこ。\nあたまの いわで なんでも わる。',
+  },
+  {
+    id: 'yukitake', no: 33, name: 'ゆきたけ', type: 'ice',
+    base: { hp: 50, atk: 58, def: 50, spd: 64 }, catchRate: 120, baseExp: 86,
+    evolvesTo: { species: 'tsuraratake', level: 44 },
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'growl' }, { level: 30, move: 'ice-pebble' },
+      { level: 38, move: 'takenoko-attack' }, { level: 46, move: 'icicle-spear' },
+    ],
+    description: 'ゆきやまに はえる しろい たけのこ。\nさわると ひんやり つめたい。',
+  },
+  {
+    id: 'tsuraratake', no: 34, name: 'つららたけ', type: 'ice',
+    base: { hp: 72, atk: 92, def: 66, spd: 86 }, catchRate: 45, baseExp: 172,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'ice-pebble' }, { level: 38, move: 'takenoko-attack' },
+      { level: 46, move: 'icicle-spear' }, { level: 54, move: 'snow-avalanche' },
+    ],
+    description: 'からだから つららが はえて いる。\nふぶきの よるに すがたを あらわす。',
+  },
+  {
+    id: 'koorimon', no: 35, name: 'こおりもん', type: 'ice',
+    base: { hp: 72, atk: 70, def: 74, spd: 66 }, catchRate: 90, baseExp: 150,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'harden' }, { level: 30, move: 'ice-pebble' },
+      { level: 40, move: 'icicle-spear' }, { level: 50, move: 'snow-avalanche' },
+    ],
+    description: 'こおった みずうみに すむ まるい タケモン。\nつめたい いきで みずを こおらせる。',
+  },
+  {
+    id: 'kurotake', no: 36, name: 'くろたけ', type: 'normal',
+    base: { hp: 66, atk: 78, def: 62, spd: 78 }, catchRate: 60, baseExp: 150,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'quick-attack' }, { level: 30, move: 'takenoko-attack' },
+      { level: 44, move: 'bamboo-sweep' },
+    ],
+    description: 'くろく そまった たけのこの タケモン。\nくろたけだんが そだてて いる。',
+  },
+  {
+    id: 'takequeen', no: 37, name: 'たけクイーン', type: 'ice',
+    base: { hp: 88, atk: 92, def: 84, spd: 92 }, catchRate: 20, baseExp: 280,
+    learnset: [
+      { level: 1, move: 'ice-pebble' }, { level: 1, move: 'quick-attack' }, { level: 30, move: 'icicle-spear' },
+      { level: 45, move: 'snow-avalanche' }, { level: 52, move: 'diamond-dust' },
+    ],
+    description: 'こおりの ほこらに ねむる ゆきの じょおう。\nゆきだるまの うたで めをさまし\nはばたくと まちに ゆきが ふる。',
+  },
+  {
+    id: 'takejack', no: 38, name: 'たけジャック', type: 'rock',
+    base: { hp: 84, atk: 96, def: 96, spd: 70 }, catchRate: 25, baseExp: 270,
+    learnset: [
+      { level: 1, move: 'rock-drop' }, { level: 1, move: 'harden' }, { level: 30, move: 'landslide' },
+      { level: 40, move: 'boulder-crash' }, { level: 44, move: 'jack-stone' },
+    ],
+    description: 'タケマウンテンを まもる たけの きし。\nキングと クイーンに つかえ\nいわの つるぎで ちくりんを まもる。',
+  },
+  {
+    id: 'emperordragon', no: 39, name: 'エンペラードラゴン', type: 'normal',
+    base: { hp: 105, atk: 110, def: 95, spd: 100 }, catchRate: 3, baseExp: 320,
+    // ほのお・でんき・くさ・みずの つよい わざを つかう（エンペラーりょうの エース）
+    learnset: [
+      { level: 1, move: 'flamethrower' }, { level: 1, move: 'discharge' }, { level: 1, move: 'bamboo-storm' },
+      { level: 1, move: 'downpour' }, { level: 60, move: 'kaen-burst' }, { level: 70, move: 'emperor-thunder' },
+    ],
+    description: 'エンペラーりょうの あいぼう。 さいきょうの タケモン。\nほのお・でんき・くさ・みずの\nちからを ぜんぶ あやつる りゅうの こうてい。',
   },
 ];
 

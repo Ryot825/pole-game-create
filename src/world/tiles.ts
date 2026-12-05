@@ -14,6 +14,10 @@ export interface TileDef {
   counter?: boolean;
   /** うみの ながれ：のると この むきへ ながされる */
   current?: Direction;
+  /** こおりの ゆか：のると とまれる ところまで すべる */
+  ice?: boolean;
+  /** いわを おしこめない（こおり・ゆき） */
+  noBoulder?: boolean;
   /** この フラグが たつと べつの マス（tile）に かわる（しおが ひくと あらわれる いわ など） */
   alt?: { flag: StoryFlag; tile: string };
 }
@@ -56,6 +60,8 @@ export const TILES: Record<string, TileDef> = {
   u: { texture: 'tile-cavefloor', blocking: false },
   v: { texture: 'tile-caverough', blocking: false, encounter: true },
   U: { texture: 'tile-cavewall', blocking: true },
+  // いわを おしこめない どうくつの ゆか（タケマウンテンの いわの へやの でぐち）
+  '|': { texture: 'tile-cavefloor', blocking: false, noBoulder: true },
   // ふねで すすむ うみ（野生の タケモンが 出る）
   q: { texture: 'tile-water', blocking: false, encounter: true },
   d: { texture: 'tile-dock', blocking: false },
@@ -101,6 +107,16 @@ export const TILES: Record<string, TileDef> = {
   a: { texture: 'tile-chest', blocking: true },
   // かくし通路：かべに 見えるが とおれる
   Y: { texture: 'tile-cavewall', blocking: false },
+  // ゆきやま（だい 2 しょう）
+  ':': { texture: 'tile-snow', blocking: false, noBoulder: true },
+  ';': { texture: 'tile-snowrough', blocking: false, encounter: true },
+  '/': { texture: 'tile-ice', blocking: false, ice: true, noBoulder: true },
+  '!': { texture: 'tile-snowrock', blocking: true },
+  '+': { texture: 'tile-snowman', blocking: true },
+  // こおりの ほこらの いりぐち（ふさがって いる あいだは ワープの requires で とめる）
+  '?': { texture: 'tile-snowrock', blocking: false },
+  // かくし通路：たけやぶに 見えるが とおれる（7ばんどうろ → タケマウンテン）
+  '"': { texture: 'tile-bamboo-hidden', blocking: false },
 };
 
 /** 野生の タケモンが 出る マスか */

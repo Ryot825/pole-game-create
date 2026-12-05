@@ -54,7 +54,39 @@ export type StoryFlag =
   | 'openedWreckChest1'
   | 'openedWreckChest2'
   | 'metUzuryu'
-  | 'metWreckStarter'; // しずんだ ふねの、えらばなかった あいぼう（たおすか つかまえた） // かざんじまの かえんりょう（たおすか つかまえた。ふるい なまえの まま）
+  | 'metWreckStarter'
+  // ---- だい 2 しょう：ちくりんの おう ----
+  | 'heardLegend' // はかせから たけキングの はなしを きいた（いかずちシティの ひがしへ いける）
+  | 'beatRoute5Trainer1'
+  | 'beatRoute5Trainer2'
+  | 'beatRoute5Trainer3'
+  | 'beatCave2Grunt1'
+  | 'beatCave2Grunt2'
+  | 'beatGym6Trainer1'
+  | 'beatGym6Trainer2'
+  | 'beatGym6Leader' // ごつごつジムの あらいわに 勝った（ごつごつバッジ・6 つめ）
+  | 'beatRoute6Trainer1'
+  | 'beatRoute6Trainer2'
+  | 'beatRoute6Kanbu' // ゆきやまで くろたけだんの かんぶ フブキに 勝った
+  | 'beatGym7Trainer1'
+  | 'beatGym7Trainer2'
+  | 'beatGym7Leader' // ゆきみジムの あらゆきに 勝った（ふぶきバッジ・7 つめ）
+  | 'beatRoute7Trainer1'
+  | 'beatRoute7Trainer2'
+  | 'beatRoute7Trainer3'
+  | 'beatHideout3Grunt1'
+  | 'beatHideout3Grunt2'
+  | 'beatKuromaru2' // たけのみやこの ちかで クロマルに 勝った（くろたけだん かいさん）
+  | 'beatGym8Trainer1'
+  | 'beatGym8Trainer2'
+  | 'beatGym8Leader' // たけのみやこジムの あらたけに 勝った（おうじゃバッジ・8 つめ）
+  | 'openedIceShrine' // ゆきみタウンの ゆきだるまを うたの じゅんばんに しらべた（こおりの ほこらが ひらく）
+  | 'metTakeQueen' // こおりの ほこらの たけクイーン（たおすか つかまえた）
+  | 'openedGrove' // たけりょう村の いしばんに バッジ 8 つを はめた
+  | 'metTakeKing'
+  | 'metTakeJack' // タケマウンテンの たけジャック（たおすか つかまえた）
+  | 'emperorAppeared' // キング・クイーン・ジャック・RTドラゴンと たたかった あと ちくりんに エンペラーりょうが あらわれた
+  | 'beatEmperor';  // しんの くろまく エンペラーりょうに かった（しんの エンディング） // でんせつの ちくりんの たけキング（たおすか つかまえた・クリア 2） // しずんだ ふねの、えらばなかった あいぼう（たおすか つかまえた） // かざんじまの かえんりょう（たおすか つかまえた。ふるい なまえの まま）
 
 export const PARTY_MAX = 6;
 
@@ -69,6 +101,9 @@ export const GYM_BADGES: readonly { flag: StoryFlag; badge: string }[] = [
   { flag: 'beatGym3Leader', badge: 'しおさいバッジ' },
   { flag: 'beatIslandLeader', badge: 'うずしおバッジ' },
   { flag: 'beatGym4Leader', badge: 'いかずちバッジ' },
+  { flag: 'beatGym6Leader', badge: 'ごつごつバッジ' },
+  { flag: 'beatGym7Leader', badge: 'ふぶきバッジ' },
+  { flag: 'beatGym8Leader', badge: 'おうじゃバッジ' },
 ];
 
 export class GameState {

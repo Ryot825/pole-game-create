@@ -48,6 +48,18 @@ describe('セーブ・ロード', () => {
     expect(r!.state.party[1].moves[0].id).toBe('kaen-burst');
   });
 
+  it('ふるい なまえ ひょうりゅう は たけクイーン に なおる（フラグも）', () => {
+    gameState.receiveStarter('rikumon');
+    gameState.addTakemon(createTakemon('takequeen', 50));
+    gameState.set('openedIceShrine');
+    const d = JSON.parse(JSON.stringify(toSaveData(gameState, POS, 0)));
+    d.party[1].species = 'hyouryuu';
+    d.flags.push('metHyouryuu');
+    const r = fromSaveData(d);
+    expect(r!.state.party[1].species).toBe('takequeen');
+    expect(r!.state.has('metTakeQueen')).toBe(true);
+  });
+
   it('保存した あとの 変更は 保存データに 影響しない', () => {
     gameState.receiveStarter('rikumon');
     const st = memory();
