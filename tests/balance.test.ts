@@ -193,6 +193,14 @@ describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s
     expect(pct(() => fight([C(third, 40)], team('gym4-leader', st)))).toBeLessThan(10);
   });
 
+  it('ごつごつジム（6 つめ・むずかしめ）：4 たい Lv46 では ほぼ まけ、Lv52 なら かちこせる', () => {
+    const third = st === 'rikumon' ? 'rikupanman' : 'ritsupanman';
+    const P = (lv: number) => [C(third, lv), C('kaenryou', lv - 1), C('rtdragon', lv - 1), C('iwatake', lv - 2)];
+    expect(pct(() => fight(P(46), team('gym6-leader', st)))).toBeLessThan(20);
+    expect(pct(() => fight(P(52), team('gym6-leader', st)))).toBeGreaterThan(55);
+    expect(team('gym6-leader', st)).toHaveLength(5);
+  });
+
   it('としおの チームには クイーンひとが いる', () => {
     expect(team('gym4-leader', st).map((t) => t.species)).toContain('queenhito');
   });
@@ -200,7 +208,7 @@ describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s
   it('としおの さいごは さいきょうの タケモン としぶーで、ゲームで いちばん レベルが たかい', () => {
     const t = team('gym4-leader', st);
     expect(t.at(-1)!.species).toBe('toshibu');
-    const maxOther = Math.max(...Object.keys(TRAINERS).filter((id) => id !== 'gym4-leader').flatMap((id) => team(id, st).map((m) => m.level)));
+    const maxOther = Math.max(...Object.keys(TRAINERS).filter((id) => id !== 'gym4-leader' && !TRAINERS[id].chapter).flatMap((id) => team(id, st).map((m) => m.level)));
     expect(t.at(-1)!.level).toBeGreaterThan(maxOther);
   });
 

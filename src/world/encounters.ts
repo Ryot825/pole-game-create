@@ -12,6 +12,20 @@ export interface EncounterSlot {
 export const ENCOUNTER_RATE = 0.1;
 
 export const ENCOUNTERS: Partial<Record<MapId, EncounterSlot[]>> = {
+  // ---- だい 2 しょう ----
+  route5: [
+    { species: 'goroishi', weight: 30, minLevel: 41, maxLevel: 44 },
+    { species: 'iwatake', weight: 25, minLevel: 41, maxLevel: 44 },
+    { species: 'mogutake', weight: 20, minLevel: 42, maxLevel: 44 },
+    { species: 'gorumon', weight: 15, minLevel: 42, maxLevel: 45 },
+    { species: 'kurotake', weight: 10, minLevel: 42, maxLevel: 44 },
+  ],
+  cave2: [
+    { species: 'goroishi', weight: 35, minLevel: 43, maxLevel: 46 },
+    { species: 'iwatake', weight: 30, minLevel: 43, maxLevel: 46 },
+    { species: 'mogutake', weight: 20, minLevel: 44, maxLevel: 46 },
+    { species: 'kurotake', weight: 15, minLevel: 44, maxLevel: 46 },
+  ],
   route1: [
     { species: 'koromon', weight: 40, minLevel: 2, maxLevel: 4 },
     { species: 'happane', weight: 25, minLevel: 3, maxLevel: 5 },

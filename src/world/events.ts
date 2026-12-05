@@ -60,6 +60,7 @@ export const SHOP_STOCK: Record<string, string[]> = {
   shop3: ['takeball', 'good-ball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
   shop4: ['takeball', 'good-ball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
   shop5: ['takeball', 'good-ball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
+  shop6: ['good-ball', 'super-ball', 'super-potion', 'hyper-potion', 'spray-100', 'spray-150'],
 };
 
 export const SHOP_COUNTS = [1, 5, 10];
@@ -132,6 +133,36 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
   'center4-nurse': (_ctx, speaker) => nurse('center4', speaker),
   'center1-nurse': (_ctx, speaker) => nurse('center1', speaker),
   'center2-nurse': (_ctx, speaker) => nurse('center2', speaker),
+  'center7-nurse': (_ctx, speaker) => nurse('center7', speaker),
+  'shop6-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop6, speaker),
+
+  async 'gym6-leader'(ctx, speaker) {
+    if (!gameState.has('beatGym6Leader')) {
+      const ready = await ask(
+        [
+          `いわを どかして きたか、\n${PLAYER_NAME}。`,
+          'おれは ごつごつジムの リーダー\nあらいわ！',
+          'としおに かったと きいた。\nだが おれの いわは\nそう かんたんには くだけんぞ！',
+          'じゅんびは いいか？',
+        ],
+        ['はい', 'いいえ'],
+        speaker,
+      );
+      if (ready !== 0) {
+        await say(['かいふくセンターで\nじゅんびを ととのえて こい！'], speaker);
+        return;
+      }
+      await say(['いくぞ！ いわの ちから\nみせて やる！'], speaker);
+      if ((await ctx.battleTrainer('gym6-leader')) !== 'win') return;
+      gameState.giveBadge('ごつごつバッジ');
+      ctx.save();
+      await say(['……みごとだ。\nおまえの タケモンは\nいわより かたい きずなで\nむすばれて いる。', 'これが おれに かった あかし……\nごつごつバッジだ！'], speaker);
+      await say([`${PLAYER_NAME}は\nごつごつバッジを もらった！`]);
+      await say(['バッジ 6 つめ……\nでんせつの ちくりんまで\nあと 2 つだ。', 'どうくつに いた くろい やつら……\nくろたけだんは ゆきやまの\nほうへ むかったらしい。', 'いまは ふぶきで とおれんが\nやんだら ゆきみタウンの\nあらゆきに あいに いけ！'], speaker);
+      return;
+    }
+    await say(['ゆきやまの ふぶきが やむまで\nタケモンを きたえて おけ！'], speaker);
+  },
 
   async prof(ctx, speaker) {
     if (gameState.has('gotStarter')) {
@@ -533,12 +564,39 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       await ctx.ending();
       return;
     }
+    if (gameState.has('heardLegend') && !gameState.has('beatGym6Leader')) {
+      await say(['はかせから きいたか。\nでんせつの ちくりんの とびらは\nバッジ 8 つで ひらく。', 'まちの ひがしの いわおやまを こえた\nごつごつタウンに 6 つめの\nジムが ある。いって こい！'], speaker);
+      return;
+    }
     await say(['また いつでも こい！\nつぎは としぶーも まけないぞ！'], speaker);
   },
 };
 
 /** マップに はいった ときの イベント */
 export const ENTER_SCRIPTS: Partial<Record<MapId, (ctx: EventContext) => Promise<void>>> = {
+  /** としおに かった あと：はかせから でんわ（だい 2 しょうの はじまり） */
+  async town5(ctx) {
+    if (!gameState.has('beatGym4Leader') || gameState.has('heardLegend')) return;
+    sfx('select');
+    await say(['プルルル……　プルルル……', '（はかせから でんわだ！）']);
+    await say(
+      [
+        `${PLAYER_NAME}くん！ としおに\nかったそうだね！ おめでとう！`,
+        'じつは たいへんな ことが\nおきて いるんだ……',
+        'たけりょう村の ちくりんが\nきゅうに かれはじめた。',
+        'むかしばなしに でてくる\nちくりんの おう……たけキングが\nめざめようと して いるのかも しれない。',
+        'それに ろうやに いれられた\nクロマルが にげだして、\nくろたけだん という あたらしい\nなかまを あつめて いるらしい。',
+        'やつらは たけキングを つかまえて\nちくりんの ちからを\nひとりじめ する つもりだ！',
+        'でんせつの ちくりんの とびらは\nバッジを 8 つ もつ トレーナーにしか\nひらけないと いう……',
+        'いかずちシティの ひがし、\nいわおやまの むこうに\nあたらしい ジムが ある。',
+        'きみなら きっと できる！\nたのんだよ！',
+      ],
+      'タケモンはかせ',
+    );
+    gameState.set('heardLegend');
+    ctx.save();
+    await say(['（いかずちシティの ひがしの\nみちへ すすめる ように なった！）']);
+  },
   /** あらなみに かった あと、しおさいタウンに タケモンどろぼうが あらわれる */
   async town4(ctx) {
     const flags: StoryFlag[] = ['beatGym3Leader'];

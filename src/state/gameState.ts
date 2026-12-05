@@ -54,7 +54,17 @@ export type StoryFlag =
   | 'openedWreckChest1'
   | 'openedWreckChest2'
   | 'metUzuryu'
-  | 'metWreckStarter'; // しずんだ ふねの、えらばなかった あいぼう（たおすか つかまえた） // かざんじまの かえんりょう（たおすか つかまえた。ふるい なまえの まま）
+  | 'metWreckStarter'
+  // ---- だい 2 しょう：ちくりんの おう ----
+  | 'heardLegend' // はかせから たけキングの はなしを きいた（いかずちシティの ひがしへ いける）
+  | 'beatRoute5Trainer1'
+  | 'beatRoute5Trainer2'
+  | 'beatRoute5Trainer3'
+  | 'beatCave2Grunt1'
+  | 'beatCave2Grunt2'
+  | 'beatGym6Trainer1'
+  | 'beatGym6Trainer2'
+  | 'beatGym6Leader'; // ごつごつジムの あらいわに 勝った（ごつごつバッジ・6 つめ） // しずんだ ふねの、えらばなかった あいぼう（たおすか つかまえた） // かざんじまの かえんりょう（たおすか つかまえた。ふるい なまえの まま）
 
 export const PARTY_MAX = 6;
 
@@ -69,6 +79,7 @@ export const GYM_BADGES: readonly { flag: StoryFlag; badge: string }[] = [
   { flag: 'beatGym3Leader', badge: 'しおさいバッジ' },
   { flag: 'beatIslandLeader', badge: 'うずしおバッジ' },
   { flag: 'beatGym4Leader', badge: 'いかずちバッジ' },
+  { flag: 'beatGym6Leader', badge: 'ごつごつバッジ' },
 ];
 
 export class GameState {

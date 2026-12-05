@@ -49,6 +49,16 @@ const list: MoveDef[] = [
   // でんき
   { id: 'thunder-shock', name: 'でんきショック', type: 'electric', power: 40, accuracy: 100, pp: 30, description: 'でんきを あびせて こうげきする。' },
   { id: 'discharge', name: 'ほうでん', type: 'electric', power: 80, accuracy: 100, pp: 15, description: 'まわりに はげしく でんきを はなつ。' },
+  // いわ
+  { id: 'rock-drop', name: 'いわおとし', type: 'rock', power: 50, accuracy: 90, pp: 15, description: 'ちいさな いわを おとして ぶつける。' },
+  { id: 'landslide', name: 'がけくずれ', type: 'rock', power: 75, accuracy: 90, pp: 10, description: 'がけを くずして いわを なだれ おとす。' },
+  { id: 'boulder-crash', name: 'おおいわクラッシュ', type: 'rock', power: 95, accuracy: 85, pp: 5, description: 'おおきな いわを もちあげて たたきつける。' },
+  // こおり
+  { id: 'ice-pebble', name: 'こおりつぶて', type: 'ice', power: 40, accuracy: 100, pp: 30, priority: 1, description: 'こおりの つぶを すばやく なげて かならず さきに こうげきする。' },
+  { id: 'icicle-spear', name: 'つららやり', type: 'ice', power: 75, accuracy: 95, pp: 15, description: 'とがった つららで ちからいっぱい つく。' },
+  { id: 'snow-avalanche', name: 'ゆきなだれ', type: 'ice', power: 90, accuracy: 90, pp: 10, description: 'やまの ゆきを いっきに なだれ おとす。' },
+  // でんせつ
+  { id: 'king-bamboo', name: 'おうじゃのたけ', type: 'normal', power: 110, accuracy: 90, pp: 5, description: 'ちくりんの おうが いっぽんの たけで だいちを ゆらす。' },
 ];
 
 export const MOVES: Record<string, MoveDef> = Object.fromEntries(list.map((m) => [m.id, m]));

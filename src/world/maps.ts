@@ -38,6 +38,12 @@ export type MapId =
   | 'islandgym'
   | 'wreck'
   | 'wreck2'
+  | 'route5'
+  | 'cave2'
+  | 'town6'
+  | 'center7'
+  | 'shop6'
+  | 'gym6'
   | 'islet';
 
 /** このマスに乗ると別のマップへ移動する */
@@ -112,6 +118,8 @@ export interface GameMap {
   inspects?: { x: number; y: number; script: string }[];
   /** ストーリーが すすむと 絵が かわる マス（ひらいた とびら など） */
   tileSwaps?: { x: number; y: number; flag: StoryFlag; texture?: string; tile?: string }[];
+  /** おして うごかせる いわ（マップに はいる たびに もとの ばしょに もどる） */
+  boulders?: { x: number; y: number }[];
 }
 
 // 記号の意味は tiles.ts を参照
@@ -1177,7 +1185,7 @@ const town5: GameMap = {
     'T.ooooo....=...bbbb..T',
     'T.WODOW....=...WODW..T',
     'T...=......=.....=...T',
-    '=====================T',
+    '======================',
     'T....*...............T',
     'T..hhh..........hhh..T',
     'T..WOW....*.....WOW..T',
@@ -1185,6 +1193,16 @@ const town5: GameMap = {
   ],
   warps: [
     { x: 0, y: 11, to: 'route4', tx: 30, ty: 9, facing: 'left' },
+    {
+      x: 21,
+      y: 11,
+      to: 'route5',
+      tx: 1,
+      ty: 6,
+      facing: 'right',
+      requires: 'heardLegend',
+      blockedLines: ['ひがしの いわおやまへ つづく みちだ。', '（いまは ようじが ない……）'],
+    },
     {
       x: 11,
       y: 4,
@@ -1597,6 +1615,241 @@ const islet: GameMap = {
   signs: [],
 };
 
+// ================= だい 2 しょう：ちくりんの おう =================
+
+/** いかずちシティの ひがしの やまみち */
+const route5: GameMap = {
+  id: 'route5',
+  name: '5ばんどうろ',
+  rows: [
+    'RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR',
+    'R,,,,,....RRRRR,,,,,,.....RRRR',
+    'R,,,,,....RRRRR,,,,,,......HRR',
+    'R....=========R.......=====.RR',
+    'R....=...RRR..=...RR...,,,=.RR',
+    'R,,..=...RRR..=...RR...,,,=.RR',
+    '=====....,,,,.=====....,,,=.RR',
+    'R...S....,,,,.....=RR.......RR',
+    'R..RR....,,,,.....=RR..RRR...R',
+    'R..RR.............=====RRR...R',
+    'R......RRR....,,,,......,,,,.R',
+    'R......RRR....,,,,......,,,,.R',
+    'RRRRRRRRRRRRRRRRRRRRRRRRRRRRRR',
+  ],
+  warps: [
+    { x: 0, y: 6, to: 'town5', tx: 20, ty: 11, facing: 'left' },
+    { x: 27, y: 2, to: 'cave2', tx: 1, ty: 5, facing: 'right' },
+  ],
+  npcs: [
+    {
+      id: 'route5-trainer1',
+      x: 12,
+      y: 5,
+      facing: 'left',
+      sprite: 'oldman',
+      name: 'やまおとこ ガンテツ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'route5-trainer1',
+    },
+    {
+      id: 'route5-trainer2',
+      x: 17,
+      y: 2,
+      facing: 'down',
+      sprite: 'girl',
+      name: 'ピクニックガール ミドリ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'route5-trainer2',
+    },
+    {
+      id: 'route5-trainer3',
+      x: 22,
+      y: 7,
+      facing: 'left',
+      sprite: 'boy',
+      name: 'たんけんしょうねん ケン',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'route5-trainer3',
+    },
+  ],
+  signs: [{ x: 4, y: 7, lines: ['5ばんどうろ\n→ いわおやまの どうくつ\n← いかずちシティ'] }],
+};
+
+/** いわおやまの どうくつ：いわを おして みちを ひらく */
+const cave2: GameMap = {
+  id: 'cave2',
+  name: 'いわおやまの どうくつ',
+  rows: [
+    'UUUUUUUUUUUUUUUUUUUUUUUU',
+    'UvvvvvvUUUUUUUUUUUUUUUUU',
+    'UvvvvvvUUUUUUuUUUUUUUUUU',
+    'UvvuuuuuuuuuuuuuuuuuuuUU',
+    'UvvuvvvUUUUuUuUUUUUUUuUU',
+    'uuuuvvvUUUUuuuUUUUUUUuUU',
+    'UvvvvvvUUUUUUUUUUUUUUuUU',
+    'UvvvvvvUUUUUUUUUUUUUUuuU',
+    'UvvvvvvUUUUUUUUUUUUUUuuu',
+    'UvvvvvvUUUUUUUUUUUUUUUUU',
+    'UUUUUUUUUUUUUUUUUUUUUUUU',
+  ],
+  warps: [
+    { x: 0, y: 5, to: 'route5', tx: 27, ty: 3, facing: 'down' },
+    { x: 23, y: 8, to: 'town6', tx: 1, ty: 10, facing: 'right' },
+  ],
+  boulders: [{ x: 13, y: 3 }],
+  npcs: [
+    {
+      id: 'cave2-hiker',
+      x: 3,
+      y: 6,
+      facing: 'up',
+      sprite: 'oldman',
+      name: 'やまのぼりの おじさん',
+      lines: [
+        'この さきの ほそい みちを\nおおきな いわが ふさいで いる。',
+        'いわは うしろから おすと\n1 マス うごくんだ。',
+        'でも おくまで おしこむと\nもう うごかせなく なるぞ。\nよこの ぬけみちを つかうと いい。',
+        'うまく いかなかったら\nいちど どうくつを でて\nはいりなおせば もとに もどるよ。',
+      ],
+    },
+    {
+      id: 'cave2-grunt1',
+      x: 4,
+      y: 9,
+      facing: 'up',
+      sprite: 'thief',
+      name: 'くろたけだんの したっぱ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'cave2-grunt1',
+    },
+    {
+      id: 'cave2-grunt2',
+      x: 22,
+      y: 7,
+      facing: 'left',
+      sprite: 'thief',
+      name: 'くろたけだんの したっぱ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'cave2-grunt2',
+    },
+  ],
+  signs: [],
+};
+
+/** いわおやまの ふもとの まち */
+const town6: GameMap = {
+  id: 'town6',
+  name: 'ごつごつタウン',
+  rows: [
+    'RRRRRRRRRRRRRRRRRRRRRR',
+    'R....hhhhhhhh.......RR',
+    'R....hhhhhhhh.......RR',
+    'R....WWOWDWOW.......RR',
+    'R........=.S.........R',
+    'R........=...........R',
+    'R.ooooo..=....bbbb...R',
+    'R.ooooo..=....bbbb...R',
+    'R.WODOW..=....WODW...R',
+    'R...=....=......=....R',
+    '=====================R',
+    'R....*.........*.....R',
+    'R..hhh...........hhh.R',
+    'R..WOW...........WOW.R',
+    'RRRRRRRRRRRRRRRRRRRRRR',
+  ],
+  warps: [
+    { x: 0, y: 10, to: 'cave2', tx: 22, ty: 8, facing: 'left' },
+    { x: 9, y: 3, to: 'gym6', tx: 6, ty: 11, facing: 'up' },
+    { x: 4, y: 8, to: 'center7', tx: 5, ty: 6, facing: 'up' },
+    { x: 16, y: 8, to: 'shop6', tx: 4, ty: 5, facing: 'up' },
+  ],
+  npcs: [
+    {
+      id: 'town6-oldman',
+      x: 12,
+      y: 9,
+      facing: 'down',
+      sprite: 'oldman',
+      name: 'いしやの おじいさん',
+      lines: ['ここは いしの まち ごつごつタウン。', 'ジムリーダーの あらいわは\nいわの ように かたい おとこじゃ。', 'いわタイプには くさや みずの\nわざが よく きくぞい。'],
+    },
+    {
+      id: 'town6-girl',
+      x: 19,
+      y: 10,
+      facing: 'left',
+      sprite: 'girl',
+      name: 'おんなのこ',
+      lines: ['この さきは ゆきやまに\nつづいて いるの。', 'でも いまは ひどい ふぶきで\nだれも とおれないんだって……'],
+    },
+  ],
+  signs: [{ x: 11, y: 4, lines: ['ごつごつジム\nリーダー あらいわ\n「いわは くだけない！」'] }],
+};
+
+/** ごつごつジム：いわを どかして リーダーの へやへ */
+const gym6: GameMap = {
+  id: 'gym6',
+  name: 'ごつごつジム',
+  rows: [
+    'UUUUUUUUUUUUU',
+    'URuuuuuuuuuRU',
+    'UuuuuuuuuuuuU',
+    'UuuuuuuuuuuuU',
+    'UUUUUUuUUUUUU',
+    'UuuuuuuuuuuuU',
+    'UuUUUUuUUUUuU',
+    'UuUuuuuuuuUuU',
+    'UuuuRuuuRuuuU',
+    'UUUuuuuuuuUUU',
+    'UuuuuuuuuuuuU',
+    'UuuuuuuuuuuuU',
+    'UUUUUUmUUUUUU',
+  ],
+  warps: [{ x: 6, y: 12, to: 'town6', tx: 9, ty: 4, facing: 'down' }],
+  boulders: [{ x: 6, y: 5 }],
+  npcs: [
+    {
+      id: 'gym6-guide',
+      x: 4,
+      y: 11,
+      facing: 'right',
+      sprite: 'gymtrainer',
+      name: 'ジムの あんないにん',
+      lines: ['ようこそ ごつごつジムへ！', 'リーダーの へやの いりぐちは\nいわで ふさがれて いる。', 'まっすぐ おしあげると\nつまって しまうぞ。\nよこから おして どかすんだ！'],
+    },
+    {
+      id: 'gym6-leader',
+      x: 6,
+      y: 2,
+      facing: 'down',
+      sprite: 'leader',
+      name: 'ジムリーダー あらいわ',
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
+    },
+    {
+      id: 'gym6-trainer1',
+      x: 4,
+      y: 7,
+      facing: 'down',
+      sprite: 'gymtrainer',
+      name: 'ジムトレーナー ガン',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'gym6-trainer1',
+    },
+    {
+      id: 'gym6-trainer2',
+      x: 10,
+      y: 3,
+      facing: 'left',
+      sprite: 'gymtrainer',
+      name: 'ジムトレーナー セキ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'gym6-trainer2',
+    },
+  ],
+  signs: [],
+};
+
 export const MAPS: Record<MapId, GameMap> = {
   town1,
   home,
@@ -1634,6 +1887,12 @@ export const MAPS: Record<MapId, GameMap> = {
   islandgym,
   wreck,
   wreck2,
+  route5,
+  cave2,
+  town6,
+  center7: makeCenter('center7', 'town6', 4, 8),
+  shop6: makeShop('shop6', 'town6', 16, 8),
+  gym6,
   islet,
 };
 

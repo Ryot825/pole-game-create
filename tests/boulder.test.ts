@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+import { DIR_VECTORS, Direction } from '../src/input/direction';
+import { MAPS, MapId } from '../src/world/maps';
+import { passable, pushBoulder } from '../src/world/movement';
+
+/** いわおし パズルを ぜんぶ さがす（じょうたい = じぶんの ばしょ + いわの ばしょ） */
+const DIRS: Direction[] = ['up', 'down', 'left', 'right'];
+type P = { x: number; y: number };
+const none = () => false;
+
+function solve(id: MapId, start: P, goal: (p: P) => boolean, firstMoves: Direction[] = []) {
+  const map = MAPS[id];
+  const npc = (x: number, y: number) => map.npcs.some((n) => n.x === x && n.y === y);
+  const key = (p: P, bs: P[]) => `${p.x},${p.y}|${bs.map((b) => `${b.x},${b.y}`).sort().join(';')}`;
+  let p = start;
+  let bs = (map.boulders ?? []).map((b) => ({ ...b }));
+  const step = (p: P, bs: P[], d: Direction): [P, P[]] | null => {
+    const v = DIR_VECTORS[d];
+    const n = { x: p.x + v.x, y: p.y + v.y };
+    if (!passable(map, n.x, n.y, none) || npc(n.x, n.y)) return null;
+    const i = bs.findIndex((b) => b.x === n.x && b.y === n.y);
+    if (i >= 0) {
+      const to = pushBoulder(map, bs, n.x, n.y, d, none, npc);
+      if (!to) return null;
+      bs = bs.map((b, k) => (k === i ? to : b));
+    }
+    return [n, bs];
+  };
+  for (const d of firstMoves) {
+    const r = step(p, bs, d);
+    if (!r) throw new Error('うごけない');
+    [p, bs] = r;
+  }
+  const seen = new Set([key(p, bs)]);
+  const q: [P, P[]][] = [[p, bs]];
+  let found = false;
+  while (q.length) {
+    const [cp, cb] = q.shift()!;
+    if (goal(cp)) {
+      found = true;
+      break;
+    }
+    if (map.warps.some((w) => w.x === cp.x && w.y === cp.y) && (cp.x !== start.x || cp.y !== start.y)) continue;
+    for (const d of DIRS) {
+      const r = step(cp, cb, d);
+      if (!r) continue;
+      const k = key(...r);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      q.push(r);
+    }
+  }
+  return found;
+}
+
+describe('いわおやまの どうくつ：いわおし', () => {
+  const start = { x: 1, y: 5 };
+  const exit = (p: P) => p.x === 23 && p.y === 8;
+  it('よこの ぬけみちから いわを うえに おしあげると とおれる', () => {
+    expect(solve('cave2', start, exit)).toBe(true);
+  });
+  it('まっすぐ おくまで おしこむと つまる（はいりなおしが ひつよう）', () => {
+    // ほそい みちを ひがしへ すすんで いわを 9 マス おしこむ
+    const moves: Direction[] = ['right', 'right', 'up', 'up', ...Array<Direction>(17).fill('right')];
+    expect(solve('cave2', start, exit, moves)).toBe(false);
+  });
+});
+
+describe('ごつごつジム：いわおし', () => {
+  const start = { x: 6, y: 11 };
+  const leader = MAPS.gym6.npcs.find((n) => n.id === 'gym6-leader')!;
+  const near = (p: P) => Math.abs(p.x - leader.x) + Math.abs(p.y - leader.y) === 1;
+  it('よこから おして どかすと リーダーに とどく', () => {
+    expect(solve('gym6', start, near)).toBe(true);
+  });
+  it('まっすぐ おしあげると つまる', () => {
+    const moves: Direction[] = ['up', 'up', 'up', 'up', 'up', 'up'];
+    expect(solve('gym6', start, near, moves)).toBe(false);
+  });
+});

@@ -4,7 +4,7 @@ import { SPECIES } from '../data/takemon';
 import { MOVES } from '../data/moves';
 import { ITEMS } from '../data/items';
 import { TYPE_COLORS, TYPE_NAMES } from '../data/types';
-import { gameState, PLAYER_NAME } from '../state/gameState';
+import { gameState, GYM_BADGES, PLAYER_NAME } from '../state/gameState';
 import { calcStats, expForLevel, MAX_LEVEL, TakemonInstance } from '../state/takemon';
 import { saveGame, SavePosition } from '../state/save';
 import { ask, say } from '../ui/dialog';
@@ -87,8 +87,10 @@ export class MenuScene extends Phaser.Scene {
     const p = this.clearPanel();
     p.add(this.text(32, 26, `${PLAYER_NAME}`, 40, '#ffe066'));
     p.add(this.text(width - 32, 30, `おかね ${gameState.money}えん`, 32).setOrigin(1, 0));
-    const badges = gameState.badges.length ? gameState.badges.join('・') : 'なし';
-    p.add(this.text(32, 80, `バッジ： ${badges}`, 26, '#cfe8c0'));
+    // バッジが ふえても はみださない ように ★ で ならべる
+    const n = gameState.badges.length;
+    const total = Math.max(GYM_BADGES.length, n);
+    p.add(this.text(32, 80, `バッジ ${n}こ  ${'★'.repeat(n)}${'☆'.repeat(total - n)}`, 26, '#cfe8c0'));
     if (gameState.party.length === 0) {
       p.add(this.text(width / 2, 220, 'まだ タケモンを もっていない', 30, '#cfe8c0').setOrigin(0.5));
       return;

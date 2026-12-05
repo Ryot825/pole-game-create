@@ -75,3 +75,28 @@ export function driftPath(
   }
   return path;
 }
+
+/**
+ * いわを おす：(x,y) の いわを dir に 1 マス おせるなら おした さきを かえす。
+ * さきが かべ・ひと・ほかの いわ・ワープの マスなら おせない（null）。
+ */
+export function pushBoulder(
+  map: GameMap,
+  boulders: readonly { x: number; y: number }[],
+  x: number,
+  y: number,
+  dir: Direction,
+  has: Has,
+  blocked: (x: number, y: number) => boolean = () => false,
+): { x: number; y: number } | null {
+  if (!boulders.some((b) => b.x === x && b.y === y)) return null;
+  const v = DIR_VECTORS[dir];
+  const nx = x + v.x;
+  const ny = y + v.y;
+  if (!passable(map, nx, ny, has) || blocked(nx, ny)) return null;
+  if (boulders.some((b) => b.x === nx && b.y === ny)) return null;
+  if (map.warps.some((w) => w.x === nx && w.y === ny)) return null;
+  const t = effectiveTile(map, nx, ny, has);
+  if (t?.current) return null;
+  return { x: nx, y: ny };
+}

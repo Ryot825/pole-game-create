@@ -179,8 +179,10 @@ export class PvpScene extends Phaser.Scene {
       if (rec.cleared) panel.add(txt(width - 32, 28, '★ クリア', 30, '#ffb0e0').setOrigin(1, 0));
       panel.add(txt(32, 76, `いる ところ：${rec.place}`, 24));
       panel.add(txt(32, 110, `あいぼう：${starterName}　バッジ ${rec.badges.length}こ　しゅるい ${rec.kinds}`, 24));
-      panel.add(txt(32, 142, rec.badges.length ? rec.badges.join(' ') : '（バッジは まだ ないよ）', 20, '#c8e8a0'));
-      const top = 186;
+      const short = rec.badges.map((b) => b.replace(/バッジ$/, ''));
+      const badgeLine = short.length ? (short.length > 4 ? `${short.slice(0, 4).join(' ')}\n${short.slice(4).join(' ')}` : short.join(' ')) : '（バッジは まだ ないよ）';
+      panel.add(txt(32, 142, badgeLine, 18, '#c8e8a0'));
+      const top = short.length > 4 ? 200 : 186;
       if (page < 0) {
         panel.add(txt(32, top, `てもち（${rec.party.length}）`, 28, '#ffe066'));
         const cw = (width - 48) / 3;

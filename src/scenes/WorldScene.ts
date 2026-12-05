@@ -3,7 +3,7 @@ import { controls } from '../input/Controls';
 import { DIR_VECTORS, Direction } from '../input/direction';
 import { PAD_AREA_HEIGHT, TILE_SIZE, WORLD_ZOOM } from '../config/layout';
 import { GameMap, MAPS, MapId, NpcDef, npcPresent, START_POSITION, symbolSpecies, tileAt } from '../world/maps';
-import { currentAt, effectiveChar, passable, tileTexture } from '../world/movement';
+import { currentAt, effectiveChar, passable, pushBoulder, tileTexture } from '../world/movement';
 import { isEncounterTile, TILES } from '../world/tiles';
 import { ask, dialog, say } from '../ui/dialog';
 import { SPECIES } from '../data/takemon';
@@ -61,6 +61,12 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   islandgym: 'route2',
   wreck: 'hideout',
   wreck2: 'hideout',
+  route5: 'route2',
+  cave2: 'cave',
+  town6: 'town3',
+  center7: 'center',
+  shop6: 'town3',
+  gym6: 'route2',
   islet: 'cave',
 };
 const HAS = (f: StoryFlag) => gameState.has(f);
@@ -89,6 +95,7 @@ export class WorldScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Sprite;
   private grassOverlay!: Phaser.GameObjects.Image;
   private npcs: Npc[] = [];
+  private boulders: { x: number; y: number; sprite: Phaser.GameObjects.Image }[] = [];
   private tileImages = new Map<string, Phaser.GameObjects.Image>();
   private tileX = 0;
   private tileY = 0;
@@ -117,6 +124,7 @@ export class WorldScene extends Phaser.Scene {
     this.warping = false;
     this.busy = false;
     this.npcs = [];
+    this.boulders = [];
   }
 
   create(): void {
@@ -150,6 +158,11 @@ export class WorldScene extends Phaser.Scene {
       const npc = { def, sprite, x: def.x, y: def.y };
       setFacingTexture(sprite, def.sprite, def.facing);
       this.npcs.push(npc);
+    }
+
+    // おして うごかせる いわ（はいる たびに もとの ばしょ）
+    for (const b of map.boulders ?? []) {
+      this.boulders.push({ x: b.x, y: b.y, sprite: this.add.image(...center(b.x, b.y), 'boulder') });
     }
 
     this.player = this.add.sprite(...center(this.tileX, this.tileY), this.map.boat ? 'boat-down' : 'trainer-down');
@@ -214,6 +227,25 @@ export class WorldScene extends Phaser.Scene {
     const v = DIR_VECTORS[dir];
     const nx = this.tileX + v.x;
     const ny = this.tileY + v.y;
+    // いわを おす
+    const rock = this.boulders.find((b) => b.x === nx && b.y === ny);
+    if (rock) {
+      const to = pushBoulder(this.map, this.boulders, nx, ny, dir, HAS, (x, y) => this.npcs.some((n) => n.x === x && n.y === y) || (x === this.tileX && y === this.tileY));
+      if (to) {
+        rock.x = to.x;
+        rock.y = to.y;
+        sfx('bump');
+        const [rx, ry] = center(to.x, to.y);
+        this.tweens.add({ targets: rock.sprite, x: rx, y: ry, duration: STEP_MS, onUpdate: () => this.sortDepth() });
+      } else {
+        const now = this.time.now;
+        if (now - this.lastBump > 350) {
+          this.lastBump = now;
+          sfx('bump');
+        }
+        return;
+      }
+    }
     if (!this.isWalkable(nx, ny)) {
       const now = this.time.now;
       if (now - this.lastBump > 350) {
@@ -588,6 +620,7 @@ export class WorldScene extends Phaser.Scene {
 
   private isWalkable(x: number, y: number): boolean {
     if (!passable(this.map, x, y, HAS)) return false;
+    if (this.boulders.some((b) => b.x === x && b.y === y)) return false;
     return !this.npcs.some((n) => n.x === x && n.y === y);
   }
 
@@ -606,6 +639,7 @@ export class WorldScene extends Phaser.Scene {
   /** 下にいるものほど手前に描く */
   private sortDepth(): void {
     for (const n of this.npcs) n.sprite.setDepth(n.sprite.y);
+    for (const b of this.boulders) b.sprite.setDepth(b.sprite.y);
     this.player.setDepth(this.player.y);
     this.grassOverlay.setDepth(this.player.y + 1);
   }
