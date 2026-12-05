@@ -142,7 +142,7 @@ describe('うずしおの うみ：うずしおワープ と うみの ぬし', 
   const all = explore(ENTRY);
 
   it('ひみつの しまへの うずは しおが ひいた ときだけ あらわれて、のれる', () => {
-    expect(at(all, 'islet', 6, 9, true)).toBe(true);
+    expect(at(all, 'islet', 7, 11, true)).toBe(true);
     expect([...all.seen.values()].some((s) => s.map === 'islet' && !s.low)).toBe(false);
     // しおを ひかせないと しまには いけない
     const r = explore(ENTRY, false);
@@ -169,8 +169,8 @@ describe('うずしおの うみ：うずしおワープ と うみの ぬし', 
     for (const w of others) expect(w.to).toBe('sea');
   });
 
-  it('しまには うみの ぬし うずしおりゅうが いて、はなしかけられる', () => {
-    const n = MAPS.islet.npcs.find((x) => x.symbol?.species === 'uzuryu')!;
+  it('かざんじまの いわやには うみの ぬし かえんりょうが いて、はなしかけられる', () => {
+    const n = MAPS.islet.npcs.find((x) => x.symbol?.species === 'kaenryou')!;
     expect(n).toBeDefined();
     expect(DIRS.some((d) => at(all, 'islet', n.x - DIR_VECTORS[d].x, n.y - DIR_VECTORS[d].y))).toBe(true);
   });

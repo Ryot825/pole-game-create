@@ -36,14 +36,16 @@ describe('セーブ・ロード', () => {
     expect(gameState.bag.takeball).toBe(5);
   });
 
-  it('v1.11 の うずしおりゅうの わざ（なまえが かわった）が あっても よみこめる', () => {
+  it('v1.11 の うずしおりゅう（いまは かえんりょう）と その わざが あっても よみこめる', () => {
     gameState.receiveStarter('rikumon');
-    gameState.addTakemon(createTakemon('uzuryu', 33));
+    gameState.addTakemon(createTakemon('kaenryou', 33));
     const d = JSON.parse(JSON.stringify(toSaveData(gameState, POS, 0)));
+    d.party[1].species = 'uzuryu';
     d.party[1].moves[0].id = 'whirlpool-strike';
     const r = fromSaveData(d);
     expect(r).not.toBeNull();
-    expect(r!.state.party[1].moves[0].id).toBe('whirl-leaf');
+    expect(r!.state.party[1].species).toBe('kaenryou');
+    expect(r!.state.party[1].moves[0].id).toBe('kaen-burst');
   });
 
   it('保存した あとの 変更は 保存データに 影響しない', () => {

@@ -82,6 +82,8 @@ export class Battle {
   /** 捕まえたタケモン */
   caught: TakemonInstance | null = null;
   private runAttempts = 0;
+  /** いまの あいてと たたかった じぶんの タケモン（パーティの ばんごう） */
+  private fought = new Set<number>();
   private rng: () => number;
 
   constructor(
@@ -158,10 +160,19 @@ export class Battle {
     if (next < 0) return [];
     this.enemyIndex = next;
     this.enemy = this.fighter(this.enemies[next]);
+    this.fought = new Set([this.playerIndex]);
     return [
       { type: 'text', text: `${trainerName}は\n${SPECIES[this.enemy.mon.species].name}を くりだして きた！` },
       { type: 'enemyOut' },
     ];
+  }
+
+  /**
+   * いまの あいてを たおした ときに けいけんちを もらう タケモン。
+   * この あいてと いちどでも たたかって、まだ たおれて いない みんな（いま でて いる タケモンが さいしょ）。
+   */
+  get expTakers(): number[] {
+    return [this.playerIndex, ...[...this.fought].filter((i) => i !== this.playerIndex)].filter((i) => this.party[i]?.hp > 0);
   }
 
   canSwitchTo(partyIndex: number): boolean {
@@ -347,6 +358,7 @@ export class Battle {
   private setPlayer(index: number): void {
     this.playerIndex = index;
     this.player = this.fighter(this.party[index]);
+    this.fought.add(index);
   }
 
   private fighter(mon: TakemonInstance): Fighter {

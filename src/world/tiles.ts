@@ -90,6 +90,10 @@ export const TILES: Record<string, TileDef> = {
   B: { texture: 'tile-wreck-hull', blocking: true },
   j: { texture: 'tile-wreck-hatch', blocking: false },
   n: { texture: 'tile-lighthouse', blocking: true },
+  // かざんじま
+  '#': { texture: 'tile-volcano-rock', blocking: true },
+  '%': { texture: 'tile-volcano-ground', blocking: false },
+  '&': { texture: 'tile-lava', blocking: true },
   // しずんだ ふねの なか
   e: { texture: 'tile-wreck-floor', blocking: false },
   a: { texture: 'tile-chest', blocking: true },

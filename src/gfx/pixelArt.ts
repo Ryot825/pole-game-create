@@ -2158,8 +2158,8 @@ SPRITES['tile-chest-open'] = {
   ],
 };
 
-SPRITES['takemon-uzuryu'] = {
-  palette: { K: '#0a2a20', B: '#3ab08a', b: '#1e7a5a', C: '#a8f0c0', W: '#ffffff', Y: '#ffd84a', S: '#e0f8e8', a: '#6ac0f0' },
+SPRITES['takemon-kaenryou'] = {
+  palette: { K: '#3a0a08', B: '#e8482a', b: '#a82818', C: '#ffd060', W: '#ffffff', Y: '#ffe680', S: '#ffe0b0', a: '#ff9a30' },
   rows: [
     '................................',
     '...........K.......K............',
@@ -2193,6 +2193,70 @@ SPRITES['takemon-uzuryu'] = {
     'aWaWWa.....................aWWa.',
     '.aWWa.....................aWaaWa',
     '..aa.......................aaaa.',
+  ],
+};
+
+SPRITES['tile-volcano-rock'] = {
+  palette: { K: '#1a1010', D: '#4a3a36', d: '#6a5650', L: '#8a7670' },
+  rows: [
+    'KKKKKKKKKKKKKKKK',
+    'KDDDDKKDDDDDDKKK',
+    'KDdddDKDdddddDKK',
+    'KDdLddDKDddLddDK',
+    'KDddddDKDdddddDK',
+    'KKDddDKKKDdddDKK',
+    'KKKDDKDDDKDDDKKK',
+    'KKKKKDdddDKKKKKK',
+    'KDDDKDdLddDKDDDK',
+    'KDddDKDddddDdddK',
+    'KDdLdDKDddDKdLdK',
+    'KDddddDKDDKDdddK',
+    'KKDdddDKKKKDddDK',
+    'KKKDDDKKDDKKDDKK',
+    'KKKKKKKDddDKKKKK',
+    'KKKKKKKKKKKKKKKK',
+  ],
+};
+SPRITES['tile-volcano-ground'] = {
+  palette: { G: '#5a4440', g: '#3a2a28', R: '#c8482a' },
+  rows: [
+    'GGGGGGgGGGGGGGGG',
+    'GGGGGGGGGGGGgGGG',
+    'GgGGGGGGGGGGGGGG',
+    'GGGGGRGGGGGGGGGG',
+    'GGGGGGGGGGgGGGGG',
+    'GGGgGGGGGGGGGGGG',
+    'GGGGGGGGGGGGGRGG',
+    'GGGGGGGgGGGGGGGG',
+    'GgGGGGGGGGGGGGGG',
+    'GGGGGGGGGGGGgGGG',
+    'GGGGRGGGGGGGGGGG',
+    'GGGGGGGGGgGGGGGG',
+    'GGgGGGGGGGGGGGGG',
+    'GGGGGGGGGGGGGGgG',
+    'GGGGGGRGGGGGGGGG',
+    'GGGGGGGGGGGGGGGG',
+  ],
+};
+SPRITES['tile-lava'] = {
+  palette: { R: '#d8381a', O: '#ff8a20', Y: '#ffe060' },
+  rows: [
+    'RRRRRRRRRRRRRRRR',
+    'RROORRRRRRRYYRRR',
+    'ROYYORRRRRYOOYRR',
+    'RROORRRRRRROORRR',
+    'RRRRRRROORRRRRRR',
+    'RRRRRROYYORRRRRR',
+    'RRRRRRROORRRRRRR',
+    'RYYRRRRRRRRRROOR',
+    'ROOYRRRRRRRROYYO',
+    'RRYRRRRRRRRRROOR',
+    'RRRRRRRRROORRRRR',
+    'RRRRRRRROYYORRRR',
+    'RRROORRRROORRRRR',
+    'RROYYORRRRRRRRRR',
+    'RRROORRRRRRRRYRR',
+    'RRRRRRRRRRRRRRRR',
   ],
 };
 

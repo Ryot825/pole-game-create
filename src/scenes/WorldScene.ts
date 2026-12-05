@@ -60,7 +60,7 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   center6: 'center',
   islandgym: 'route2',
   wreck: 'hideout',
-  islet: 'sea',
+  islet: 'cave',
 };
 const HAS = (f: StoryFlag) => gameState.has(f);
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };

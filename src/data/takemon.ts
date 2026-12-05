@@ -216,13 +216,13 @@ const list: SpeciesDef[] = [
     description: 'さいきょうと よばれる まぼろしの\nタケモン。 としおの あいぼうで\nその ちからは はかりしれない。',
   },
   {
-    id: 'uzuryu', no: 26, name: 'うずしおりゅう', type: 'grass',
+    id: 'kaenryou', no: 26, name: 'かえんりょう', type: 'fire',
     base: { hp: 85, atk: 84, def: 80, spd: 86 }, catchRate: 45, baseExp: 260,
     learnset: [
-      { level: 1, move: 'leaf-cutter' }, { level: 1, move: 'quick-attack' }, { level: 20, move: 'bamboo-spear' },
-      { level: 27, move: 'whirl-leaf' }, { level: 34, move: 'bamboo-storm' },
+      { level: 1, move: 'ember' }, { level: 1, move: 'quick-attack' }, { level: 20, move: 'fire-fang' },
+      { level: 28, move: 'kaen-burst' }, { level: 34, move: 'flamethrower' },
     ],
-    description: 'うずしおの うみの ぬし。\nうみくさを まとい おおきな うずを\nまいて ふねを のみこむと いう。',
+    description: 'かざんじまの いわやに すむ\nうみの ぬし。 からだの ほのおは\nうみの なかでも きえない。',
   },
 ];
 

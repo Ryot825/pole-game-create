@@ -183,34 +183,36 @@ export class BattleScene extends Phaser.Scene {
     this.data_.onEnd(result);
   }
 
-  /** 相手を倒したときの経験値・レベルアップ・技おぼえ */
+  /** 相手を倒したときの経験値・レベルアップ・技おぼえ（いれかえる まえに たたかった タケモンにも わたす） */
   private async awardExp(): Promise<void> {
     const b = this.battle;
-    const mon = b.player.mon;
-    const name = SPECIES[mon.species].name;
     const amount = expReward(b.enemy.mon, b.kind);
-    await say([`${name}は ${amount}\nけいけんちを もらった！`]);
-    const ups = addExp(mon, amount);
-    if (ups.length === 0) {
-      await this.animateExp(expProgress(mon));
-      return;
+    for (const i of b.expTakers) {
+      const mon = b.party[i];
+      const active = i === b.playerIndex;
+      const name = SPECIES[mon.species].name;
+      await say([`${name}は ${amount}\nけいけんちを もらった！`]);
+      const ups = addExp(mon, amount);
+      if (active && ups.length === 0) await this.animateExp(expProgress(mon));
+      for (const up of ups) {
+        if (active) {
+          await this.animateExp(1);
+          // ステータスの表示を新しいレベルに合わせる
+          b.player.stats = up.after;
+          this.refreshInfo('player', true);
+          this.drawExp(0);
+          this.cameras.main.flash(200, 255, 255, 200);
+        }
+        sfx('levelup');
+        const diff = (k: keyof typeof up.after) => up.after[k] - up.before[k];
+        await say([
+          `${name}の レベルが\n${up.level}に あがった！`,
+          `HP +${diff('hp')}　こうげき +${diff('atk')}\nぼうぎょ +${diff('def')}　すばやさ +${diff('spd')}`,
+        ]);
+        for (const moveId of up.newMoves) await this.learnMove(mon, moveId);
+      }
+      if (active && ups.length) await this.animateExp(expProgress(mon));
     }
-    for (const up of ups) {
-      await this.animateExp(1);
-      // ステータスの表示を新しいレベルに合わせる
-      b.player.stats = up.after;
-      this.refreshInfo('player', true);
-      this.drawExp(0);
-      this.cameras.main.flash(200, 255, 255, 200);
-      sfx('levelup');
-      const diff = (k: keyof typeof up.after) => up.after[k] - up.before[k];
-      await say([
-        `${name}の レベルが\n${up.level}に あがった！`,
-        `HP +${diff('hp')}　こうげき +${diff('atk')}\nぼうぎょ +${diff('def')}　すばやさ +${diff('spd')}`,
-      ]);
-      for (const moveId of up.newMoves) await this.learnMove(mon, moveId);
-    }
-    await this.animateExp(expProgress(mon));
   }
 
   private async learnMove(mon: TakemonInstance, moveId: string): Promise<void> {

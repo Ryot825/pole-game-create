@@ -32,7 +32,6 @@ const list: MoveDef[] = [
   // くさ
   { id: 'leaf-cutter', name: 'はっぱカッター', type: 'grass', power: 45, accuracy: 100, pp: 25, description: 'するどい はっぱを とばして きりつける。' },
   { id: 'bamboo-spear', name: 'たけやり', type: 'grass', power: 70, accuracy: 95, pp: 15, description: 'とがった たけで ちからいっぱい つく。' },
-  { id: 'whirl-leaf', name: 'うずまきリーフ', type: 'grass', power: 95, accuracy: 90, pp: 8, description: 'うみくさの はを うずに まいて たたきつける。' },
   { id: 'bamboo-storm', name: 'ささあらし', type: 'grass', power: 90, accuracy: 95, pp: 10, description: 'するどい ささの はを あらしの ように ふきつける。' },
   // みず
   { id: 'water-gun', name: 'みずでっぽう', type: 'water', power: 40, accuracy: 100, pp: 25, description: 'みずを いきおいよく ふきかける。' },
@@ -42,6 +41,7 @@ const list: MoveDef[] = [
   // ほのお
   { id: 'ember', name: 'ひのこ', type: 'fire', power: 40, accuracy: 100, pp: 25, description: 'ちいさな ほのおを とばす。' },
   { id: 'fire-fang', name: 'ほのおのキバ', type: 'fire', power: 65, accuracy: 95, pp: 15, description: 'ほのおを まとった キバで かみつく。' },
+  { id: 'kaen-burst', name: 'かえんバースト', type: 'fire', power: 95, accuracy: 90, pp: 8, description: 'かざんの ほのおを いっきに ばくはつ させる。' },
   { id: 'flamethrower', name: 'かえんほうしゃ', type: 'fire', power: 90, accuracy: 100, pp: 15, description: 'はげしい ほのおを ふきつける。' },
   // でんき
   { id: 'thunder-shock', name: 'でんきショック', type: 'electric', power: 40, accuracy: 100, pp: 30, description: 'でんきを あびせて こうげきする。' },
