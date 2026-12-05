@@ -93,6 +93,7 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   champroom: 'castle',
   leaguehall: 'castle',
   islet: 'cave',
+  queenroom: 'cave',
 };
 const HAS = (f: StoryFlag) => gameState.has(f);
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };

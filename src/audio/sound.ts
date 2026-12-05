@@ -129,6 +129,16 @@ export function sfx(id: SfxId): void {
   }
 }
 
+/** オルゴールや クリスタルの おと（"C5" など を じゅんに ならす） */
+export function playNotes(notes: string[], step = 0.4): void {
+  if (!ctx || muted) return;
+  const t = ctx.currentTime + 0.01;
+  notes.forEach((n, i) => {
+    tone(noteFreq(n), t + i * step, step * 1.6, 'triangle', 0.32);
+    tone(noteFreq(n) * 2, t + i * step, step * 0.8, 'sine', 0.08);
+  });
+}
+
 // ---- BGM ----
 
 let current: SongId | null = null;

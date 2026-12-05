@@ -69,7 +69,8 @@ export type MapId =
   | 'league4'
   | 'champroom'
   | 'leaguehall'
-  | 'islet';
+  | 'islet'
+  | 'queenroom';
 
 /** このマスに乗ると別のマップへ移動する */
 export interface Warp {
@@ -2407,7 +2408,7 @@ const vroad2: GameMap = {
     'UU/U//////////U',
     'U/////////U///U',
     'U////////U//UUU',
-    'UUUUUUUuUUUUUUU',
+    'UUUUUUUuUUUUYUU',
     'UUUUUUUYYYYYYYU',
     'UvvvvvvUUUUUUvU',
     'UvvvvvvvvvvvvvU',
@@ -2417,6 +2418,8 @@ const vroad2: GameMap = {
   warps: [
     { x: 7, y: 16, to: 'vroad1', tx: 7, ty: 1, facing: 'down' },
     { x: 7, y: 0, to: 'leagueyard', tx: 8, ty: 10, facing: 'up' },
+    // かくしつうろの なかで もう いちど きたへ：じょおうの へや
+    { x: 12, y: 11, to: 'queenroom', tx: 6, ty: 11, facing: 'up' },
   ],
   npcs: [
     {
@@ -2480,6 +2483,54 @@ const leagueyard: GameMap = {
 };
 
 /** リーグタワー 1F：かいふくセンター と ショップ。まんなかの かいだんで してんのうへ */
+/**
+ * じょおうの へや（チャンピオンロード 2F の かくしつうろの おく）。
+ * こおりの うえの 5 つの クリスタルを じょおうの うたの さかさまの じゅんに しらべると
+ * クイーンひと（Lv65）が めざめる。
+ */
+const queenroom: GameMap = {
+  id: 'queenroom',
+  name: 'じょおうの へや',
+  rows: [
+    'UUUUUUUUUUUUU',
+    'U/////u/////U',
+    'U///////3/1/U',
+    'U5/U///////2U',
+    'UU//////////U',
+    'U///U//U////U',
+    'UU/U////////U',
+    'UU//////U//UU',
+    'U////U/4////U',
+    'U/////U//U//U',
+    'U////uuu////U',
+    'UUUU0uuuuUUUU',
+    'UUUUUUuUUUUUU',
+  ],
+  warps: [{ x: 6, y: 12, to: 'vroad2', tx: 12, ty: 12, facing: 'down' }],
+  npcs: [
+    {
+      id: 'queenhito',
+      x: 6,
+      y: 1,
+      facing: 'down',
+      sprite: 'takemon-queenhito',
+      name: 'クイーンひと',
+      lines: ['ラ～～♪'],
+      showIf: 'queenAwake',
+      symbol: { species: 'queenhito', level: 65, flag: 'metQueen' },
+    },
+  ],
+  signs: [],
+  inspects: [
+    { x: 4, y: 11, script: 'queen-tablet' },
+    { x: 10, y: 2, script: 'queen-crystal-1' },
+    { x: 11, y: 3, script: 'queen-crystal-2' },
+    { x: 8, y: 2, script: 'queen-crystal-3' },
+    { x: 7, y: 8, script: 'queen-crystal-4' },
+    { x: 1, y: 3, script: 'queen-crystal-5' },
+  ],
+};
+
 const leaguetower: GameMap = {
   id: 'leaguetower',
   name: 'リーグタワー 1F',
@@ -2490,14 +2541,17 @@ const leaguetower: GameMap = {
     'wcccccwwCwwcccccw',
     'wffff@ffCfffffffw',
     'wfffffffCfffffffw',
-    'wPffffffCffffffPw',
+    'w7ffffffCffffffPw',
     'wwwwwwwwmwwwwwwww',
   ],
   warps: [
     { x: 8, y: 7, to: 'leagueyard', tx: 8, ty: 7, facing: 'down' },
     { x: 8, y: 1, to: 'league1', tx: 5, ty: 8, facing: 'up' },
   ],
-  inspects: [{ x: 5, y: 4, script: 'box-pc' }],
+  inspects: [
+    { x: 5, y: 4, script: 'box-pc' },
+    { x: 1, y: 6, script: 'tower-musicbox' },
+  ],
   npcs: [
     {
       id: 'tower-nurse',
@@ -3045,6 +3099,7 @@ export const MAPS: Record<MapId, GameMap> = {
   champroom: makeLeagueRoom('champroom', 'チャンピオンの へや', 'champion', 'champion', 'チャンピオン Maxたけ', 'beatChampionRun', 'leaguehall'),
   leaguehall,
   islet,
+  queenroom,
 };
 
 /** ゲーム開始地点：自分の家 */

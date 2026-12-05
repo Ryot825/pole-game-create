@@ -4,7 +4,7 @@ import { MAPS, MapId } from '../src/world/maps';
 import { passable, pushBoulder, slideMove } from '../src/world/movement';
 import { TILES } from '../src/world/tiles';
 import { ENCOUNTERS } from '../src/world/encounters';
-import { ENTER_SCRIPTS, NPC_SCRIPTS, SHOP_PER_PAGE, SHOP_STOCK, resetTowerFan } from '../src/world/events';
+import { CRYSTAL_NOTES, ENTER_SCRIPTS, NPC_SCRIPTS, QUEEN_ORDER, QUEEN_SONG, SHOP_PER_PAGE, SHOP_STOCK, resetQueenSong, resetTowerFan } from '../src/world/events';
 import type { EventContext } from '../src/world/events';
 import { gameState, GYM_BADGES, newGame } from '../src/state/gameState';
 import { dialog } from '../src/ui/dialog';
@@ -388,3 +388,136 @@ describe('あたらしい どうぐ', () => {
   });
 });
 
+
+describe('じょおうの へや（クイーンひと）', () => {
+  const room = MAPS.queenroom;
+  const start = { x: 6, y: 11 };
+  const exit = '6,12';
+  const queen = room.npcs.find((n) => n.id === 'queenhito')!;
+  /** こおりを すべる グラフ（queenBlocks：クイーンひとが だいざに いる とき） */
+  function graph(queenBlocks: boolean) {
+    const blocked = (x: number, y: number) => queenBlocks && x === queen.x && y === queen.y;
+    const warp = (x: number, y: number) => room.warps.some((w) => w.x === x && w.y === y);
+    const seen = new Set([k(start)]);
+    const edges = new Map<string, string[]>();
+    const q = [start];
+    while (q.length) {
+      const c = q.shift()!;
+      const out: string[] = [];
+      if (!(warp(c.x, c.y) && k(c) !== k(start))) {
+        for (const d of DIRS) {
+          const n = slideMove(room, c.x, c.y, d, none, blocked, warp);
+          if (!n) continue;
+          out.push(k(n));
+          if (!seen.has(k(n))) seen.add(k(n)), q.push(n);
+        }
+      }
+      edges.set(k(c), out);
+    }
+    return { seen, edges };
+  }
+  const near = (seen: Set<string>, p: P) => DIRS.some((d) => seen.has(k({ x: p.x + DIR_VECTORS[d].x, y: p.y + DIR_VECTORS[d].y })));
+
+  it('いりぐちは かくしつうろの みぎから ふたつめ（そこからしか はいれない）', () => {
+    const w = MAPS.vroad2.warps.find((x) => x.to === 'queenroom')!;
+    expect(k(w)).toBe('12,11');
+    expect(MAPS.vroad2.rows[11][12]).toBe('Y');
+    const hidden = (x: number, y: number) => MAPS.vroad2.rows[y]?.[x] === 'Y';
+    expect(walk('vroad2', { x: 7, y: 15 }, (x, y) => hidden(x, y) && !(x === 12 && y === 11)).has('12,11')).toBe(false);
+    // まわりは かべ：かくしつうろ (12,12) から きたへ すすむ ときだけ
+    for (const d of DIRS) {
+      const n = { x: 12 + DIR_VECTORS[d].x, y: 11 + DIR_VECTORS[d].y };
+      expect(passable(MAPS.vroad2, n.x, n.y, none)).toBe(k(n) === '12,12');
+    }
+    expect(room.warps[0]).toMatchObject({ to: 'vroad2', tx: 12, ty: 12 });
+  });
+
+  it('こおりを すべって 5 つの クリスタル すべてに となれる', () => {
+    const g = graph(false);
+    for (const s of room.inspects!.filter((i) => i.script.startsWith('queen-crystal'))) expect(near(g.seen, s), s.script).toBe(true);
+    expect(room.inspects!.filter((i) => i.script.startsWith('queen-crystal'))).toHaveLength(5);
+  });
+
+  it('どこで とまっても でぐちへ もどれる（クイーンひとが いても いなくても）', () => {
+    for (const q of [false, true]) {
+      const g = graph(q);
+      const rev = new Map<string, string[]>();
+      for (const [a, bs] of g.edges) for (const b of bs) rev.set(b, [...(rev.get(b) ?? []), a]);
+      const good = new Set([exit]);
+      const qu = [exit];
+      while (qu.length) for (const p of rev.get(qu.shift()!) ?? []) if (!good.has(p)) good.add(p), qu.push(p);
+      expect([...g.seen].filter((x) => !good.has(x))).toEqual([]);
+      expect(near(g.seen, queen)).toBe(true);
+    }
+  });
+
+  it('クイーンひとは Lv65・つかまえやすさ 15。でんどういり まえでも あえる', () => {
+    expect(queen.symbol).toMatchObject({ species: 'queenhito', level: 65, flag: 'metQueen' });
+    expect(queen.showIf).toBe('queenAwake');
+    expect(SPECIES.queenhito.catchRate).toBe(15);
+    // チャンピオンロード → じょおうの へや の とちゅうに でんどういりの じょうけんは ない
+    expect(MAPS.vroad2.warps.find((w) => w.to === 'queenroom')!.requires).toBeUndefined();
+  });
+
+  it('オルゴールの うたを さかさまに かなでる', () => {
+    expect(QUEEN_ORDER).toEqual([...QUEEN_SONG].reverse());
+    expect(QUEEN_SONG.map((i) => CRYSTAL_NOTES[i].name).join('')).toBe('ソミラソレド');
+    const tower = MAPS.leaguetower;
+    expect(tower.inspects!.find((i) => i.script === 'tower-musicbox')).toMatchObject({ x: 1, y: 6 });
+    expect(walk('leaguetower', { x: 8, y: 6 }).has('2,6')).toBe(true);
+  });
+});
+
+describe('じょおうの うた（イベント）', () => {
+  beforeEach(() => {
+    newGame();
+    resetQueenSong();
+    pages.length = 0;
+    picks.length = 0;
+  });
+  const play = (c: EventContext, n: number) => NPC_SCRIPTS[`queen-crystal-${n}`](c, '');
+
+  it('ただしい じゅんに しらべると クイーンひとが めざめる', async () => {
+    const shown: string[] = [];
+    const c = ctxOf({ showNpc: (id) => shown.push(id) });
+    for (const n of QUEEN_ORDER) await play(c, n);
+    expect(gameState.has('queenAwake')).toBe(true);
+    expect(shown).toEqual(['queenhito']);
+  });
+
+  it('まちがえると はじめから', async () => {
+    const c = ctxOf();
+    for (const n of QUEEN_ORDER.slice(0, 5)) await play(c, n);
+    await play(c, QUEEN_ORDER[0] === 5 ? 4 : 5);
+    for (const n of QUEEN_ORDER.slice(1)) await play(c, n);
+    expect(gameState.has('queenAwake')).toBe(false);
+    expect(pages.some((p) => p.includes('とぎれて'))).toBe(true);
+    for (const n of QUEEN_ORDER) await play(c, n);
+    expect(gameState.has('queenAwake')).toBe(true);
+  });
+
+  it('オルゴールの じゅん（さかさまに しない）では めざめない', async () => {
+    const c = ctxOf();
+    for (const n of QUEEN_SONG) await play(c, n);
+    expect(gameState.has('queenAwake')).toBe(false);
+  });
+
+  it('へやに はいりなおすと うたは はじめから', async () => {
+    const c = ctxOf();
+    for (const n of QUEEN_ORDER.slice(0, 3)) await play(c, n);
+    await ENTER_SCRIPTS.queenroom!(c);
+    for (const n of QUEEN_ORDER.slice(3)) await play(c, n);
+    expect(gameState.has('queenAwake')).toBe(false);
+  });
+
+  it('オルゴールは メロディと いりぐちの ヒントを おしえる', async () => {
+    await NPC_SCRIPTS['tower-musicbox'](ctxOf(), '');
+    expect(pages.some((p) => p.includes('ソ ミ ラ ソ レ ド'))).toBe(true);
+    expect(pages.some((p) => p.includes('みぎから ふたつめ'))).toBe(true);
+  });
+
+  it('いしばんは さかさまの ヒント', async () => {
+    await NPC_SCRIPTS['queen-tablet'](ctxOf(), '');
+    expect(pages.some((p) => p.includes('さかのぼる'))).toBe(true);
+  });
+});

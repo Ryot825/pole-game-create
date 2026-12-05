@@ -2,7 +2,7 @@ import { SPECIES } from '../data/takemon';
 import { gameState, GYM_BADGES, PLAYER_NAME } from '../state/gameState';
 import { ask, pickFromList, say } from '../ui/dialog';
 import { ITEMS } from '../data/items';
-import { sfx } from '../audio/sound';
+import { playNotes, sfx } from '../audio/sound';
 import type { MapId } from './maps';
 import type { Direction } from '../input/direction';
 import type { StoryFlag } from '../state/gameState';
@@ -110,6 +110,57 @@ async function giveBoat(speaker: string): Promise<void> {
 
 
 /** リーグタワーの ちょうせんしゃの しょうねん（じつは ゴーストたけ）に つづけて はなしかけた かいすう。タワーに はいると 0 */
+// ---- じょおうの うた（クイーンひと） ----
+/** クリスタルの おと（1 ド・2 レ・3 ミ・4 ソ・5 ラ） */
+export const CRYSTAL_NOTES: Record<number, { name: string; pitch: string }> = {
+  1: { name: 'ド', pitch: 'C5' },
+  2: { name: 'レ', pitch: 'D5' },
+  3: { name: 'ミ', pitch: 'E5' },
+  4: { name: 'ソ', pitch: 'G5' },
+  5: { name: 'ラ', pitch: 'A5' },
+};
+/** リーグタワーの オルゴールが ならす じょおうの うた */
+export const QUEEN_SONG = [4, 3, 5, 4, 2, 1];
+/** じょおうの へやでは さかさまに かなでる */
+export const QUEEN_ORDER = [...QUEEN_SONG].reverse();
+let queenStep = 0;
+export function resetQueenSong(): void {
+  queenStep = 0;
+}
+
+async function queenCrystal(ctx: EventContext, n: number): Promise<void> {
+  const note = CRYSTAL_NOTES[n];
+  playNotes([note.pitch], 0.5);
+  if (gameState.has('queenAwake') || gameState.has('metQueen')) {
+    await say([`${note.name}の おとが しずかに ひびいた……`]);
+    return;
+  }
+  if (QUEEN_ORDER[queenStep] !== n) {
+    const wasPlaying = queenStep > 0;
+    queenStep = 0;
+    await say(
+      wasPlaying
+        ? [`${note.name}の おとが ひびいた……`, 'ひびきが こおりの なかに\nすいこまれて きえた……', '（うたが とぎれて しまった。\nはじめから かなでなおそう）']
+        : [`クリスタルを たたくと\n${note.name}の おとが ひびいた……`],
+    );
+    return;
+  }
+  queenStep++;
+  if (queenStep < QUEEN_ORDER.length) {
+    await say([`${note.name}の おとが ひびいた……`, 'クリスタルが かすかに ひかって いる。']);
+    return;
+  }
+  queenStep = 0;
+  await say([`${note.name}の おとが ひびいた……`]);
+  playNotes(QUEEN_SONG.map((i) => CRYSTAL_NOTES[i].pitch), 0.45);
+  await say(['5 つの クリスタルが\nいっせいに かがやきだした！', 'どこからか うたごえが\nきこえて くる……']);
+  gameState.set('queenAwake');
+  ctx.showNpc('queenhito');
+  sfx('evolve');
+  await say(['おくの だいざに\nだれかが あらわれた！']);
+  ctx.save();
+}
+
 let fanTalks = 0;
 export const TOWER_REVEAL_COUNT = 3;
 export function resetTowerFan(): void {
@@ -259,6 +310,30 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       speaker,
     );
   },
+  async 'tower-musicbox'() {
+    await say(['ふるい オルゴールが おいて ある。']);
+    if ((await ask(['ねじを まいて みますか？'], ['はい', 'いいえ'])) !== 0) return;
+    playNotes(QUEEN_SONG.map((i) => CRYSTAL_NOTES[i].pitch), 0.45);
+    await say([`♪ ${QUEEN_SONG.map((i) => CRYSTAL_NOTES[i].name).join(' ')}`, 'ふしぎな メロディが ながれた……']);
+    await say([
+      'ふたの うらに もじが ほって ある……',
+      '「じょおうの うた」',
+      '「チャンピオンロードの\nかべの なかの みち。\nみぎから ふたつめで きたを むけ」',
+    ]);
+  },
+  async 'queen-tablet'() {
+    await say([
+      'ふるい いしばんに もじが きざまれて いる……',
+      '「じょおうは ねむる。\nその うたが きこえる まで。」',
+      '「されど うたは ときを さかのぼる。\nおわりの おとから はじめの おとへ。」',
+      '「まちがえし ものの うたは\nこおりに きえる。」',
+    ]);
+  },
+  'queen-crystal-1': (ctx) => queenCrystal(ctx, 1),
+  'queen-crystal-2': (ctx) => queenCrystal(ctx, 2),
+  'queen-crystal-3': (ctx) => queenCrystal(ctx, 3),
+  'queen-crystal-4': (ctx) => queenCrystal(ctx, 4),
+  'queen-crystal-5': (ctx) => queenCrystal(ctx, 5),
   async 'hall-machine'() {
     await say(['でんどういりの きかいだ。', 'チャンピオンに なった トレーナーと\nタケモンの なまえが\nきざまれて いる……']);
   },
@@ -893,6 +968,10 @@ export const ENTER_SCRIPTS: Partial<Record<MapId, (ctx: EventContext) => Promise
     fanTalks = 0;
     for (const f of LEAGUE_RUN_FLAGS) gameState.unset(f);
     gameState.respawn = { mapId: 'leaguetower', x: 3, y: 4, facing: 'up' };
+  },
+  /** じょおうの へや：うたは はいる たびに はじめから */
+  async queenroom() {
+    resetQueenSong();
   },
   /** チャンピオンに かった あと：でんどういり → だい 3 しょうの エンディング */
   async leaguehall(ctx) {

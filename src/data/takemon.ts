@@ -251,7 +251,7 @@ const list: SpeciesDef[] = [
   },
   {
     id: 'queenhito', no: 29, name: 'クイーンひと', type: 'normal',
-    base: { hp: 76, atk: 80, def: 74, spd: 90 }, catchRate: 3, baseExp: 240,
+    base: { hp: 76, atk: 80, def: 74, spd: 90 }, catchRate: 15, baseExp: 240,
     learnset: [
       { level: 1, move: 'tackle' }, { level: 1, move: 'quick-attack' }, { level: 20, move: 'takenoko-attack' },
       { level: 34, move: 'queen-strike' },
