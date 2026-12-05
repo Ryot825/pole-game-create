@@ -939,7 +939,7 @@ const list: TrainerDef[] = [
     name: 'しんの くろまく エンペラーりょう',
     sprite: 'emperor',
     music: 'lastbattle',
-    team: [{ species: 'queenhito', level: 72 }, { species: 'goroiwa', level: 72 }, { species: 'tsuraratake', level: 73 }, { species: 'inazumon', level: 73 }, { species: 'toshibu', level: 75 }, { species: 'kaenryou', level: 77 }],
+    team: [{ species: 'queenhito', level: 77 }, { species: 'goroiwa', level: 77 }, { species: 'tsuraratake', level: 78 }, { species: 'inazumon', level: 78 }, { species: 'toshibu', level: 80 }, { species: 'kaenryou', level: 82 }],
     reward: 30000,
     chapter: 2,
     flag: 'beatEmperor',
