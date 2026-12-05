@@ -80,7 +80,8 @@ describe('タケモンの絵', () => {
 });
 
 describe('だい 2 しょう・だい 3 しょうで おぼえる わざ', () => {
-  const extra = (id: string) => SPECIES[id].learnset.filter((l) => l.onlyLevelUp);
+  const NEW = new Set(['mega-tackle', 'take-ougi', 'bamboo-whip', 'grove-wrath', 'whirl-water', 'great-wave', 'burning-bamboo', 'blast-flame', 'bolt-kick', 'thunder-drop', 'rock-smash-b', 'mountain-fall', 'frost-punch', 'blizzard-crash']);
+  const extra = (id: string) => SPECIES[id].learnset.filter((l) => NEW.has(l.move)).sort((a, b) => a.level - b.level);
   it('どの タケモンも だい 2 しょう（Lv46〜54）と だい 3 しょう（Lv72〜80）で 1 つずつ おぼえる', () => {
     for (const s of SPECIES_LIST) {
       const e = extra(s.id);
@@ -97,10 +98,11 @@ describe('だい 2 しょう・だい 3 しょうで おぼえる わざ', () =>
       expect(MOVES[e[1].move]).toMatchObject({ power: 100, accuracy: 90 });
     }
   });
-  it('レベルアップで おぼえる（トレーナーや やせいの わざは かわらない）', () => {
+  it('レベルアップで おぼえる。てきも つかう（エンペラードラゴン・Maxドラゴンは 4 タイプの わざの まま）', () => {
     const mon = createTakemon('kaenryou', 40);
     const e = extra('kaenryou');
-    expect(movesAtLevel('kaenryou', 90).map((m) => m.id)).not.toContain(e[0].move);
+    expect(movesAtLevel('kaenryou', 90).map((m) => m.id)).toEqual(expect.arrayContaining([e[0].move, e[1].move]));
+    for (const id of ['emperordragon', 'maxdragon']) expect(movesAtLevel(id, 90).some((m) => NEW.has(m.id)), id).toBe(false);
     mon.level = e[0].level - 1;
     mon.exp = expForLevel(mon.level);
     const ups = addExp(mon, expForLevel(e[0].level) - mon.exp);

@@ -924,7 +924,7 @@ const list: TrainerDef[] = [
     team: [{ species: 'goroiwa', level: 65 }, { species: 'tsuraratake', level: 65 }, { species: 'takitake', level: 66 }, { species: 'oohappane', level: 66 }, { species: 'queenhito', level: 67 }, { species: 'toshibu', level: 70 }],
     teamVs: {
       rikumon: [{ species: 'goroiwa', level: 65 }, { species: 'inazumon', level: 65 }, { species: 'takitake', level: 66 }, { species: 'oohappane', level: 66 }, { species: 'queenhito', level: 67 }, { species: 'toshibu', level: 69 }],
-      ritsumon: [{ species: 'goroiwa', level: 65 }, { species: 'tsuraratake', level: 65 }, { species: 'takitake', level: 66 }, { species: 'oohappane', level: 66 }, { species: 'queenhito', level: 67 }, { species: 'toshibu', level: 70 }],
+      ritsumon: [{ species: 'goroiwa', level: 65 }, { species: 'tsuraratake', level: 65 }, { species: 'takitake', level: 65 }, { species: 'oohappane', level: 65 }, { species: 'queenhito', level: 67 }, { species: 'toshibu', level: 69 }],
     },
     reward: 15000,
     chapter: 2,
