@@ -255,6 +255,8 @@ describe('だい 3 しょうの イベント', () => {
     expect(hidden).toEqual(['tower-clerk']);
     expect(shown).toEqual(['baketake']);
     expect(pages.some((p) => p.includes('ゴーストたけ'))).toBe(true);
+    // ヒント：にせものの てんいんさんは ごびが へん
+    expect(pages.some((p) => p.includes('ケケ？'))).toBe(true);
   });
 
   it('かいものを すると かぞえなおし', async () => {
@@ -363,6 +365,11 @@ describe('あたらしい どうぐ', () => {
     for (const m of t.moves) m.pp = 0;
     expect(gameState.usePpItem('pp-restore', t)).toBe(true);
     expect(t.moves.map((m) => m.pp)).toEqual(full);
+  });
+  it('ゴーストたけの ヒントを くれる トレーナーが いる', () => {
+    const hints = Object.values(TRAINERS).filter((t) => t.chapter === 3 && t.after.some((l) => l.includes('ケケ') || l.includes('しょうたい')));
+    expect(hints.length).toBeGreaterThanOrEqual(3);
+    expect(hints.some((t) => t.id.startsWith('vroad-'))).toBe(true);
   });
   it('ショップの しなものは ふえた。あとの まちほど いい どうぐ', () => {
     expect(SHOP_STOCK.tower).toEqual(expect.arrayContaining(['hyper-ball', 'max-revive', 'pp-restore', 'max-potion']));

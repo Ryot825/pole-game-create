@@ -71,12 +71,30 @@ export const SHOP_STOCK: Record<string, string[]> = {
 export const SHOP_COUNTS = [1, 5, 10];
 /** ショップの いちらんは 1 ページ 5 こまで（がめんから はみださない） */
 export const SHOP_PER_PAGE = 5;
+/** ショップの あいさつ（リーグタワーの にせものの てんいんさんは ごびが へん） */
+interface ShopWords {
+  greet: string;
+  again: string;
+  thanks: string;
+}
+const NORMAL_WORDS: ShopWords = {
+  greet: 'いらっしゃいませ！\nなにを おもとめですか？',
+  again: 'ほかにも なにか いかがですか？',
+  thanks: 'まいど ありがとう ございました！',
+};
+/** ゴーストたけが ばけた てんいんさん：ごびに「ケケ」が でて しまう */
+export const GHOST_WORDS: ShopWords = {
+  greet: 'いらっしゃいませ……ケケ！\nなにを おもとめですかケケ？',
+  again: 'ほかにも なにか いかがですかケケ？',
+  thanks: 'まいど ありがとう ございましたケケ……',
+};
+
 /** かいものを した ときは true */
-async function shop(stock: string[], speaker: string): Promise<boolean> {
+async function shop(stock: string[], speaker: string, words: ShopWords = NORMAL_WORDS): Promise<boolean> {
   let first = true;
   let bought = false;
   for (;;) {
-    const greet = first ? 'いらっしゃいませ！\nなにを おもとめですか？' : 'ほかにも なにか いかがですか？';
+    const greet = first ? words.greet : words.again;
     first = false;
     const i = await pickFromList(`${greet}\n（おかね ${gameState.money}えん）`, stock.map((id) => `${ITEMS[id].name}　${ITEMS[id].price}えん`), speaker, SHOP_PER_PAGE);
     if (i < 0) break;
@@ -96,7 +114,7 @@ async function shop(stock: string[], speaker: string): Promise<boolean> {
     bought = true;
     await say([`${item.name}を ${count}こ かった！\n（のこり ${gameState.money}えん）`]);
   }
-  await say(['まいど ありがとう ございました！'], speaker);
+  await say([words.thanks], speaker);
   return bought;
 }
 
@@ -179,7 +197,7 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
   'snowman-south': (ctx) => snowman(ctx, 'south'),
   'tower-nurse': (_ctx, speaker) => nurse('leaguetower', speaker, { x: 3, y: 4 }),
   async 'tower-clerk'(ctx, speaker) {
-    if (await shop(SHOP_STOCK.tower, speaker)) {
+    if (await shop(SHOP_STOCK.tower, speaker, GHOST_WORDS)) {
       towerNoBuy = 0;
       return;
     }
