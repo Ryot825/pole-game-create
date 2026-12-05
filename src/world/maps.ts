@@ -2543,7 +2543,7 @@ const champhouse: GameMap = {
 /**
  * じょおうの へや（チャンピオンロード 2F の かくしつうろの おく）。
  * 5 つの おとの でる いしを じょおうの うた（チャンピオンタウンの オルゴール）の じゅんに しらべると
- * クイーンひと（Lv65）が めざめる。
+ * クイーンひと（Lv70）が めざめる。
  */
 const queenroom: GameMap = {
   id: 'queenroom',
@@ -2570,7 +2570,7 @@ const queenroom: GameMap = {
       name: 'クイーンひと',
       lines: ['ラ～～♪'],
       showIf: 'queenAwake',
-      symbol: { species: 'queenhito', level: 65, flag: 'metQueen' },
+      symbol: { species: 'queenhito', level: 70, flag: 'metQueen' },
     },
   ],
   signs: [],

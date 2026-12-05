@@ -429,8 +429,8 @@ describe('チャンピオンタウン と じょおうの へや（クイーン�
     expect(near(seen, queen)).toBe(true);
   });
 
-  it('クイーンひとは Lv65・つかまえやすさ 15。でんどういり まえでも あえる', () => {
-    expect(queen.symbol).toMatchObject({ species: 'queenhito', level: 65, flag: 'metQueen' });
+  it('クイーンひとは Lv70・つかまえやすさ 15。でんどういり まえでも あえる', () => {
+    expect(queen.symbol).toMatchObject({ species: 'queenhito', level: 70, flag: 'metQueen' });
     expect(queen.showIf).toBe('queenAwake');
     expect(SPECIES.queenhito.catchRate).toBe(15);
     expect(MAPS.vroad2.warps.find((w) => w.to === 'queenroom')!.requires).toBeUndefined();
