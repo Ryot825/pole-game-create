@@ -60,7 +60,7 @@ export const TILES: Record<string, TileDef> = {
   u: { texture: 'tile-cavefloor', blocking: false },
   v: { texture: 'tile-caverough', blocking: false, encounter: true },
   U: { texture: 'tile-cavewall', blocking: true },
-  // いわを おしこめない どうくつの ゆか（いわの ほこらの でぐち）
+  // いわを おしこめない どうくつの ゆか（タケマウンテンの いわの へやの でぐち）
   '|': { texture: 'tile-cavefloor', blocking: false, noBoulder: true },
   // ふねで すすむ うみ（野生の タケモンが 出る）
   q: { texture: 'tile-water', blocking: false, encounter: true },
@@ -115,8 +115,8 @@ export const TILES: Record<string, TileDef> = {
   '+': { texture: 'tile-snowman', blocking: true },
   // こおりの ほこらの いりぐち（ふさがって いる あいだは ワープの requires で とめる）
   '?': { texture: 'tile-snowrock', blocking: false },
-  // いわの ほこらの いりぐち（ふさがって いる あいだは ワープの requires で とめる）
-  '`': { texture: 'tile-rock', blocking: false },
+  // かくし通路：たけやぶに 見えるが とおれる（7ばんどうろ → タケマウンテン）
+  '"': { texture: 'tile-bamboo', blocking: false },
 };
 
 /** 野生の タケモンが 出る マスか */

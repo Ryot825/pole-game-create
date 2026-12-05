@@ -106,6 +106,8 @@ function validMon(m: unknown): m is TakemonInstance {
 /** 保存データを読み込んで GameState を作る（壊れていたら null） */
 export function fromSaveData(raw: unknown): { state: GameState; position: SavePosition } | null {
   const d = raw as SaveData;
+  // なくなった マップ（いわの ほこら → タケマウンテン）
+  for (const p of [d?.position, d?.respawn] as { mapId: string }[]) if (p && typeof p === 'object' && p.mapId === 'rockshrine') p.mapId = 'takemountain';
   if (!d || typeof d !== 'object' || d.version !== VERSION || !validPos(d.position)) return null;
   renameMoves(d.party);
   renameMoves(d.box);

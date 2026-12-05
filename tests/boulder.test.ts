@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DIR_VECTORS, Direction } from '../src/input/direction';
 import { MAPS, MapId } from '../src/world/maps';
 import { passable, pushBoulder } from '../src/world/movement';
+import { TILES } from '../src/world/tiles';
 
 /** いわおし パズルを ぜんぶ さがす（じょうたい = じぶんの ばしょ + いわの ばしょ） */
 const DIRS: Direction[] = ['up', 'down', 'left', 'right'];
@@ -89,14 +90,17 @@ describe('たけのみやこジム：いわおし（3 こ）', () => {
   });
 });
 
-describe('いわの ほこら（ごつごつタウンの きた）：いわおし', () => {
+describe('タケマウンテン（7ばんどうろの かくれみちの さき）：いわおし', () => {
   const start = { x: 6, y: 10 };
   const top = (p: P) => p.y === 3;
   it('いわを おして おくの たけジャックの まえへ いける', () => {
-    expect(solve('rockshrine', start, top)).toBe(true);
+    expect(solve('takemountain', start, top)).toBe(true);
+  });
+  it('いりぐちから いわの へやまで あるいて いける', () => {
+    expect(solve('takemountain', { x: 11, y: 16 }, (p) => p.x === 6 && p.y === 10)).toBe(true);
   });
   it('いわを おさないと おくへは いけない', () => {
-    const map = { ...MAPS.rockshrine };
+    const map = MAPS.takemountain;
     const walls = new Set((map.boulders ?? []).map((b) => `${b.x},${b.y}`));
     const seen = new Set(['6,10']);
     const q = [start];
@@ -113,11 +117,17 @@ describe('いわの ほこら（ごつごつタウンの きた）：いわお�
     }
     expect(seen.has('6,3')).toBe(false);
   });
-  it('いわの ほこらには ふぶきバッジ（ジム 7）の あとで ないと はいれない', () => {
-    const w = MAPS.town6.warps.find((v) => v.to === 'rockshrine')!;
-    expect(w.requires).toBe('beatGym7Leader');
+  it('いわの へやの でぐちには いわを おしこめない', () => {
+    expect(pushBoulder(MAPS.takemountain, [{ x: 6, y: 4 }], 6, 4, 'up', none, () => false)).toBeNull();
+    expect(pushBoulder(MAPS.takemountain, [{ x: 6, y: 9 }], 6, 9, 'down', none, () => false)).toBeNull();
   });
-  it('おくの でぐちには いわを おしこめない', () => {
-    expect(pushBoulder(MAPS.rockshrine, [{ x: 6, y: 4 }], 6, 4, 'up', none, () => false)).toBeNull();
+  it('7ばんどうろの かくれみち：たけやぶに みえるが とおれる。いりぐちは みちから はなれた すみ', () => {
+    const r7 = MAPS.route7;
+    const w = r7.warps.find((v) => v.to === 'takemountain')!;
+    expect(w).toBeDefined();
+    const hidden = r7.rows.flatMap((r, y) => [...r].flatMap((c, x) => (c === '"' ? [`${x},${y}`] : [])));
+    expect(hidden.length).toBeGreaterThanOrEqual(12);
+    expect(hidden).toContain(`${w.x},${w.y}`);
+    expect(TILES['"'].texture).toBe(TILES.T.texture);
   });
 });

@@ -57,7 +57,7 @@ export type MapId =
   | 'gym8'
   | 'grove'
   | 'iceshrine'
-  | 'rockshrine'
+  | 'takemountain'
   | 'islet';
 
 /** このマスに乗ると別のマップへ移動する */
@@ -1769,7 +1769,7 @@ const town6: GameMap = {
   id: 'town6',
   name: 'ごつごつタウン',
   rows: [
-    'RRRRRRRRRRRRRRRRR`RRRR',
+    'RRRRRRRRRRRRRRRRRRRRRR',
     'R....hhhhhhhh.......RR',
     'R....hhhhhhhh.......RR',
     'R....WWOWDWOW.......RR',
@@ -1787,16 +1787,6 @@ const town6: GameMap = {
   ],
   warps: [
     { x: 0, y: 10, to: 'cave2', tx: 22, ty: 8, facing: 'left' },
-    {
-      x: 17,
-      y: 0,
-      to: 'rockshrine',
-      tx: 6,
-      ty: 9,
-      facing: 'up',
-      requires: 'beatGym7Leader',
-      blockedLines: ['おおきな いわで ふさがれて いる。', 'いわの すきまから\nつめたい かぜが ふいて くる……', '（ふぶきバッジを もらったら\nまた きて みよう。）'],
-    },
     {
       x: 21,
       y: 10,
@@ -1819,7 +1809,7 @@ const town6: GameMap = {
       facing: 'down',
       sprite: 'boy',
       name: 'おとこのこ',
-      lines: ['この うえの どうくつは\n「いわの ほこら」って いうんだ。', 'おくに いわの よろいを きた\nたけジャックが いるんだって！', 'いりぐちは おおきな いわで\nふさがって いるけど……', 'ゆきみジムの ふぶきバッジを\nもって いる ひとが くると\nいわが ひらくんだって！', 'なかの いわが うごかなく なったら\nいちど そとに でれば もとに もどるよ。'],
+      lines: ['7ばんどうろの たけやぶの どこかに\n「タケマウンテン」へ つづく\nかくれみちが あるんだって！', 'おくには いわの よろいを きた\nたけジャックが いるらしいよ。', 'でも みちが みえないから\nだれも たどりつけないんだ……'],
     },
     {
       id: 'town6-oldman',
@@ -1841,7 +1831,6 @@ const town6: GameMap = {
     },
   ],
   signs: [{ x: 11, y: 4, lines: ['ごつごつジム\nリーダー あらいわ\n「いわは くだけない！」'] }],
-  tileSwaps: [{ x: 17, y: 0, flag: 'beatGym7Leader', texture: 'tile-path' }],
 };
 
 /** ごつごつジム：いわを どかして リーダーの へやへ */
@@ -2150,9 +2139,16 @@ const route7: GameMap = {
     'T:::;;;;;;:::...TT......,,,,,,,....T',
     'T:::;;;;;;:::...TT......,,,,,,,....T',
     'T:::;;;;;;:::...........,,,,,,,....T',
-    'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"TT',
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"TT',
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTT"""""""TT',
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTT"TTTTTTTT',
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTT"TTTTTTTT',
+    'TTTTTTTTTTTTTTTTTTTTTTT"""""TTTTTTTT',
+    'TTTTTTTTTTTTTTTTTTTTTTT"TTTTTTTTTTTT',
   ],
   warps: [
+    { x: 23, y: 17, to: 'takemountain', tx: 11, ty: 16, facing: 'up' },
     { x: 0, y: 6, to: 'town7', tx: 20, ty: 10, facing: 'left' },
     { x: 35, y: 6, to: 'town8', tx: 1, ty: 9, facing: 'right' },
   ],
@@ -2380,10 +2376,10 @@ const gym8: GameMap = {
 };
 
 /** たけりょう村の ひがしの おく：でんせつの ちくりん */
-/** ごつごつタウンの きた。いわの ほこら（いわを おして おくの たけジャックへ） */
-const rockshrine: GameMap = {
-  id: 'rockshrine',
-  name: 'いわの ほこら',
+/** 7ばんどうろの かくれみちの さき。タケマウンテン（どうくつの めいろ → いわおし → おくの たけジャック） */
+const takemountain: GameMap = {
+  id: 'takemountain',
+  name: 'タケマウンテン',
   rows: [
     'UUUUUUUUUUUUU',
     'UUUUUuuuUUUUU',
@@ -2396,8 +2392,15 @@ const rockshrine: GameMap = {
     'UuuuUUuuuuUuU',
     'UuUuuuuuuuuuU',
     'UUUUUU|UUUUUU',
+    'UUUvvvuvvvUUU',
+    'UUUvUUUUUUUUU',
+    'UvvvUvvvUvvvU',
+    'UvUUUvUvUUUvU',
+    'UvvvvvUvvvvvU',
+    'UUUUUUUUUUUvU',
+    'UUUUUUUUUUUuU',
   ],
-  warps: [{ x: 6, y: 10, to: 'town6', tx: 17, ty: 1, facing: 'down' }],
+  warps: [{ x: 11, y: 17, to: 'route7', tx: 23, ty: 16, facing: 'up' }],
   boulders: [
     { x: 9, y: 7 },
     { x: 9, y: 6 },
@@ -2412,7 +2415,7 @@ const rockshrine: GameMap = {
       sprite: 'takemon-takejack',
       name: 'たけジャック',
       lines: ['ガキィィン！'],
-      symbol: { species: 'takejack', level: 45, flag: 'metTakeJack' },
+      symbol: { species: 'takejack', level: 50, flag: 'metTakeJack' },
     },
   ],
   signs: [],
@@ -2558,7 +2561,7 @@ export const MAPS: Record<MapId, GameMap> = {
   gym8,
   grove,
   iceshrine,
-  rockshrine,
+  takemountain,
   islet,
 };
 

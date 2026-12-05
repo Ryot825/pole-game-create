@@ -339,7 +339,7 @@ const list: SpeciesDef[] = [
       { level: 1, move: 'rock-drop' }, { level: 1, move: 'harden' }, { level: 30, move: 'landslide' },
       { level: 40, move: 'boulder-crash' }, { level: 44, move: 'jack-stone' },
     ],
-    description: 'いわの ほこらを まもる たけの きし。\nキングと クイーンに つかえ\nいわの つるぎで ちくりんを まもる。',
+    description: 'タケマウンテンを まもる たけの きし。\nキングと クイーンに つかえ\nいわの つるぎで ちくりんを まもる。',
   },
 ];
 
