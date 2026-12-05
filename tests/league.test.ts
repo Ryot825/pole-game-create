@@ -533,4 +533,9 @@ describe('ワープのはね', () => {
     expect(ITEMS.potion.price).toBe(600);
     expect(ITEMS['max-revive'].price).toBe(8000);
   });
+
+  it('すごいきずぐすりは 70 かいふく', () => {
+    expect(ITEMS['hyper-potion'].heal).toBe(70);
+    expect(ITEMS['hyper-potion'].description).toContain('70');
+  });
 });
