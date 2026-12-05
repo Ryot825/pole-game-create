@@ -117,6 +117,8 @@ export const TILES: Record<string, TileDef> = {
   '?': { texture: 'tile-snowrock', blocking: false },
   // かくし通路：たけやぶに 見えるが とおれる（7ばんどうろ → タケマウンテン）
   '"': { texture: 'tile-bamboo-hidden', blocking: false },
+  // タケモンリーグ タワーの かいだん（してんのうの へやへ）
+  '[': { texture: 'tile-stairs', blocking: false },
 };
 
 /** 野生の タケモンが 出る マスか */

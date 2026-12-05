@@ -351,6 +351,50 @@ const list: SpeciesDef[] = [
     ],
     description: 'エンペラーりょうの あいぼう。 さいきょうの タケモン。\nほのお・でんき・くさ・みずの\nちからを ぜんぶ あやつる りゅうの こうてい。',
   },
+  {
+    id: 'kaenjishi', no: 40, name: 'かえんじし', type: 'fire',
+    base: { hp: 82, atk: 92, def: 74, spd: 88 }, catchRate: 40, baseExp: 210,
+    learnset: [
+      { level: 1, move: 'ember' }, { level: 1, move: 'fire-fang' }, { level: 50, move: 'flamethrower' },
+      { level: 70, move: 'kaen-burst' },
+    ],
+    description: 'ほのおの たてがみを もつ しし。\nチャンピオンロードで つよい トレーナーを まつ。',
+  },
+  {
+    id: 'uzumaru', no: 41, name: 'うずまる', type: 'water',
+    base: { hp: 90, atk: 80, def: 88, spd: 78 }, catchRate: 40, baseExp: 210,
+    learnset: [
+      { level: 1, move: 'water-gun' }, { level: 1, move: 'bubble' }, { level: 50, move: 'water-blade' },
+      { level: 70, move: 'downpour' },
+    ],
+    description: 'からだの なかで みずが うずを まく。\nまわると おおきな うずしおが できる。',
+  },
+  {
+    id: 'ootake', no: 42, name: 'おおたけ', type: 'grass',
+    base: { hp: 92, atk: 88, def: 92, spd: 66 }, catchRate: 40, baseExp: 210,
+    learnset: [
+      { level: 1, move: 'leaf-cutter' }, { level: 1, move: 'harden' }, { level: 50, move: 'bamboo-spear' },
+      { level: 70, move: 'bamboo-storm' },
+    ],
+    description: 'てんまで とどきそうな おおきな たけ。\nえだを ひろげて ちいさな タケモンを まもる。',
+  },
+  {
+    id: 'raimei', no: 43, name: 'らいめい', type: 'electric',
+    base: { hp: 74, atk: 90, def: 70, spd: 100 }, catchRate: 40, baseExp: 210,
+    learnset: [
+      { level: 1, move: 'thunder-shock' }, { level: 1, move: 'quick-attack' }, { level: 60, move: 'discharge' },
+    ],
+    description: 'かみなりぐもの タケモン。\nごろごろ なると ちかくに いる あいずだ。',
+  },
+  {
+    id: 'baketake', no: 44, name: 'ばけたけ', type: 'normal',
+    base: { hp: 86, atk: 90, def: 84, spd: 90 }, catchRate: 25, baseExp: 260,
+    learnset: [
+      { level: 1, move: 'quick-attack' }, { level: 1, move: 'takenoko-attack' }, { level: 40, move: 'bamboo-sweep' },
+      { level: 60, move: 'leaf-cutter' }, { level: 70, move: 'water-blade' },
+    ],
+    description: 'ひとに ばけるのが だいすきな タケモン。\nリーグタワーの てんいんさんに ばけて\nなにも かわない おきゃくを からかう。',
+  },
 ];
 
 export const SPECIES: Record<string, SpeciesDef> = Object.fromEntries(list.map((s) => [s.id, s]));

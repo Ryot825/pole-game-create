@@ -19,6 +19,7 @@ const list: ItemDef[] = [
   { id: 'spray-150', name: 'すごいタケよけスプレー', price: 500, spraySteps: 150, description: '150ぽ あるく あいだ やせいの タケモンに あわなく なる。' },
   { id: 'super-ball', name: 'すごいたけボール', price: 1200, ballRate: 2, description: 'いいたけボールより もっと よく つかまる ボール。' },
   { id: 'hyper-potion', name: 'すごいきずぐすり', price: 1200, heal: 120, description: 'タケモンの HPを 120 かいふくする。' },
+  { id: 'max-potion', name: 'まんたんのくすり', price: 2500, heal: 999, description: 'タケモンの HPを ぜんぶ かいふくする。' },
   { id: 'super-potion', name: 'いいきずぐすり', price: 700, heal: 50, description: 'タケモンの HPを 50 かいふくする。' },
 ];
 

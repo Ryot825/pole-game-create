@@ -86,7 +86,24 @@ export type StoryFlag =
   | 'metTakeKing'
   | 'metTakeJack' // タケマウンテンの たけジャック（たおすか つかまえた）
   | 'emperorAppeared' // キング・クイーン・ジャック・RTドラゴンと たたかった あと ちくりんに エンペラーりょうが あらわれた
-  | 'beatEmperor';  // しんの くろまく エンペラーりょうに かった（しんの エンディング） // でんせつの ちくりんの たけキング（たおすか つかまえた・クリア 2） // しずんだ ふねの、えらばなかった あいぼう（たおすか つかまえた） // かざんじまの かえんりょう（たおすか つかまえた。ふるい なまえの まま）
+  | 'beatEmperor'
+  | 'heardLeague' // エンペラーりょうに かった あと はかせから でんわ（タケモンリーグへ・だい 3 しょう）
+  | 'beatRoute8Trainer1'
+  | 'beatRoute8Trainer2'
+  | 'beatRoute8Trainer3'
+  | 'passedGate1' // チャンピオンロードの バッジの もん（1〜8）
+  | 'passedGate2'
+  | 'passedGate3'
+  | 'passedGate4'
+  | 'passedGate5'
+  | 'passedGate6'
+  | 'passedGate7'
+  | 'passedGate8'
+  | 'beatVroadTrainer1'
+  | 'beatVroadTrainer2'
+  | 'beatVroadTrainer3'
+  | 'baketakeRevealed' // リーグタワーの てんいんさんが ばけたけだと わかった
+  | 'metBaketake'; // ばけたけ（たおすか つかまえた）  // しんの くろまく エンペラーりょうに かった（しんの エンディング） // でんせつの ちくりんの たけキング（たおすか つかまえた・クリア 2） // しずんだ ふねの、えらばなかった あいぼう（たおすか つかまえた） // かざんじまの かえんりょう（たおすか つかまえた。ふるい なまえの まま）
 
 export const PARTY_MAX = 6;
 

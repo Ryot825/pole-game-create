@@ -1,0 +1,290 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { DIR_VECTORS, Direction } from '../src/input/direction';
+import { MAPS, MapId } from '../src/world/maps';
+import { passable, pushBoulder, slideMove } from '../src/world/movement';
+import { TILES } from '../src/world/tiles';
+import { ENCOUNTERS } from '../src/world/encounters';
+import { ENTER_SCRIPTS, NPC_SCRIPTS, SHOP_STOCK, resetTowerClerk } from '../src/world/events';
+import type { EventContext } from '../src/world/events';
+import { gameState, GYM_BADGES, newGame } from '../src/state/gameState';
+import { dialog } from '../src/ui/dialog';
+import { SPECIES } from '../src/data/takemon';
+import { TRAINERS } from '../src/data/trainers';
+
+/** だい 3 しょう：8ばんどうろ・チャンピオンロード・リーグタワー */
+const DIRS: Direction[] = ['up', 'down', 'left', 'right'];
+type P = { x: number; y: number };
+const none = () => false;
+const k = (p: P) => `${p.x},${p.y}`;
+
+/** あるいて いける ばしょ（いわは かべ あつかい・blocked の マスは とおれない） */
+function walk(id: MapId, start: P, blocked: (x: number, y: number) => boolean = none) {
+  const map = MAPS[id];
+  const walls = new Set((map.boulders ?? []).map(k));
+  const seen = new Set([k(start)]);
+  const q = [start];
+  while (q.length) {
+    const c = q.shift()!;
+    for (const d of DIRS) {
+      const v = DIR_VECTORS[d];
+      const n = { x: c.x + v.x, y: c.y + v.y };
+      if (seen.has(k(n)) || walls.has(k(n)) || blocked(n.x, n.y) || !passable(map, n.x, n.y, none)) continue;
+      seen.add(k(n));
+      q.push(n);
+    }
+  }
+  return seen;
+}
+
+/** いわおし：じょうたい = じぶん + いわ */
+function solveBoulders(id: MapId, start: P, goal: (p: P) => boolean) {
+  const map = MAPS[id];
+  const npc = (x: number, y: number) => map.npcs.some((n) => n.x === x && n.y === y);
+  const key = (p: P, bs: P[]) => `${k(p)}|${bs.map(k).sort().join(';')}`;
+  const bs0 = (map.boulders ?? []).map((b) => ({ ...b }));
+  const seen = new Set([key(start, bs0)]);
+  const q: [P, P[]][] = [[start, bs0]];
+  while (q.length) {
+    const [p, bs] = q.shift()!;
+    if (goal(p)) return true;
+    if (map.warps.some((w) => w.x === p.x && w.y === p.y) && k(p) !== k(start)) continue;
+    for (const d of DIRS) {
+      const v = DIR_VECTORS[d];
+      const n = { x: p.x + v.x, y: p.y + v.y };
+      if (!passable(map, n.x, n.y, none) || npc(n.x, n.y)) continue;
+      let nb = bs;
+      const i = bs.findIndex((b) => b.x === n.x && b.y === n.y);
+      if (i >= 0) {
+        const to = pushBoulder(map, bs, n.x, n.y, d, none, npc);
+        if (!to) continue;
+        nb = bs.map((b, j) => (j === i ? to : b));
+      }
+      const kk = key(n, nb);
+      if (seen.has(kk)) continue;
+      seen.add(kk);
+      q.push([n, nb]);
+    }
+  }
+  return false;
+}
+
+/** こおり：すべる うごきで いける ばしょ */
+function slideGraph(id: MapId, start: P) {
+  const map = MAPS[id];
+  const npc = (x: number, y: number) => map.npcs.some((n) => n.x === x && n.y === y);
+  const warp = (x: number, y: number) => map.warps.some((w) => w.x === x && w.y === y);
+  const seen = new Set([k(start)]);
+  const edges = new Map<string, string[]>();
+  const q = [start];
+  while (q.length) {
+    const c = q.shift()!;
+    const out: string[] = [];
+    if (!(warp(c.x, c.y) && k(c) !== k(start))) {
+      for (const d of DIRS) {
+        const n = slideMove(map, c.x, c.y, d, none, npc, warp);
+        if (!n) continue;
+        out.push(k(n));
+        if (!seen.has(k(n))) {
+          seen.add(k(n));
+          q.push(n);
+        }
+      }
+    }
+    edges.set(k(c), out);
+  }
+  return { seen, edges };
+}
+
+function trapped(g: ReturnType<typeof slideGraph>, goals: string[]) {
+  const rev = new Map<string, string[]>();
+  for (const [a, bs] of g.edges) for (const b of bs) rev.set(b, [...(rev.get(b) ?? []), a]);
+  const good = new Set(goals.filter((x) => g.seen.has(x)));
+  const q = [...good];
+  while (q.length) for (const p of rev.get(q.shift()!) ?? []) if (!good.has(p)) good.add(p), q.push(p);
+  // でぐち（ワープ）に ついたら べつの マップへ いくので とじこめられて いない
+  return [...g.seen].filter((x) => !good.has(x) && !MAPS.vroad2.warps.some((w) => k(w) === x));
+}
+
+describe('チャンピオンロード 1F：バッジの もん と いわの へや', () => {
+  const vroad1 = MAPS.vroad1;
+  const gates = vroad1.npcs.filter((n) => n.id.startsWith('vroad-gate'));
+
+  it('もんばんは 8 にん。みんなが いると いわの へやへ いけない', () => {
+    expect(gates).toHaveLength(8);
+    const guard = (x: number, y: number) => gates.some((g) => g.x === x && g.y === y);
+    expect(walk('vroad1', { x: 7, y: 17 }, guard).has('7,8')).toBe(false);
+    expect(walk('vroad1', { x: 7, y: 17 }).has('7,8')).toBe(true);
+  });
+
+  it('いわを おして おくの でぐちへ いける', () => {
+    expect(solveBoulders('vroad1', { x: 7, y: 8 }, (p) => p.x === 7 && p.y === 0)).toBe(true);
+  });
+
+  it('いわを おさないと おくへは いけない', () => {
+    expect(walk('vroad1', { x: 7, y: 8 }).has('7,0')).toBe(false);
+  });
+
+  it('2F から もどって きても いわを おして もんの ほうへ もどれる', () => {
+    expect(solveBoulders('vroad1', { x: 7, y: 1 }, (p) => p.x === 7 && p.y === 8)).toBe(true);
+  });
+
+  it('いわの へやの でぐちには いわを おしこめない', () => {
+    expect(TILES[vroad1.rows[8][7]].noBoulder).toBe(true);
+  });
+});
+
+describe('チャンピオンロード 2F：かくしつうろ と こおりの へや', () => {
+  const start = { x: 7, y: 15 };
+  it('かくしつうろを とおらないと こおりの へやに はいれない', () => {
+    const hidden = (x: number, y: number) => MAPS.vroad2.rows[y]?.[x] === 'Y';
+    expect(walk('vroad2', start, hidden).has('7,11')).toBe(false);
+    expect(walk('vroad2', start).has('7,11')).toBe(true);
+  });
+  it('こおりを すべって でぐちへ いける', () => {
+    expect(slideGraph('vroad2', start).seen.has('7,0')).toBe(true);
+  });
+  it('まっすぐ うえに すべるだけでは とどかない', () => {
+    expect(slideMove(MAPS.vroad2, 7, 11, 'up', none, () => false, () => false)).not.toEqual({ x: 7, y: 3 });
+  });
+  it('どこで とまっても いりぐちへ もどれる', () => {
+    expect(trapped(slideGraph('vroad2', start), ['7,16'])).toEqual([]);
+  });
+  it('リーグから もどって きても こおりを わたって 1F へ もどれる', () => {
+    const g = slideGraph('vroad2', { x: 7, y: 1 });
+    expect(g.seen.has('7,16')).toBe(true);
+    expect(trapped(g, ['7,16'])).toEqual([]);
+  });
+});
+
+describe('だい 3 しょうの やせい と トレーナー', () => {
+  it('8ばんどうろ・チャンピオンロードに やせいが でる（でんせつ・シンボルは でない）', () => {
+    for (const id of ['route8', 'vroad1', 'vroad2'] as const) {
+      const list = ENCOUNTERS[id]!;
+      expect(list.length).toBeGreaterThan(0);
+      for (const e of list) {
+        expect(['rtdragon', 'takeking', 'takequeen', 'takejack', 'emperordragon', 'baketake']).not.toContain(e.species);
+        expect(e.minLevel).toBeGreaterThanOrEqual(78);
+      }
+    }
+  });
+  it('あたらしい タケモン 5 たい（タイプは いまの 7 つ）', () => {
+    for (const id of ['kaenjishi', 'uzumaru', 'ootake', 'raimei', 'baketake']) {
+      expect(SPECIES[id]).toBeDefined();
+      expect(['normal', 'grass', 'water', 'fire', 'electric', 'rock', 'ice']).toContain(SPECIES[id].type);
+    }
+  });
+  it('だい 3 しょうの トレーナーは Lv80〜85', () => {
+    const ch3 = Object.values(TRAINERS).filter((t) => t.chapter === 3);
+    expect(ch3.length).toBe(6);
+    for (const t of ch3) for (const m of t.team) expect(m.level).toBeGreaterThanOrEqual(80), expect(m.level).toBeLessThanOrEqual(85);
+  });
+});
+
+// 会話を自動で読み進める（選択肢は picks の じゅん。なければ 0）
+const pages: string[] = [];
+const picks: number[] = [];
+dialog.subscribe((s) => {
+  if (!s.open) return;
+  pages.push(s.page);
+  queueMicrotask(() => (dialog.isChoosing ? dialog.choose(picks.shift() ?? 0) : dialog.next()));
+});
+
+function ctxOf(over: Partial<EventContext> = {}): EventContext {
+  return {
+    chooseStarter: async () => 'rikumon',
+    battleTrainer: async () => 'win',
+    ending: async () => {},
+    hideNpc: () => {},
+    showNpc: () => {},
+    moveNpc: async () => {},
+    refreshTiles: () => {},
+    save: () => {},
+    ...over,
+  };
+}
+
+describe('だい 3 しょうの イベント', () => {
+  beforeEach(() => {
+    newGame();
+    resetTowerClerk();
+    pages.length = 0;
+    picks.length = 0;
+  });
+
+  it('エンペラーりょうに かつと はかせから でんわ。きたの もんが ひらく', async () => {
+    const gate = MAPS.town8.warps.find((w) => w.to === 'route8')!;
+    expect(gate.requires).toBe('heardLeague');
+    await ENTER_SCRIPTS.town1!(ctxOf());
+    expect(gameState.has('heardLeague')).toBe(false);
+    gameState.set('beatEmperor');
+    await ENTER_SCRIPTS.town1!(ctxOf());
+    expect(gameState.has('heardLeague')).toBe(true);
+    expect(pages.some((p) => p.includes('タケモンリーグ'))).toBe(true);
+    pages.length = 0;
+    await ENTER_SCRIPTS.town8!(ctxOf());
+    expect(pages).toEqual([]);
+  });
+
+  it('もんばんは バッジを もって いれば とおして くれる', async () => {
+    const hidden: string[] = [];
+    await NPC_SCRIPTS['vroad-gate3'](ctxOf({ hideNpc: (id) => hidden.push(id) }), 'もんばん');
+    expect(hidden).toEqual([]);
+    expect(gameState.has('passedGate3')).toBe(false);
+    for (const g of GYM_BADGES) gameState.giveBadge(g.badge);
+    for (let n = 1; n <= 8; n++) await NPC_SCRIPTS[`vroad-gate${n}`](ctxOf({ hideNpc: (id) => hidden.push(id) }), 'もんばん');
+    expect(hidden).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => `vroad-gate${n}`));
+    expect(gameState.has('passedGate8')).toBe(true);
+  });
+
+  const quit = SHOP_STOCK.tower.length;
+
+  it('まさかの しかけ：なにも かわずに 3 かい はなしかけると てんいんさんは ばけたけ', async () => {
+    const hidden: string[] = [];
+    const shown: string[] = [];
+    const c = ctxOf({ hideNpc: (id) => hidden.push(id), showNpc: (id) => shown.push(id) });
+    for (let i = 0; i < 2; i++) {
+      picks.push(quit);
+      await NPC_SCRIPTS['tower-clerk'](c, 'てんいん');
+    }
+    expect(gameState.has('baketakeRevealed')).toBe(false);
+    picks.push(quit);
+    await NPC_SCRIPTS['tower-clerk'](c, 'てんいん');
+    expect(gameState.has('baketakeRevealed')).toBe(true);
+    expect(hidden).toEqual(['tower-clerk']);
+    expect(shown).toEqual(['baketake']);
+    expect(pages.some((p) => p.includes('ばけたけ'))).toBe(true);
+  });
+
+  it('かいものを すると かぞえなおし', async () => {
+    const c = ctxOf();
+    for (let i = 0; i < 2; i++) {
+      picks.push(quit);
+      await NPC_SCRIPTS['tower-clerk'](c, 'てんいん');
+    }
+    picks.push(0, 0, quit); // すごいたけボールを 1 こ かう
+    await NPC_SCRIPTS['tower-clerk'](c, 'てんいん');
+    expect(gameState.bag['super-ball']).toBe(1);
+    for (let i = 0; i < 2; i++) {
+      picks.push(quit);
+      await NPC_SCRIPTS['tower-clerk'](c, 'てんいん');
+    }
+    expect(gameState.has('baketakeRevealed')).toBe(false);
+  });
+
+  it('ばけたけは シンボル。たおすと ほんものの てんいんさんが でて くる', () => {
+    const tower = MAPS.leaguetower;
+    const bk = tower.npcs.find((n) => n.id === 'baketake')!;
+    expect(bk.showIf).toBe('baketakeRevealed');
+    expect(bk.symbol?.species).toBe('baketake');
+    expect(bk.symbol?.thenShow).toBe('tower-clerk2');
+    expect(tower.npcs.find((n) => n.id === 'tower-clerk')!.hideIf).toBe('baketakeRevealed');
+    expect(tower.npcs.find((n) => n.id === 'tower-clerk2')!.showIf).toBe(bk.symbol?.flag);
+  });
+
+  it('タワーの かいふくセンターで やすむと タワーで ふっかつ', async () => {
+    const { createTakemon } = await import('../src/state/takemon');
+    gameState.party.push(createTakemon('rikumon', 80));
+    await NPC_SCRIPTS['tower-nurse'](ctxOf(), 'おねえさん');
+    expect(gameState.respawn).toMatchObject({ mapId: 'leaguetower', x: 3, y: 4 });
+  });
+});

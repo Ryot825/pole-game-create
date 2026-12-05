@@ -30,7 +30,7 @@ export interface TrainerDef {
   /** 何マス先まで見えるか（0 なら話しかけたときだけ戦う） */
   sight: number;
   /** だい 2 しょう（としおに かった あと）の トレーナー */
-  chapter?: 2;
+  chapter?: 2 | 3;
 }
 
 const list: TrainerDef[] = [
@@ -947,6 +947,84 @@ const list: TrainerDef[] = [
     defeat: ['ば……ばかな……！\nこの エンペラーりょうが……！'],
     after: [],
     sight: 0,
+  },
+  {
+    id: 'route8-trainer1',
+    name: 'エリートトレーナー カイ',
+    sprite: 'boy',
+    team: [{ species: 'kaenjishi', level: 80 }, { species: 'uzumaru', level: 80 }, { species: 'tsuraratake', level: 81 }],
+    reward: 5000,
+    chapter: 3,
+    flag: 'beatRoute8Trainer1',
+    intro: ['タケモンリーグを めざすのか？', 'おれも だ！ しょうぶ！'],
+    defeat: ['くっ……リーグは とおいな。'],
+    after: ['この さきの チャンピオンロードは\nバッジ 8 つ ないと とおれないぞ。'],
+    sight: 3,
+  },
+  {
+    id: 'route8-trainer2',
+    name: 'エリートトレーナー ミオ',
+    sprite: 'girl',
+    team: [{ species: 'raimei', level: 81 }, { species: 'ootake', level: 81 }, { species: 'queenhito', level: 81 }, { species: 'takitake', level: 82 }],
+    reward: 5400,
+    chapter: 3,
+    flag: 'beatRoute8Trainer2',
+    intro: ['エンペラーりょうを たおした\nトレーナーって あなた？', 'ほんとうか たしかめさせて！'],
+    defeat: ['ほんもの だったわ……！'],
+    after: ['リーグの タワーの ショップ……\nてんいんさんが ちょっと へんなの。'],
+    sight: 3,
+  },
+  {
+    id: 'route8-trainer3',
+    name: 'やまおとこ ゴウ',
+    sprite: 'oldman',
+    team: [{ species: 'goroiwa', level: 81 }, { species: 'ootake', level: 82 }, { species: 'mogutake', level: 82 }, { species: 'kaenjishi', level: 83 }],
+    reward: 5600,
+    chapter: 3,
+    flag: 'beatRoute8Trainer3',
+    intro: ['わしは リーグに 10 かい\nいどんで 10 かい まけた！', 'おまえは どうかな！'],
+    defeat: ['わしより ずっと つよい……'],
+    after: ['チャンピオンロードは\nいわと こおりの めいろじゃ。', 'いきづまったら いったん\nでて はいりなおせば\nいわは もとに もどるぞ。'],
+    sight: 3,
+  },
+  {
+    id: 'vroad-trainer1',
+    name: 'エリートトレーナー レン',
+    sprite: 'boy',
+    team: [{ species: 'uzumaru', level: 82 }, { species: 'raimei', level: 83 }, { species: 'kaenryou', level: 83 }, { species: 'ootake', level: 84 }],
+    reward: 6000,
+    chapter: 3,
+    flag: 'beatVroadTrainer1',
+    intro: ['ここまで きたか！', 'でも この さきは\nかべに かこまれて いきどまりだぜ！'],
+    defeat: ['まけた……！'],
+    after: ['いきどまり？\nほんとうに そうかな……', 'みぎおくの すみっこ……\nかべを よく しらべて ごらん。'],
+    sight: 3,
+  },
+  {
+    id: 'vroad-trainer2',
+    name: 'エリートトレーナー ユイ',
+    sprite: 'girl',
+    team: [{ species: 'kaenjishi', level: 83 }, { species: 'takitake', level: 83 }, { species: 'inazumon', level: 84 }, { species: 'tsuraratake', level: 84 }],
+    reward: 6200,
+    chapter: 3,
+    flag: 'beatVroadTrainer2',
+    intro: ['リーグの まえの さいごの かべ……\nそれが わたしよ！'],
+    defeat: ['……とおって いいわ。'],
+    after: ['こおりの へやは すべって\nとまる ばしょを よく みてね。'],
+    sight: 2,
+  },
+  {
+    id: 'vroad-trainer3',
+    name: 'ドラゴンつかい ゲン',
+    sprite: 'boy',
+    team: [{ species: 'ootake', level: 84 }, { species: 'uzumaru', level: 84 }, { species: 'raimei', level: 85 }, { species: 'kaenjishi', level: 85 }],
+    reward: 6600,
+    chapter: 3,
+    flag: 'beatVroadTrainer3',
+    intro: ['こおりの へやを ぬけたか！', 'だが リーグへは\nおれを たおさないと いけない！'],
+    defeat: ['みごとだ……！'],
+    after: ['この うえが タケモンリーグ。\nタワーの なかで かいふく できるぞ。'],
+    sight: 1,
   },
 ];
 

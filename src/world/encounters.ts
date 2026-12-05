@@ -41,6 +41,26 @@ export const ENCOUNTERS: Partial<Record<MapId, EncounterSlot[]>> = {
     { species: 'kurotake', weight: 20, minLevel: 51, maxLevel: 54 },
     { species: 'mogutake', weight: 20, minLevel: 50, maxLevel: 53 },
   ],
+  route8: [
+    { species: 'kaenjishi', weight: 20, minLevel: 78, maxLevel: 81 },
+    { species: 'uzumaru', weight: 20, minLevel: 78, maxLevel: 81 },
+    { species: 'ootake', weight: 20, minLevel: 78, maxLevel: 81 },
+    { species: 'raimei', weight: 15, minLevel: 79, maxLevel: 82 },
+    { species: 'oohappane', weight: 15, minLevel: 78, maxLevel: 80 },
+    { species: 'takitake', weight: 10, minLevel: 78, maxLevel: 80 },
+  ],
+  vroad1: [
+    { species: 'goroiwa', weight: 25, minLevel: 80, maxLevel: 83 },
+    { species: 'kaenjishi', weight: 25, minLevel: 80, maxLevel: 83 },
+    { species: 'raimei', weight: 25, minLevel: 80, maxLevel: 83 },
+    { species: 'mogutake', weight: 25, minLevel: 80, maxLevel: 82 },
+  ],
+  vroad2: [
+    { species: 'uzumaru', weight: 25, minLevel: 81, maxLevel: 84 },
+    { species: 'ootake', weight: 25, minLevel: 81, maxLevel: 84 },
+    { species: 'tsuraratake', weight: 25, minLevel: 81, maxLevel: 84 },
+    { species: 'raimei', weight: 25, minLevel: 81, maxLevel: 84 },
+  ],
   grove: [
     { species: 'kurotake', weight: 25, minLevel: 56, maxLevel: 59 },
     { species: 'oohappane', weight: 25, minLevel: 56, maxLevel: 59 },
