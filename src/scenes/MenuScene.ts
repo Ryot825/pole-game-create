@@ -10,6 +10,7 @@ import { saveGame, SavePosition } from '../state/save';
 import { ask, say } from '../ui/dialog';
 import { isMuted, setMuted, sfx } from '../audio/sound';
 import type { PvpSceneData } from './PvpScene';
+import { MAPS } from '../world/maps';
 
 export interface MenuSceneData {
   position: SavePosition;
@@ -60,10 +61,14 @@ export class MenuScene extends Phaser.Scene {
     }
   }
 
-  /** つうしん たいせん（べつの がめんで おこなう） */
-  private linkBattle(): Promise<void> {
+  /** つうしん（たいせん・ともだちの きろく。べつの がめんで おこなう） */
+  private async linkBattle(): Promise<void> {
+    const c = await ask(['つうしんで なにを する？'], ['つうしん たいせん', 'ともだちの きろくを みる', 'やめる']);
+    if (c === 2 || c < 0) return;
+    const mode = c === 0 ? 'battle' : 'record';
+    const place = MAPS[this.data_.position.mapId]?.name ?? '？？？';
     return new Promise((resolve) => {
-      const data: PvpSceneData = { onDone: resolve };
+      const data: PvpSceneData = { onDone: resolve, mode, place };
       this.scene.launch('PvpScene', data);
     });
   }

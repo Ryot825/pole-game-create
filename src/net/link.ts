@@ -12,6 +12,7 @@ export type NetMessage =
   | { t: 'start'; seed: number }
   | { t: 'act'; n: number; action: unknown }
   | { t: 'rep'; n: number; idx: number }
+  | { t: 'record'; v: string; rec: unknown }
   | { t: 'bye' };
 
 /** ふたりを つなぐ みち（テストでは メモリの なかで つなぐ） */

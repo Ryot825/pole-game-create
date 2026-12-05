@@ -60,6 +60,7 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   center6: 'center',
   islandgym: 'route2',
   wreck: 'hideout',
+  wreck2: 'hideout',
   islet: 'cave',
 };
 const HAS = (f: StoryFlag) => gameState.has(f);

@@ -37,6 +37,7 @@ export type MapId =
   | 'center6'
   | 'islandgym'
   | 'wreck'
+  | 'wreck2'
   | 'islet';
 
 /** このマスに乗ると別のマップへ移動する */
@@ -1475,7 +1476,7 @@ const wreck: GameMap = {
   name: 'しずんだ ふね',
   rows: [
     'BBBBBBBBBBBBBBBB',
-    'BeeteeeBeeeeeeaB',
+    'BeeteeeBjeeeeeaB',
     'BeeeeeeBeeeeeeeB',
     'BeeeeeeBeeeeeeeB',
     'BeeeeeeeeeeeeeeB',
@@ -1489,7 +1490,11 @@ const wreck: GameMap = {
     'BeeeeeemeeeeeeeB',
     'BBBBBBBBBBBBBBBB',
   ],
-  warps: [{ x: 7, y: 12, to: 'sea', tx: 5, ty: 25, facing: 'up' }],
+  warps: [
+    { x: 7, y: 12, to: 'sea', tx: 5, ty: 25, facing: 'up' },
+    // ふねの いちばん おくへ おりる ハッチ
+    { x: 8, y: 1, to: 'wreck2', tx: 2, ty: 7, facing: 'right' },
+  ],
   npcs: [
     {
       id: 'wreck-trainer1',
@@ -1511,17 +1516,6 @@ const wreck: GameMap = {
       lines: ['（trainers.ts のセリフを使う）'],
       trainer: 'wreck-trainer2',
     },
-    {
-      // ふねに まよいこんだ、さいしょに えらばなかった ほうの あいぼう
-      id: 'wreck-starter',
-      x: 13,
-      y: 11,
-      facing: 'left',
-      sprite: 'takemon-ritsumon',
-      name: 'まよいこんだ タケモン',
-      lines: ['キュイッ！'],
-      symbol: { species: 'ritsumon', level: 20, flag: 'metWreckStarter', otherStarter: true },
-    },
   ],
   signs: [],
   inspects: [
@@ -1533,6 +1527,38 @@ const wreck: GameMap = {
     { x: 1, y: 6, flag: 'openedWreckChest1', texture: 'tile-chest-open' },
     { x: 14, y: 1, flag: 'openedWreckChest2', texture: 'tile-chest-open' },
   ],
+};
+
+/** しずんだ ふねの いちばん おく（せんそこ）。えらばなかった あいぼうが かくれて いる */
+const wreck2: GameMap = {
+  id: 'wreck2',
+  name: 'しずんだ ふねの おく',
+  rows: [
+    'BBBBBBBBBBBB',
+    'BeeeBeeeeeeB',
+    'BeBeBeBBBBeB',
+    'BeBeeeBeeBeB',
+    'BeBBBBBeBBeB',
+    'BeeeeeeeeeeB',
+    'BBBBBeBBBBBB',
+    'BjeeeeeeeeeB',
+    'BBBBBBBBBBBB',
+  ],
+  warps: [{ x: 1, y: 7, to: 'wreck', tx: 8, ty: 2, facing: 'down' }],
+  npcs: [
+    {
+      // ふねに まよいこんだ、さいしょに えらばなかった ほうの あいぼう
+      id: 'wreck-starter',
+      x: 8,
+      y: 3,
+      facing: 'down',
+      sprite: 'takemon-ritsumon',
+      name: 'まよいこんだ タケモン',
+      lines: ['キュイッ！'],
+      symbol: { species: 'ritsumon', level: 25, flag: 'metWreckStarter', otherStarter: true },
+    },
+  ],
+  signs: [],
 };
 
 /** うずしおの さきに ある ひみつの かざんじま。ゴツゴツした いわやに うみの ぬしが すんで いる */
@@ -1607,6 +1633,7 @@ export const MAPS: Record<MapId, GameMap> = {
   center6: makeCenter('center6', 'island', 16, 10),
   islandgym,
   wreck,
+  wreck2,
   islet,
 };
 

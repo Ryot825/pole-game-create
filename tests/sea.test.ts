@@ -9,7 +9,7 @@ import { NPC_SCRIPTS } from '../src/world/events';
  * じょうたい = マップ・ばしょ・しお（low = しおが ひいて いる）
  */
 type State = { map: MapId; x: number; y: number; low: boolean };
-const LOCAL: MapId[] = ['sea', 'wreck', 'islet'];
+const LOCAL: MapId[] = ['sea', 'wreck', 'wreck2', 'islet'];
 const DIRS: Direction[] = ['up', 'down', 'left', 'right'];
 const LEVER = { x: 33, y: 21 };
 const key = (s: State) => `${s.map},${s.x},${s.y},${s.low}`;
@@ -213,9 +213,15 @@ describe('うずしおの うみ：まいご に ならない', () => {
 });
 
 describe('しずんだ ふねの えらばなかった あいぼう', () => {
-  const n = MAPS.wreck.npcs.find((x) => x.id === 'wreck-starter')!;
-  it('Lv20 の シンボル', () => {
-    expect(n.symbol).toMatchObject({ level: 20, otherStarter: true });
+  const n = MAPS.wreck2.npcs.find((x) => x.id === 'wreck-starter')!;
+  it('ふねの いちばん おく（もう ひとつ おくの へや）に かくれて いて、とどく', () => {
+    expect(MAPS.wreck.npcs.some((x) => x.id === 'wreck-starter')).toBe(false);
+    const all = explore(ENTRY);
+    expect(DIRS.some((d) => at(all, 'wreck2', n.x - DIR_VECTORS[d].x, n.y - DIR_VECTORS[d].y, true))).toBe(true);
+    expect(MAPS.wreck.warps.some((w) => w.to === 'wreck2')).toBe(true);
+  });
+  it('Lv25 の シンボル', () => {
+    expect(n.symbol).toMatchObject({ level: 25, otherStarter: true });
   });
   it('りつもんを えらぶと りくもん、りくもんを えらぶと りつもん', () => {
     expect(symbolSpecies(n.symbol!, 'ritsumon')).toBe('rikumon');
