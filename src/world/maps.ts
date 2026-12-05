@@ -1555,7 +1555,7 @@ const wreck2: GameMap = {
       sprite: 'takemon-ritsumon',
       name: 'まよいこんだ タケモン',
       lines: ['キュイッ！'],
-      symbol: { species: 'ritsumon', level: 20, flag: 'metWreckStarter', otherStarter: true },
+      symbol: { species: 'ritsumon', level: 25, flag: 'metWreckStarter', otherStarter: true },
     },
   ],
   signs: [],

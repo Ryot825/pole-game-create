@@ -220,8 +220,8 @@ describe('しずんだ ふねの えらばなかった あいぼう', () => {
     expect(DIRS.some((d) => at(all, 'wreck2', n.x - DIR_VECTORS[d].x, n.y - DIR_VECTORS[d].y, true))).toBe(true);
     expect(MAPS.wreck.warps.some((w) => w.to === 'wreck2')).toBe(true);
   });
-  it('Lv20 の シンボル', () => {
-    expect(n.symbol).toMatchObject({ level: 20, otherStarter: true });
+  it('Lv25 の シンボル', () => {
+    expect(n.symbol).toMatchObject({ level: 25, otherStarter: true });
   });
   it('りつもんを えらぶと りくもん、りくもんを えらぶと りつもん', () => {
     expect(symbolSpecies(n.symbol!, 'ritsumon')).toBe('rikumon');
