@@ -241,29 +241,36 @@ describe('だい 3 しょうの イベント', () => {
     const hidden: string[] = [];
     const shown: string[] = [];
     const c = ctxOf({ hideNpc: (id) => hidden.push(id), showNpc: (id) => shown.push(id) });
-    for (let i = 0; i < 2; i++) await NPC_SCRIPTS['tower-fan'](c, 'おとこのこ');
+    for (let i = 0; i < 2; i++) await NPC_SCRIPTS['tower-challenger3'](c, 'おとこのこ');
     expect(gameState.has('baketakeRevealed')).toBe(false);
     // ヒント：ごびが へん
     expect(pages.some((p) => p.includes('ケケ'))).toBe(true);
-    await NPC_SCRIPTS['tower-fan'](c, 'おとこのこ');
+    await NPC_SCRIPTS['tower-challenger3'](c, 'おとこのこ');
     expect(gameState.has('baketakeRevealed')).toBe(true);
-    expect(hidden).toEqual(['tower-fan']);
+    expect(hidden).toEqual(['tower-challenger3']);
     expect(shown).toEqual(['baketake']);
     expect(pages.some((p) => p.includes('ゴーストたけ'))).toBe(true);
   });
 
   it('タワーに はいりなおすと かぞえなおし', async () => {
     const c = ctxOf();
-    for (let i = 0; i < 2; i++) await NPC_SCRIPTS['tower-fan'](c, 'おとこのこ');
+    for (let i = 0; i < 2; i++) await NPC_SCRIPTS['tower-challenger3'](c, 'おとこのこ');
     await ENTER_SCRIPTS.leaguetower!(c);
-    for (let i = 0; i < 2; i++) await NPC_SCRIPTS['tower-fan'](c, 'おとこのこ');
+    for (let i = 0; i < 2; i++) await NPC_SCRIPTS['tower-challenger3'](c, 'おとこのこ');
     expect(gameState.has('baketakeRevealed')).toBe(false);
   });
 
-  it('ゴーストたけは タワー 1F の おとこのこに ばけた シンボル。ショップの てんいんさんは ふつう', async () => {
+  it('タワー 1F には してんのうに いどむ ちょうせんしゃが 3 にん（ひとりは ゴーストたけ）', () => {
+    const ch = MAPS.leaguetower.npcs.filter((n) => n.id.startsWith('tower-challenger'));
+    expect(ch).toHaveLength(3);
+    expect(ch.filter((n) => n.hideIf === 'baketakeRevealed').map((n) => n.id)).toEqual(['tower-challenger3']);
+    expect(MAPS.leaguetower.npcs.some((n) => n.id === 'tower-girl' || n.id === 'tower-fan')).toBe(false);
+  });
+
+  it('ゴーストたけは タワー 1F の ちょうせんしゃに ばけた シンボル。ショップの てんいんさんは ふつう', async () => {
     const tower = MAPS.leaguetower;
     const bk = tower.npcs.find((n) => n.id === 'baketake')!;
-    const fan = tower.npcs.find((n) => n.id === 'tower-fan')!;
+    const fan = tower.npcs.find((n) => n.id === 'tower-challenger3')!;
     expect(bk.showIf).toBe('baketakeRevealed');
     expect(bk.symbol?.species).toBe('baketake');
     expect(bk.symbol?.level).toBe(75);

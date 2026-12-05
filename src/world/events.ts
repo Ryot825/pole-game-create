@@ -109,7 +109,7 @@ async function giveBoat(speaker: string): Promise<void> {
 }
 
 
-/** リーグタワーの ファンの おとこのこ（じつは ゴーストたけ）に つづけて はなしかけた かいすう。タワーに はいると 0 */
+/** リーグタワーの ちょうせんしゃの しょうねん（じつは ゴーストたけ）に つづけて はなしかけた かいすう。タワーに はいると 0 */
 let fanTalks = 0;
 export const TOWER_REVEAL_COUNT = 3;
 export function resetTowerFan(): void {
@@ -179,11 +179,11 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
   'snowman-south': (ctx) => snowman(ctx, 'south'),
   'tower-nurse': (_ctx, speaker) => nurse('leaguetower', speaker, { x: 3, y: 4 }),
   'tower-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.tower, speaker)),
-  /** ゴーストたけが ばけた おとこのこ：ごびに「ケケ」。3 かい つづけて はなすと しょうたいを あらわす */
-  async 'tower-fan'(ctx, speaker) {
+  /** ゴーストたけが ばけた ちょうせんしゃの しょうねん：ごびに「ケケ」。3 かい つづけて はなすと しょうたいを あらわす */
+  async 'tower-challenger3'(ctx, speaker) {
     fanTalks++;
     if (fanTalks === 1) {
-      await say(['チャンピオンの Maxたけさんを\nみに きたんだケケ！', 'ぼく ずっと ここで\nまって いるんだケケ。'], speaker);
+      await say(['ぼくも これから\nしてんのうに いどむんだケケ！', 'じゅんびは ばっちりだケケ。\n……たぶんケケ。'], speaker);
       return;
     }
     if (fanTalks < TOWER_REVEAL_COUNT) {
@@ -194,10 +194,10 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
     await say(['……し、しつこいケケ……！', '……ケ……ケケ……'], speaker);
     sfx('spotted');
     gameState.set('baketakeRevealed');
-    ctx.hideNpc('tower-fan');
+    ctx.hideNpc('tower-challenger3');
     ctx.showNpc('baketake');
     ctx.save();
-    await say(['ケケケケケッ！！', 'なんと！ おとこのこの しょうたいは\nタケモンの ゴーストたけ だった！']);
+    await say(['ケケケケケッ！！', 'なんと！ ちょうせんしゃの しょうねんの\nしょうたいは タケモンの\nゴーストたけ だった！']);
   },
   elite1: (ctx, speaker) =>
     elite(
