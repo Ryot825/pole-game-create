@@ -157,13 +157,14 @@ describe('チャンピオンロード 2F：かくしつうろ と こおりの �
 });
 
 describe('だい 3 しょうの やせい と トレーナー', () => {
-  it('8ばんどうろ・チャンピオンロードに やせいが でる（でんせつ・シンボルは でない）', () => {
+  it('8ばんどうろ・チャンピオンロードに やせいが でる（Lv70 くらい・でんせつ・シンボルは でない）', () => {
     for (const id of ['route8', 'vroad1', 'vroad2'] as const) {
       const list = ENCOUNTERS[id]!;
       expect(list.length).toBeGreaterThan(0);
       for (const e of list) {
         expect(['rtdragon', 'takeking', 'takequeen', 'takejack', 'emperordragon', 'baketake']).not.toContain(e.species);
-        expect(e.minLevel).toBeGreaterThanOrEqual(78);
+        expect(e.minLevel).toBeGreaterThanOrEqual(65);
+        expect(e.maxLevel).toBeLessThanOrEqual(72);
       }
     }
   });
@@ -174,7 +175,7 @@ describe('だい 3 しょうの やせい と トレーナー', () => {
     }
   });
   it('だい 3 しょうの トレーナーは Lv80〜85', () => {
-    const ch3 = Object.values(TRAINERS).filter((t) => t.chapter === 3);
+    const ch3 = Object.values(TRAINERS).filter((t) => t.chapter === 3 && /^(route8|vroad)-/.test(t.id));
     expect(ch3.length).toBe(6);
     for (const t of ch3) for (const m of t.team) expect(m.level).toBeGreaterThanOrEqual(80), expect(m.level).toBeLessThanOrEqual(85);
   });
@@ -238,7 +239,7 @@ describe('だい 3 しょうの イベント', () => {
 
   const quit = SHOP_STOCK.tower.length;
 
-  it('まさかの しかけ：なにも かわずに 3 かい はなしかけると てんいんさんは ばけたけ', async () => {
+  it('まさかの しかけ：なにも かわずに 3 かい はなしかけると てんいんさんは ゴーストたけ', async () => {
     const hidden: string[] = [];
     const shown: string[] = [];
     const c = ctxOf({ hideNpc: (id) => hidden.push(id), showNpc: (id) => shown.push(id) });
@@ -252,7 +253,7 @@ describe('だい 3 しょうの イベント', () => {
     expect(gameState.has('baketakeRevealed')).toBe(true);
     expect(hidden).toEqual(['tower-clerk']);
     expect(shown).toEqual(['baketake']);
-    expect(pages.some((p) => p.includes('ばけたけ'))).toBe(true);
+    expect(pages.some((p) => p.includes('ゴーストたけ'))).toBe(true);
   });
 
   it('かいものを すると かぞえなおし', async () => {
@@ -271,7 +272,7 @@ describe('だい 3 しょうの イベント', () => {
     expect(gameState.has('baketakeRevealed')).toBe(false);
   });
 
-  it('ばけたけは シンボル。たおすと ほんものの てんいんさんが でて くる', () => {
+  it('ゴーストたけは シンボル。たおすと ほんものの てんいんさんが でて くる', () => {
     const tower = MAPS.leaguetower;
     const bk = tower.npcs.find((n) => n.id === 'baketake')!;
     expect(bk.showIf).toBe('baketakeRevealed');
@@ -286,5 +287,57 @@ describe('だい 3 しょうの イベント', () => {
     gameState.party.push(createTakemon('rikumon', 80));
     await NPC_SCRIPTS['tower-nurse'](ctxOf(), 'おねえさん');
     expect(gameState.respawn).toMatchObject({ mapId: 'leaguetower', x: 3, y: 4 });
+  });
+
+  it('リーグタワーに はいると してんのうは さいしょから。まけたら タワーで ふっかつ', async () => {
+    for (const f of ['beatElite1', 'beatElite2', 'beatElite3', 'beatElite4', 'beatChampionRun'] as const) gameState.set(f);
+    gameState.set('beatChampion');
+    await ENTER_SCRIPTS.leaguetower!(ctxOf());
+    for (const f of ['beatElite1', 'beatElite2', 'beatElite3', 'beatElite4', 'beatChampionRun'] as const) expect(gameState.has(f), f).toBe(false);
+    expect(gameState.has('beatChampion')).toBe(true);
+    expect(gameState.respawn).toMatchObject({ mapId: 'leaguetower', x: 3, y: 4 });
+  });
+
+  it('タワー → してんのう 4 にん → チャンピオン → でんどういり。のぼったら もどれない', () => {
+    const order = ['leaguetower', 'league1', 'league2', 'league3', 'league4', 'champroom', 'leaguehall'] as const;
+    const req = [undefined, 'beatElite1', 'beatElite2', 'beatElite3', 'beatElite4', 'beatChampionRun'];
+    for (let i = 0; i < order.length - 1; i++) {
+      const w = MAPS[order[i]].warps.find((v) => v.to === order[i + 1])!;
+      expect(w, order[i]).toBeDefined();
+      expect(w.requires).toBe(req[i]);
+      if (i > 0) expect(MAPS[order[i]].warps).toHaveLength(1);
+    }
+    expect(MAPS.leaguehall.warps.map((w) => w.to)).toEqual(['leaguetower']);
+    const ids = ['elite1', 'elite2', 'elite3', 'elite4', 'champion'];
+    ids.forEach((id, i) => expect(MAPS[order[i + 1]].npcs[0].id).toBe(id));
+    expect(TRAINERS.elite1.name).toContain('たけりつ');
+    expect(TRAINERS.elite2.name).toContain('たけりく');
+    expect(TRAINERS.elite3.name).toContain('たけりえ');
+    expect(TRAINERS.elite4.name).toContain('たけりょ');
+    expect(TRAINERS.champion.name).toContain('Maxたけ');
+  });
+
+  it('してんのうに かつまで かいだんは つかえない（かったら つぎへ）', async () => {
+    let fought = '';
+    await NPC_SCRIPTS.elite3(ctxOf({ battleTrainer: async (id) => ((fought = id), 'lose') }), 'たけりえ');
+    expect(fought).toBe('elite3');
+    gameState.set('beatElite3');
+    fought = '';
+    await NPC_SCRIPTS.elite3(ctxOf({ battleTrainer: async (id) => ((fought = id), 'win') }), 'たけりえ');
+    expect(fought).toBe('');
+  });
+
+  it('チャンピオンに かつと でんどういり → エンディング（4）は 1 かいだけ', async () => {
+    let chapter = 0;
+    const c = ctxOf({ ending: async (ch) => void (chapter = ch ?? 0) });
+    await NPC_SCRIPTS.champion(ctxOf({ battleTrainer: async () => 'lose' }), 'Maxたけ');
+    expect(gameState.has('beatChampion')).toBe(false);
+    await NPC_SCRIPTS.champion(ctxOf(), 'Maxたけ');
+    expect(gameState.has('beatChampion')).toBe(true);
+    await ENTER_SCRIPTS.leaguehall!(c);
+    expect(chapter).toBe(4);
+    chapter = 0;
+    await ENTER_SCRIPTS.leaguehall!(c);
+    expect(chapter).toBe(0);
   });
 });

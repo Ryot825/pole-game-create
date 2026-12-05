@@ -86,6 +86,12 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   vroad2: 'cave',
   leagueyard: 'town3',
   leaguetower: 'center',
+  league1: 'castle',
+  league2: 'castle',
+  league3: 'castle',
+  league4: 'castle',
+  champroom: 'castle',
+  leaguehall: 'castle',
   islet: 'cave',
 };
 const HAS = (f: StoryFlag) => gameState.has(f);

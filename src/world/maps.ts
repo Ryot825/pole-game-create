@@ -63,6 +63,12 @@ export type MapId =
   | 'vroad2'
   | 'leagueyard'
   | 'leaguetower'
+  | 'league1'
+  | 'league2'
+  | 'league3'
+  | 'league4'
+  | 'champroom'
+  | 'leaguehall'
   | 'islet';
 
 /** このマスに乗ると別のマップへ移動する */
@@ -2487,7 +2493,10 @@ const leaguetower: GameMap = {
     'wPffffffCffffffPw',
     'wwwwwwwwmwwwwwwww',
   ],
-  warps: [{ x: 8, y: 7, to: 'leagueyard', tx: 8, ty: 7, facing: 'down' }],
+  warps: [
+    { x: 8, y: 7, to: 'leagueyard', tx: 8, ty: 7, facing: 'down' },
+    { x: 8, y: 1, to: 'league1', tx: 5, ty: 8, facing: 'up' },
+  ],
   inspects: [{ x: 5, y: 4, script: 'box-pc' }],
   npcs: [
     {
@@ -2515,12 +2524,12 @@ const leaguetower: GameMap = {
       y: 2,
       facing: 'down',
       sprite: 'takemon-baketake',
-      name: 'ばけたけ',
+      name: 'ゴーストたけ',
       lines: ['ケケケケッ！'],
       showIf: 'baketakeRevealed',
       symbol: {
         species: 'baketake',
-        level: 85,
+        level: 75,
         flag: 'metBaketake',
         thenShow: 'tower-clerk2',
         afterLines: ['……みせの おくから\nだれか でて きた！'],
@@ -2538,12 +2547,12 @@ const leaguetower: GameMap = {
     },
     {
       id: 'tower-guard',
-      x: 8,
-      y: 2,
-      facing: 'down',
+      x: 9,
+      y: 4,
+      facing: 'left',
       sprite: 'gymtrainer',
       name: 'リーグの かかりいん',
-      lines: ['この かいだんの うえが\nしてんのうの へやです。', 'いまは じゅんびちゅう……\nもう すこし まって ください！'],
+      lines: ['この かいだんの うえが\nしてんのうの へやです。', 'いちど のぼったら\nチャンピオンに かつまで\nおりられません！', 'あいだで かいふくは できません。\nどうぐを たっぷり もって いきましょう。', 'まけたら してんのうは\nさいしょから ですよ！'],
     },
     {
       id: 'tower-girl',
@@ -2555,6 +2564,70 @@ const leaguetower: GameMap = {
       lines: ['ここの てんいんさん\nなにを きいても にこにこ してるの。', 'なにも かわないで\nなんども はなしかけたら\nどうなるのかな……？'],
     },
   ],
+  signs: [],
+};
+
+/** リーグタワーの うえの へや（してんのう・チャンピオン）。かつと うえの かいだんが つかえる */
+function makeLeagueRoom(id: MapId, name: string, npcId: string, sprite: string, npcName: string, requires: StoryFlag, next: MapId): GameMap {
+  return {
+    id,
+    name,
+    rows: [
+      'ZZZZZ[ZZZZZ',
+      'ZANXXCXXNAZ',
+      'ZXXXXCXXXXZ',
+      'ZIXXXCXXXIZ',
+      'ZXXXXCXXXXZ',
+      'ZXXXXCXXXXZ',
+      'ZIXXXCXXXIZ',
+      'ZXXXXCXXXXZ',
+      'ZXXXXCXXXXZ',
+      'ZZZZZZZZZZZ',
+    ],
+    warps: [
+      {
+        x: 5,
+        y: 0,
+        to: next,
+        tx: 5,
+        ty: next === 'leaguehall' ? 6 : 8,
+        facing: 'up',
+        requires,
+        blockedLines: ['かいだんの まえに みえない かべが ある……', `${npcName}に かたないと\nうえへは いけない！`],
+      },
+    ],
+    npcs: [
+      {
+        id: npcId,
+        x: 5,
+        y: 2,
+        facing: 'down',
+        sprite,
+        name: npcName,
+        lines: ['（events.ts の NPC_SCRIPTS で はなす）'],
+      },
+    ],
+    signs: [],
+  };
+}
+
+/** でんどういりの へや：チャンピオンに かった トレーナーと タケモンを きろくする */
+const leaguehall: GameMap = {
+  id: 'leaguehall',
+  name: 'でんどういりの へや',
+  rows: [
+    'ZZZZZZZZZZZ',
+    'ZANZxxxZNAZ',
+    'ZXXXXCXXXXZ',
+    'ZIXXXCXXXIZ',
+    'ZXXXXCXXXXZ',
+    'ZIXXXCXXXIZ',
+    'ZXXXXCXXXXZ',
+    'ZZZZZmZZZZZ',
+  ],
+  warps: [{ x: 5, y: 7, to: 'leaguetower', tx: 8, ty: 4, facing: 'down' }],
+  inspects: [{ x: 5, y: 1, script: 'hall-machine' }],
+  npcs: [],
   signs: [],
 };
 
@@ -2947,6 +3020,12 @@ export const MAPS: Record<MapId, GameMap> = {
   vroad2,
   leagueyard,
   leaguetower,
+  league1: makeLeagueRoom('league1', 'してんのう たけりつの へや', 'elite1', 'elite1', 'してんのう たけりつ', 'beatElite1', 'league2'),
+  league2: makeLeagueRoom('league2', 'してんのう たけりくの へや', 'elite2', 'elite2', 'してんのう たけりく', 'beatElite2', 'league3'),
+  league3: makeLeagueRoom('league3', 'してんのう たけりえの へや', 'elite3', 'elite3', 'してんのう たけりえ', 'beatElite3', 'league4'),
+  league4: makeLeagueRoom('league4', 'してんのう たけりょの へや', 'elite4', 'elite4', 'してんのう たけりょ', 'beatElite4', 'champroom'),
+  champroom: makeLeagueRoom('champroom', 'チャンピオンの へや', 'champion', 'champion', 'チャンピオン Maxたけ', 'beatChampionRun', 'leaguehall'),
+  leaguehall,
   islet,
 };
 

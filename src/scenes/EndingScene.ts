@@ -129,6 +129,35 @@ const CREDITS3 = [
   'プレイしてくれて ありがとう！',
 ];
 
+/** だい 3 しょう：でんどういり（チャンピオンに かった） */
+const CREDITS4 = [
+  'だい 3 しょう',
+  'タケモンリーグ',
+  '',
+  '',
+  'してんのう',
+  'たけりつ',
+  'たけりく',
+  'たけりえ',
+  'たけりょ',
+  '',
+  'チャンピオン',
+  'Maxたけ',
+  '',
+  '',
+  'リーグタワーの てんいんさん',
+  '（と ゴーストたけ）',
+  '',
+  '',
+  'あたらしい チャンピオン',
+  'たけお',
+  '',
+  '',
+  'でんどういり おめでとう！',
+  '',
+  'プレイしてくれて ありがとう！',
+];
+
 export interface EndingSceneData {
   /** 2 なら だい 2 しょうの エンディング */
   chapter?: number;
@@ -144,7 +173,7 @@ export class EndingScene extends Phaser.Scene {
   }
 
   init(data: EndingSceneData): void {
-    this.chapter = data?.chapter === 3 ? 3 : data?.chapter === 2 ? 2 : 1;
+    this.chapter = data?.chapter === 4 ? 4 : data?.chapter === 3 ? 3 : data?.chapter === 2 ? 2 : 1;
   }
 
   create(): void {
@@ -165,7 +194,7 @@ export class EndingScene extends Phaser.Scene {
     }
 
     this.add
-      .text(width / 2, 70, this.chapter === 3 ? 'しんの エンディング！' : this.chapter === 2 ? 'でんせつ たっせい！' : 'おめでとう！', {
+      .text(width / 2, 70, this.chapter === 4 ? 'でんどういり！' : this.chapter === 3 ? 'しんの エンディング！' : this.chapter === 2 ? 'でんせつ たっせい！' : 'おめでとう！', {
         fontFamily: FONT_FAMILY,
         fontSize: '64px',
         fontStyle: 'bold',
@@ -199,7 +228,7 @@ export class EndingScene extends Phaser.Scene {
     // 下から流れるスタッフロール
     const top = 450;
     const credits = this.add
-      .text(width / 2, viewH, (this.chapter === 3 ? CREDITS3 : this.chapter === 2 ? CREDITS2 : CREDITS).join('\n'), {
+      .text(width / 2, viewH, (this.chapter === 4 ? CREDITS4 : this.chapter === 3 ? CREDITS3 : this.chapter === 2 ? CREDITS2 : CREDITS).join('\n'), {
         fontFamily: FONT_FAMILY,
         fontSize: '30px',
         color: '#ffffff',

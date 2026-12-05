@@ -588,6 +588,12 @@ const PEOPLE: Record<string, Partial<typeof TRAINER_PALETTE>> = {
   thief: { R: '#2a2a34', W: '#2a2a34', H: '#2a2a34', B: '#4a4a5a', N: '#2a2a34' },
   boss: { R: '#a8283a', W: '#f0c020', H: '#2a2a34', B: '#a8283a', N: '#2a2a34' },
   emperor: { R: '#f0c020', W: '#f0c020', H: '#e8e8f0', B: '#5a2a8a', N: '#2a1a3a' },
+  // してんのう と チャンピオン
+  elite1: { R: '#3a8ae8', W: '#ffffff', H: '#1a3a7a', B: '#3a8ae8', N: '#1a3a7a' },
+  elite2: { R: '#2f9a3a', W: '#8a6a4a', H: '#3a2a1a', B: '#2f9a3a', N: '#6a5a3a' },
+  elite3: { R: '#e84a2a', W: '#ffe040', H: '#e84a2a', B: '#f08a2a', N: '#3a1a10' },
+  elite4: { R: '#7a3ab0', W: '#7a3ab0', H: '#2a1a3a', B: '#3a3a4a', N: '#7a3ab0' },
+  champion: { R: '#ffffff', W: '#f0c020', H: '#f0c020', B: '#ffffff', N: '#2f9a3a' },
 };
 export const PERSON_KINDS = Object.keys(PEOPLE);
 for (const [kind, colors] of Object.entries(PEOPLE)) {
@@ -2869,6 +2875,44 @@ SPRITES['takemon-takejack'] = {
 
 SPRITES['takemon-emperordragon'] = {
   palette: { K: '#1a0a2a', A: '#6a2a9a', W: '#e8d0ff', C: '#e84a2a', Y: '#f0c020', R: '#3ad0ff' },
+  rows: [
+    '...KYK..KYK.KYK.................',
+    '...KYYKKYYYKYYK.................',
+    '...KYYYYYYYYYYK...............K.',
+    '...KYRYYYRYYRYK...........K..KCK',
+    '...KYYYYYYYYYYK..........KWKKCK.',
+    '....KAAAAAAAAAK..........KKKCCK.',
+    '...KAAAAAAAAAAAK........KWKCCCK.',
+    '...KAAAKWAAAAAAK.......KWWCCCCK.',
+    '..KAAAAKKAAAAAAAK.....KWWWCCCK..',
+    '.KAAAAAAAAAAAAAK.....KWWWWCCCK..',
+    'KAKAAAAAAAAAAAAK.....KCWWWCCCK..',
+    '.KAAAAAAAAAAAAAK....KCCCWWCCCK.K',
+    '..KAAAAAAAAAAAAAK..KCCCCCWCCCKKC',
+    '...KKKKKAAAAAAAKAKKCCCCCCCCCCCCK',
+    '.......KAAAAAAAAAAAAACCCCCCCCCK.',
+    '.......KAAAAAAAAAAAAAACCCCCCCCK.',
+    '........KAAAAAAAAAAAAAACCCCCCK..',
+    '........KAAAAAAWAAAAAAAACCCCCK..',
+    '........KAAAAWWWWWAAAAAACCCCK..K',
+    '........KAAAWAWAWAWAAAAACCCCK.KC',
+    '.......KAAAAWWWWWWWAAAAAACCK..KK',
+    '........KAAAWWWWWWWAAAAAKKCK.KCK',
+    '........KAAWWAWAWAWWAAAAAKKKKCCK',
+    '........KAAAWWWWWWWAAAAAAAAACCCK',
+    '.........KAAWWWWWWWAAAAAAAACCCCK',
+    '.........KKAWAWAWAWAAAAAAAAAACCK',
+    '........KAAAAAWWWAAAAAAAAAAAAKCK',
+    '........KAAAAAKWAAAAAAAAAAAAK.K.',
+    '........KAAAAAKKKAAAAAKKAKKK....',
+    '.........KKAKK...KKAKK..K.......',
+    '...........K.......K............',
+    '................................',
+  ],
+};
+
+SPRITES['takemon-maxdragon'] = {
+  palette: { K: '#0a2a10', A: '#2f9a3a', W: '#d8f8b8', C: '#f0c020', Y: '#ffffff', R: '#ff4a6a' },
   rows: [
     '...KYK..KYK.KYK.................',
     '...KYYKKYYYKYYK.................',

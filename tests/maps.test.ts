@@ -62,6 +62,9 @@ describe('マップデータ', () => {
   it('ドアから入って出ると元の場所の前に戻る', () => {
     for (const map of Object.values(MAPS)) {
       for (const w of map.warps) {
+        // タケモンリーグの うえの へやは のぼったら もどれない（かつまで すすむ）
+        const up = ['league1', 'league2', 'league3', 'league4', 'champroom', 'leaguehall'];
+        if (up.includes(w.to) || up.includes(map.id)) continue;
         const back = MAPS[w.to].warps.find((b) => b.to === map.id);
         expect(back, `${w.to} から ${map.id} へ戻る道`).toBeDefined();
       }

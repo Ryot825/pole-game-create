@@ -153,6 +153,22 @@ async function badgeGate(ctx: EventContext, speaker: string, n: number): Promise
   ctx.hideNpc(`vroad-gate${n}`);
 }
 
+/** してんのう（n = 1〜4）：かつと うえの かいだんが つかえる */
+const ELITE_FLAGS: StoryFlag[] = ['beatElite1', 'beatElite2', 'beatElite3', 'beatElite4'];
+async function elite(ctx: EventContext, speaker: string, n: number, intro: string[], won: string[]): Promise<void> {
+  if (gameState.has(ELITE_FLAGS[n - 1])) {
+    await say(won.slice(-1), speaker);
+    return;
+  }
+  await say(intro, speaker);
+  if ((await ctx.battleTrainer(`elite${n}`)) !== 'win') return;
+  ctx.save();
+  await say(won, speaker);
+}
+
+/** リーグタワーに はいった とき：してんのうは さいしょから。まけたら ここへ もどる */
+export const LEAGUE_RUN_FLAGS: StoryFlag[] = [...ELITE_FLAGS, 'beatChampionRun'];
+
 /** ゆきみタウンの ゆきだるま：こもりうたの じゅんばん（ひがし → きた → にし）に しらべる */
 const SNOWMAN_ORDER = ['east', 'north', 'west'];
 let snowmanSteps: string[] = [];
@@ -197,11 +213,74 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
     ctx.hideNpc('tower-clerk');
     ctx.showNpc('baketake');
     ctx.save();
-    await say(['ケケケケケッ！！', 'なんと！ てんいんさんの しょうたいは\nタケモンの ばけたけ だった！']);
+    await say(['ケケケケケッ！！', 'なんと！ てんいんさんの しょうたいは\nタケモンの ゴーストたけ だった！']);
   },
   async 'tower-clerk2'(_ctx, speaker) {
-    await say(['ばけたけを おいはらって くれて\nありがとう ございます！', 'おくで ねむらされて いたんです……\nおれいに がんばって うりますね！'], speaker);
+    await say(['ゴーストたけを おいはらって くれて\nありがとう ございます！', 'おくで ねむらされて いたんです……\nおれいに がんばって うりますね！'], speaker);
     await shop(SHOP_STOCK.tower, speaker);
+  },
+  elite1: (ctx, speaker) =>
+    elite(
+      ctx,
+      speaker,
+      1,
+      ['ようこそ タケモンリーグへ。', 'わたしは してんのうの ひとり\nたけりつ。', 'みずと こおりの しなやかな ちから\nうけとめられるかしら？'],
+      ['……いいわ。 あなたの ちから\nほんものね。', 'うえの かいだんへ すすみなさい。\nつぎの してんのうが まって いるわ。'],
+    ),
+  elite2: (ctx, speaker) =>
+    elite(
+      ctx,
+      speaker,
+      2,
+      ['おれは してんのう たけりく！', 'くさと いわ……だいちの ちからで\nおまえを うけとめて やる！'],
+      ['ふん……みとめて やる。', 'つぎは たけりえだ。\nあつい やつだぞ。 かいだんへ いけ！'],
+    ),
+  elite3: (ctx, speaker) =>
+    elite(
+      ctx,
+      speaker,
+      3,
+      ['やあ！ ぼくは してんのう たけりえ！', 'ほのおと いかずち……\nあつくて はやい しょうぶを しよう！'],
+      ['たのしかった！ でも つぎの\nたけりょは ぼくより つよいよ。', 'うえの かいだんへ どうぞ！'],
+    ),
+  elite4: (ctx, speaker) =>
+    elite(
+      ctx,
+      speaker,
+      4,
+      ['……よく ここまで きた。', 'わしは してんのう さいごの ひとり\nたけりょ。', 'としおも あらたけも\nわしの でしの ような もの。', 'さあ……さいごの かべを\nこえて みせよ！'],
+      ['この うえに いるのが\nチャンピオン Maxたけ。', 'この ちほうで いちばん つよい\nトレーナーじゃ。 ゆけ！'],
+    ),
+  async champion(ctx, speaker) {
+    if (gameState.has('beatChampionRun')) {
+      await say(['うえの でんどういりの へやへ\nいこう！'], speaker);
+      return;
+    }
+    await say(
+      [
+        `……きたね ${PLAYER_NAME}。`,
+        'ぼくが チャンピオンの Maxたけ。',
+        'エンペラーりょうを たおした\nトレーナーが いると きいて\nずっと まって いたんだ。',
+        'ぼくの あいぼう Maxドラゴンは\nエンペラードラゴンにも まけない。',
+        'さあ…… さいごの しょうぶだ！',
+      ],
+      speaker,
+    );
+    if ((await ctx.battleTrainer('champion')) !== 'win') return;
+    gameState.set('beatChampion');
+    gameState.set('hallPending');
+    ctx.save();
+    await say(
+      [
+        'まいった……！\nきみこそ あたらしい チャンピオンだ！',
+        'タケモンと しんじあう こころ……\nそれが きみの つよさ なんだね。',
+        'うえの でんどういりの へやへ いこう。\nきみと タケモンたちの なまえを\nえいえんに きろくするんだ！',
+      ],
+      speaker,
+    );
+  },
+  async 'hall-machine'() {
+    await say(['でんどういりの きかいだ。', 'チャンピオンに なった トレーナーと\nタケモンの なまえが\nきざまれて いる……']);
   },
   'vroad-gate1': (ctx, speaker) => badgeGate(ctx, speaker, 1),
   'vroad-gate2': (ctx, speaker) => badgeGate(ctx, speaker, 2),
@@ -829,6 +908,20 @@ export const ENTER_SCRIPTS: Partial<Record<MapId, (ctx: EventContext) => Promise
   /** エンペラーりょうに かった あと：はかせから でんわ（だい 3 しょうの はじまり） */
   town1: leagueCall,
   town8: leagueCall,
+  /** リーグタワー：してんのうは さいしょから。まけたら ここで ふっかつ */
+  async leaguetower() {
+    for (const f of LEAGUE_RUN_FLAGS) gameState.unset(f);
+    gameState.respawn = { mapId: 'leaguetower', x: 3, y: 4, facing: 'up' };
+  },
+  /** チャンピオンに かった あと：でんどういり → だい 3 しょうの エンディング */
+  async leaguehall(ctx) {
+    if (!gameState.has('hallPending')) return;
+    gameState.unset('hallPending');
+    sfx('evolve');
+    await say(['でんどういりの きかいが ひかりだした……！', `${PLAYER_NAME}と タケモンたちの なまえが\nきざまれて いく……`]);
+    ctx.save();
+    await ctx.ending(4);
+  },
   /** キング・クイーン・ジャック・RTドラゴンと たたかった あと：しんの くろまくが あらわれる */
   async grove(ctx) {
     if (gameState.has('emperorAppeared')) return;

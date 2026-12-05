@@ -387,13 +387,23 @@ const list: SpeciesDef[] = [
     description: 'かみなりぐもの タケモン。\nごろごろ なると ちかくに いる あいずだ。',
   },
   {
-    id: 'baketake', no: 44, name: 'ばけたけ', type: 'normal',
+    id: 'baketake', no: 44, name: 'ゴーストたけ', type: 'normal',
     base: { hp: 86, atk: 90, def: 84, spd: 90 }, catchRate: 25, baseExp: 260,
     learnset: [
       { level: 1, move: 'quick-attack' }, { level: 1, move: 'takenoko-attack' }, { level: 40, move: 'bamboo-sweep' },
       { level: 60, move: 'leaf-cutter' }, { level: 70, move: 'water-blade' },
     ],
-    description: 'ひとに ばけるのが だいすきな タケモン。\nリーグタワーの てんいんさんに ばけて\nなにも かわない おきゃくを からかう。',
+    description: 'ひとに ばけるのが だいすきな ゴースト タケモン。\nリーグタワーの てんいんさんに ばけて\nなにも かわない おきゃくを からかう。',
+  },
+  {
+    id: 'maxdragon', no: 45, name: 'Maxドラゴン', type: 'grass',
+    base: { hp: 102, atk: 106, def: 96, spd: 98 }, catchRate: 3, baseExp: 315,
+    // チャンピオン Maxたけの エース。たけの ちからを きわめた りゅう
+    learnset: [
+      { level: 1, move: 'bamboo-storm' }, { level: 1, move: 'snow-avalanche' }, { level: 1, move: 'flamethrower' },
+      { level: 1, move: 'discharge' }, { level: 80, move: 'max-bamboo' },
+    ],
+    description: 'チャンピオン Maxたけの あいぼう。\nせかいいち たかい たけの うえに すみ\nりゅうの こうていと ならぶ ちからを もつ。',
   },
 ];
 

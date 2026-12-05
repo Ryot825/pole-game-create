@@ -107,8 +107,11 @@ describe('進化', () => {
 describe('レベルの じょうげん', () => {
   it('としおに かてる Lv40 より うえまで そだてられる', async () => {
     const { TRAINERS } = await import('../src/data/trainers');
-    const maxTrainer = Math.max(...Object.values(TRAINERS).flatMap((t) => [...t.team, ...Object.values(t.teamVs ?? {}).flat()].map((m) => m.level)));
-    expect(MAX_LEVEL).toBeGreaterThanOrEqual(maxTrainer + 10);
+    const levels = (ts: typeof TRAINERS[string][]) => ts.flatMap((t) => [...t.team, ...Object.values(t.teamVs ?? {}).flat()].map((m) => m.level));
+    const all = Object.values(TRAINERS);
+    expect(MAX_LEVEL).toBeGreaterThanOrEqual(Math.max(...levels(all.filter((t) => t.chapter !== 3))) + 10);
+    // タケモンリーグ（だい 3 しょう）も Lv100 まで そだてれば うわまわれる
+    expect(MAX_LEVEL).toBeGreaterThanOrEqual(Math.max(...levels(all)) + 5);
     const t = createTakemon('rikutokong', 39);
     addExp(t, expForLevel(41) - t.exp);
     expect(t.level).toBe(41);
