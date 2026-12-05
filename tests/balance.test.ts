@@ -76,6 +76,10 @@ describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s
     expect(pct(() => catchSym('kingryou', 9, st, 5))).toBeGreaterThan(55);
   });
 
+  it('あらぞうは あいぼう 1 たいでも Lv13 と きずぐすり 3 こで だいたい かてる（りつもんでも むずかしすぎない）', () => {
+    expect(pct(() => fight([C(evo, 13)], team('gym-leader-1', st), 3))).toBeGreaterThan(80);
+  });
+
   it('キングりょうと きずぐすりが あれば あらぞうに かてる', () => {
     expect(pct(() => fight([C(evo, 13), C('kingryou', 12)], team('gym-leader-1', st), 3))).toBeGreaterThan(85);
   });

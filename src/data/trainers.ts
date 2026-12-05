@@ -103,7 +103,7 @@ const list: TrainerDef[] = [
     team: [{ species: 'piritake', level: 12 }, { species: 'inazumon', level: 13 }],
     teamVs: {
       rikumon: [{ species: 'piritake', level: 12 }, { species: 'inazumon', level: 13 }],
-      ritsumon: [{ species: 'koromon', level: 11 }, { species: 'inazumon', level: 13 }],
+      ritsumon: [{ species: 'koromon', level: 11 }, { species: 'piritake', level: 13 }],
     },
     reward: 1600,
     flag: 'beatGymLeader1',

@@ -51,6 +51,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   init(data: BattleSceneData): void {
+    this.leveledUp = new Set();
     this.data_ = data;
     this.menu = undefined;
   }
@@ -193,6 +194,7 @@ export class BattleScene extends Phaser.Scene {
       const name = SPECIES[mon.species].name;
       await say([`${name}は ${amount}\nけいけんちを もらった！`]);
       const ups = addExp(mon, amount);
+      if (ups.length) this.leveledUp.add(mon);
       if (active && ups.length === 0) await this.animateExp(expProgress(mon));
       for (const up of ups) {
         if (active) {
@@ -245,11 +247,14 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  /** 進化できるタケモンを進化させる */
+  /** この バトルで レベルが あがった タケモン（しんかは レベルが あがった ときだけ） */
+  private leveledUp = new Set<TakemonInstance>();
+
+  /** レベルが あがって 進化できる ように なった タケモンを進化させる（つかまえた だけでは 進化しない） */
   private async evolveParty(): Promise<void> {
     for (const mon of gameState.party) {
       const to = pendingEvolution(mon);
-      if (!to || mon.hp <= 0) continue;
+      if (!to || mon.hp <= 0 || !this.leveledUp.has(mon)) continue;
       const from = SPECIES[mon.species].name;
       const s = this.sprites.player;
       const h = this.homes.player;
