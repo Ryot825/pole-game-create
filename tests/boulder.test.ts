@@ -78,3 +78,13 @@ describe('ごつごつジム：いわおし', () => {
     expect(solve('gym6', start, near, moves)).toBe(false);
   });
 });
+
+describe('たけのみやこジム：いわおし（3 こ）', () => {
+  it('いわを うまく どかすと こおりの へやの いりぐちに とどく', () => {
+    expect(solve('gym8', { x: 6, y: 17 }, (p) => p.x === 6 && p.y === 11)).toBe(true);
+  });
+  it('いわは こおりの へやの いりぐち（ゆき）には おしこめない', () => {
+    const map = MAPS.gym8;
+    expect(pushBoulder(map, [{ x: 6, y: 12 }], 6, 12, 'up', none)).toBeNull();
+  });
+});

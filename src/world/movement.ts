@@ -97,7 +97,7 @@ export function pushBoulder(
   if (boulders.some((b) => b.x === nx && b.y === ny)) return null;
   if (map.warps.some((w) => w.x === nx && w.y === ny)) return null;
   const t = effectiveTile(map, nx, ny, has);
-  if (t?.current) return null;
+  if (t?.current || t?.noBoulder) return null;
   return { x: nx, y: ny };
 }
 

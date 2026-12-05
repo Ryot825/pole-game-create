@@ -49,6 +49,13 @@ export type MapId =
   | 'center8'
   | 'shop7'
   | 'gym7'
+  | 'route7'
+  | 'town8'
+  | 'center9'
+  | 'shop8'
+  | 'hideout3'
+  | 'gym8'
+  | 'grove'
   | 'islet';
 
 /** このマスに乗ると別のマップへ移動する */
@@ -82,7 +89,8 @@ export interface NpcDef {
   trainer?: string;
   /** マップに 姿が 見えている 野生の タケモン（しらべると 勝負） */
   /** otherStarter：さいしょに えらばなかった ほうの あいぼう（species は その ときの かわり） */
-  symbol?: { species: string; level: number; flag: StoryFlag; otherStarter?: boolean };
+  /** ending：たおすか つかまえると エンディング 2（たけキング） */
+  symbol?: { species: string; level: number; flag: StoryFlag; otherStarter?: boolean; ending?: boolean };
   /** この フラグが たって いる ときだけ いる */
   showIf?: StoryFlag;
   /** この フラグが たったら いなくなる */
@@ -167,8 +175,8 @@ const town1: GameMap = {
     'T.rrrr....==..pppppp.T',
     'T.WDOW....==..WOWDOW.T',
     'T..=......==.....=...T',
-    'T..=================.T',
-    'T.........==.........T',
+    'T..=================.J',
+    'T.........==.........G',
     'T.*.......==......*..T',
     'T.ooooo...==...bbbb..T',
     'T.ooooo...==...bbbb..T',
@@ -188,6 +196,16 @@ const town1: GameMap = {
     { x: 4, y: 11, to: 'center1', tx: 5, ty: 6, facing: 'up' },
     { x: 17, y: 11, to: 'shop1', tx: 4, ty: 5, facing: 'up' },
     { x: 0, y: 16, to: 'kinglair', tx: 14, ty: 8, facing: 'left' },
+    {
+      x: 21,
+      y: 7,
+      to: 'grove',
+      tx: 9,
+      ty: 14,
+      facing: 'up',
+      requires: 'openedGrove',
+      blockedLines: ['ふるい もんだ。', 'ふしぎな ちからで\nかたく とざされて いる……', '（となりの いしばんを\nしらべて みよう）'],
+    },
   ],
   npcs: [
     {
@@ -213,6 +231,9 @@ const town1: GameMap = {
     { x: 9, y: 1, lines: ['きた： 1ばんどうろ\nその さき： たけのこシティ'] },
     { x: 6, y: 14, lines: ['たけりょう村\nタケモンと ひとが\nなかよく くらす むら', 'ひだり： キングりょうの すみか'] },
   ],
+  // ひがしの ふるい いしばん（バッジ 8 つで でんせつの ちくりんへの もんが ひらく）
+  inspects: [{ x: 21, y: 6, script: 'grove-panel' }],
+  tileSwaps: [{ x: 21, y: 6, flag: 'openedGrove', texture: 'tile-badge-panel-full' }],
 };
 
 const home: GameMap = {
@@ -1947,7 +1968,7 @@ const town7: GameMap = {
     '!:ooooo::=::::hhhh:::!',
     '!:WODOW::=::::WODW:::!',
     '!:::=::::=::::::=::::!',
-    ':::::::::::::::::::::!',
+    '::::::::::::::::::::::',
     '!::::;;;::::::::;;;::!',
     '!::bbb:::::::::::bbb:!',
     '!::WOW:::::::::::WOW:!',
@@ -1955,6 +1976,16 @@ const town7: GameMap = {
   ],
   warps: [
     { x: 0, y: 10, to: 'route6', tx: 38, ty: 7, facing: 'left' },
+    {
+      x: 21,
+      y: 10,
+      to: 'route7',
+      tx: 1,
+      ty: 6,
+      facing: 'right',
+      requires: 'beatGym7Leader',
+      blockedLines: ['ひがしの 7ばんどうろへ つづく みちだ。', '「ゆきくずれで あぶないよ。\nふぶきバッジを もつ つよい\nトレーナーしか とおせないんだ」'],
+    },
     { x: 9, y: 3, to: 'gym7', tx: 5, ty: 13, facing: 'up' },
     { x: 4, y: 8, to: 'center8', tx: 5, ty: 6, facing: 'up' },
     { x: 16, y: 8, to: 'shop7', tx: 4, ty: 5, facing: 'up' },
@@ -1976,7 +2007,7 @@ const town7: GameMap = {
       facing: 'left',
       sprite: 'oldman',
       name: 'おじいさん',
-      lines: ['ひがしの 7ばんどうろを ぬけると\nたけのみやこが ある。', 'この ちほうで いちばん\nおおきな みやこじゃ。'],
+      lines: ['ひがしの 7ばんどうろを ぬけると\nたけのみやこが ある。', 'この ちほうで いちばん\nおおきな みやこじゃ。', 'ゆきくずれが あるから\nふぶきバッジが ないと\nとおして もらえんぞ。'],
     },
   ],
   signs: [{ x: 11, y: 4, lines: ['ゆきみジム\nリーダー あらゆき\n「こおりの ように つめたく つよく」'] }],
@@ -2047,6 +2078,289 @@ const gym7: GameMap = {
   signs: [],
 };
 
+/** ゆきやまから たけのみやこへ */
+const route7: GameMap = {
+  id: 'route7',
+  name: '7ばんどうろ',
+  rows: [
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'T::::::::::::......................T',
+    'T::;;;;;:::::..,,,,,,...........TT.T',
+    'T::;;;;;:::::..,,,,,,.....TT....TT.T',
+    'T::::::::::::..,,,,,,..............T',
+    'T::::::::::::......................T',
+    ':::::::::::::=======================',
+    'T::::::::::::......................T',
+    'T:::;;;;;;:::...TT......,,,,,,,....T',
+    'T:::;;;;;;:::...TT......,,,,,,,....T',
+    'T:::;;;;;;:::...........,,,,,,,....T',
+    'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+  ],
+  warps: [
+    { x: 0, y: 6, to: 'town7', tx: 20, ty: 10, facing: 'left' },
+    { x: 35, y: 6, to: 'town8', tx: 1, ty: 9, facing: 'right' },
+  ],
+  npcs: [
+    {
+      id: 'route7-trainer1',
+      x: 9,
+      y: 4,
+      facing: 'down',
+      sprite: 'boy',
+      name: 'たんけんか ソラ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'route7-trainer1',
+    },
+    {
+      id: 'route7-trainer2',
+      x: 20,
+      y: 8,
+      facing: 'up',
+      sprite: 'girl',
+      name: 'エリートトレーナー アオイ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'route7-trainer2',
+    },
+    {
+      id: 'route7-trainer3',
+      x: 28,
+      y: 4,
+      facing: 'down',
+      sprite: 'oldman',
+      name: 'やまおとこ ダイチ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'route7-trainer3',
+    },
+  ],
+  signs: [],
+};
+
+/** ちほうで いちばん おおきな みやこ */
+const town8: GameMap = {
+  id: 'town8',
+  name: 'たけのみやこ',
+  rows: [
+    'TTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'T.....LQQQQQQQQQL........T',
+    'T.....KKKKKKKKKKK........T',
+    'T.....KKVKKGKKVKK........T',
+    'T..........=.S...........T',
+    'T..........=.............T',
+    'T.ooooo....=....bbbbb....T',
+    'T.ooooo....=....bbbbb....T',
+    'T.WODOW....=....WWODW....T',
+    '========================.T',
+    'T...=......=.....=.......T',
+    'T........................T',
+    'T..hhhhh.......pppp......T',
+    'T..WWDWW.......WOOW......T',
+    'T..........*.........*...T',
+    'T......,,,,..............T',
+    'TTTTTTTTTTTTTTTTTTTTTTTTTT',
+  ],
+  warps: [
+    { x: 0, y: 9, to: 'route7', tx: 34, ty: 6, facing: 'left' },
+    {
+      x: 11,
+      y: 3,
+      to: 'gym8',
+      tx: 6,
+      ty: 17,
+      facing: 'up',
+      requires: 'beatKuromaru2',
+      blockedLines: ['とびらは かたく とざされて いる。', '「リーダーの あらたけさまは\nちかの くろたけだんを\nおいかけて いかれた……」'],
+    },
+    { x: 4, y: 8, to: 'center9', tx: 5, ty: 6, facing: 'up' },
+    { x: 19, y: 8, to: 'shop8', tx: 4, ty: 5, facing: 'up' },
+    { x: 5, y: 13, to: 'hideout3', tx: 13, ty: 10, facing: 'up' },
+  ],
+  npcs: [
+    {
+      id: 'town8-guard',
+      x: 10,
+      y: 4,
+      facing: 'down',
+      sprite: 'gymtrainer',
+      name: 'ジムの もんばん',
+      lines: ['たけのみやこジムへ ようこそ……\nと いいたい ところだが。', 'くろたけだんが みやこの ちかに\nアジトを つくって いるらしい。', 'リーダーの あらたけさまは\nやつらを おいかけて いかれた。', 'みなみの ふるい そうこが\nあやしいぞ……'],
+      hideIf: 'beatKuromaru2',
+    },
+    {
+      id: 'town8-oldman',
+      x: 20,
+      y: 11,
+      facing: 'left',
+      sprite: 'oldman',
+      name: 'ものしりの おじいさん',
+      lines: ['たけりょう村の むかしばなしを\nしって おるか？', 'むらの ひがしの ふるい いしばんに\n8 つの あかしを はめると\nちくりんの みちが ひらく……', 'その おくには ちくりんの おう\nたけキングが ねむって いるそうじゃ。'],
+    },
+    {
+      id: 'town8-girl',
+      x: 8,
+      y: 14,
+      facing: 'right',
+      sprite: 'girl',
+      name: 'おんなのこ',
+      lines: ['この まちの ジムリーダー\nあらたけさんは としおさんの\nししょう なんだって！'],
+    },
+  ],
+  signs: [{ x: 13, y: 4, lines: ['たけのみやこジム\nリーダー あらたけ\n「さいごの あかしを えらばれし ものへ」'] }],
+};
+
+/** たけのみやこの ちかに ある くろたけだんの アジト */
+const hideout3: GameMap = {
+  id: 'hideout3',
+  name: 'くろたけだんの アジト',
+  rows: [
+    'wwwwwwwwwwwwwww',
+    'wxxfffxwfffffkw',
+    'wfffffxwfffffkw',
+    'wfffffxwffkfffw',
+    'wffffffwffkfffw',
+    'wwwwfwwwffkfffw',
+    'wffffffffffkkfw',
+    'wfkkkkkkkfffffw',
+    'wffffffffffffkw',
+    'wfffffkkkkkfffw',
+    'wfPfffffffffffw',
+    'wffffffffffffmw',
+    'wwwwwwwwwwwwwww',
+  ],
+  warps: [{ x: 13, y: 11, to: 'town8', tx: 5, ty: 14, facing: 'down' }],
+  npcs: [
+    {
+      id: 'hideout3-grunt1',
+      x: 12,
+      y: 8,
+      facing: 'left',
+      sprite: 'thief',
+      name: 'くろたけだんの したっぱ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'hideout3-grunt1',
+    },
+    {
+      id: 'hideout3-grunt2',
+      x: 2,
+      y: 6,
+      facing: 'right',
+      sprite: 'thief',
+      name: 'くろたけだんの したっぱ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'hideout3-grunt2',
+    },
+    {
+      id: 'kuromaru2',
+      x: 3,
+      y: 2,
+      facing: 'down',
+      sprite: 'boss',
+      name: 'くろたけだん ボス クロマル',
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
+      hideIf: 'beatKuromaru2',
+    },
+  ],
+  signs: [],
+};
+
+/** たけのみやこジム：いわおし と こおりの さいごの めいろ */
+const gym8: GameMap = {
+  id: 'gym8',
+  name: 'たけのみやこジム',
+  rows: [
+    'ZZZZZZZZZZZZZ',
+    'ZXXXXXXXXXXXZ',
+    'ZXXXXXXXXXXXZ',
+    'Z!!!!!:!!!!!Z',
+    'Z!/!///!//!!Z',
+    'Z!////!////!Z',
+    'Z!/////!!//!Z',
+    'Z!//!//////!Z',
+    'Z!//!//!///!Z',
+    'Z!////////!!Z',
+    'Z!///!/////!Z',
+    'Z!!!!!:!!!!!Z',
+    'ZXXZZXXXXXXXZ',
+    'ZZXXZXZXXXXXZ',
+    'ZXXXXXXXXXXXZ',
+    'ZZZXZZXXXXXXZ',
+    'ZZXXZXXXZXXZZ',
+    'ZZXXXXXXXXXXZ',
+    'ZZZZZZmZZZZZZ',
+  ],
+  warps: [{ x: 6, y: 18, to: 'town8', tx: 11, ty: 4, facing: 'down' }],
+  boulders: [{ x: 7, y: 15 }, { x: 6, y: 16 }, { x: 7, y: 14 }],
+  npcs: [
+    {
+      id: 'gym8-leader',
+      x: 6,
+      y: 1,
+      facing: 'down',
+      sprite: 'leader',
+      name: 'ジムリーダー あらたけ',
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
+    },
+    {
+      id: 'gym8-trainer1',
+      x: 1,
+      y: 2,
+      facing: 'right',
+      sprite: 'gymtrainer',
+      name: 'ジムトレーナー タケル',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'gym8-trainer1',
+    },
+    {
+      id: 'gym8-trainer2',
+      x: 11,
+      y: 2,
+      facing: 'left',
+      sprite: 'gymtrainer',
+      name: 'ジムトレーナー カグヤ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'gym8-trainer2',
+    },
+  ],
+  signs: [],
+};
+
+/** たけりょう村の ひがしの おく：でんせつの ちくりん */
+const grove: GameMap = {
+  id: 'grove',
+  name: 'でんせつの ちくりん',
+  rows: [
+    'TTTTTTTTTTTTTTTTTTTT',
+    'TTTTTTT******TTTTTTT',
+    'TTTTTT*......*TTTTTT',
+    'TTTTTTT*....*TTTTTTT',
+    'TTTTTTTTT==TTTTTTTTT',
+    'T,,,,,TTT==T,,,,,,,T',
+    'T,TTT,,,,,,,,TTTT,,T',
+    'T,T,,,,TTTTT,,,,T,,T',
+    'T,T,TTTT,,,TTT,,T,TT',
+    'T,,,T,,,,T,,,T,,,,,T',
+    'TTT,T,TTTT,T,TTTTT,T',
+    'T,,,,,T,,,,T,,,,,,,T',
+    'T,TTTTT,TTTTTTT,TTTT',
+    'T,,,,,,,,=,,,,,,,,,T',
+    'TTTTTTTTT=TTTTTTTTTT',
+    'TTTTTTTTT=TTTTTTTTTT',
+  ],
+  warps: [{ x: 9, y: 15, to: 'town1', tx: 20, ty: 7, facing: 'left' }],
+  npcs: [
+    {
+      id: 'takeking',
+      x: 9,
+      y: 2,
+      facing: 'down',
+      sprite: 'takemon-takeking',
+      name: 'たけキング',
+      lines: ['ゴゴゴゴゴ……！！'],
+      symbol: { species: 'takeking', level: 70, flag: 'metTakeKing', ending: true },
+    },
+  ],
+  signs: [],
+};
+
 export const MAPS: Record<MapId, GameMap> = {
   town1,
   home,
@@ -2095,6 +2409,13 @@ export const MAPS: Record<MapId, GameMap> = {
   center8: makeCenter('center8', 'town7', 4, 8),
   shop7: makeShop('shop7', 'town7', 16, 8),
   gym7,
+  route7,
+  town8,
+  center9: makeCenter('center9', 'town8', 4, 8),
+  shop8: makeShop('shop8', 'town8', 19, 8),
+  hideout3,
+  gym8,
+  grove,
   islet,
 };
 

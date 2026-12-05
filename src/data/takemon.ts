@@ -94,7 +94,7 @@ const list: SpeciesDef[] = [
   },
   {
     id: 'takeking', no: 10, name: 'たけキング', type: 'normal',
-    base: { hp: 100, atk: 100, def: 90, spd: 80 }, catchRate: 10, baseExp: 260,
+    base: { hp: 100, atk: 100, def: 90, spd: 80 }, catchRate: 30, baseExp: 260,
     learnset: [
       { level: 1, move: 'tackle' }, { level: 1, move: 'harden' }, { level: 10, move: 'takenoko-attack' }, { level: 18, move: 'bamboo-sweep' },
       { level: 40, move: 'bamboo-storm' }, { level: 50, move: 'landslide' }, { level: 58, move: 'king-bamboo' },

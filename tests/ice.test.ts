@@ -90,3 +90,13 @@ describe('ゆきみジム：こおりの へや', () => {
     expect(noTrap(g, ['5,13', '5,2', '5,14'])).toEqual([]);
   });
 });
+
+describe('たけのみやこジム：こおりの へや', () => {
+  const g = graph('gym8', { x: 6, y: 11 });
+  it('すべって リーダーの へやへ いける', () => {
+    expect(g.seen.has('6,3')).toBe(true);
+  });
+  it('とじこめられない', () => {
+    expect(noTrap(g, ['6,11', '6,3', '6,18'])).toEqual([]);
+  });
+});

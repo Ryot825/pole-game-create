@@ -1,5 +1,5 @@
 import { SPECIES } from '../data/takemon';
-import { gameState, PLAYER_NAME } from '../state/gameState';
+import { gameState, GYM_BADGES, PLAYER_NAME } from '../state/gameState';
 import { ask, say } from '../ui/dialog';
 import { ITEMS } from '../data/items';
 import { sfx } from '../audio/sound';
@@ -13,8 +13,8 @@ export interface EventContext {
   chooseStarter(): Promise<string>;
   /** トレーナー（trainers.ts の ID）と戦い、結果を返す */
   battleTrainer(id: string): Promise<'win' | 'lose' | 'run' | 'caught'>;
-  /** エンディングへ */
-  ending(): Promise<void>;
+  /** エンディングへ（2 なら だい 2 しょうの エンディング） */
+  ending(chapter?: number): Promise<void>;
   /** その NPC を マップから けす（にげた どろぼう など） */
   hideNpc(id: string): void;
   /** NPC を あるかせる */
@@ -62,6 +62,7 @@ export const SHOP_STOCK: Record<string, string[]> = {
   shop5: ['takeball', 'good-ball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
   shop6: ['good-ball', 'super-ball', 'super-potion', 'hyper-potion', 'spray-100', 'spray-150'],
   shop7: ['good-ball', 'super-ball', 'super-potion', 'hyper-potion', 'spray-100', 'spray-150'],
+  shop8: ['good-ball', 'super-ball', 'super-potion', 'hyper-potion', 'spray-100', 'spray-150'],
 };
 
 export const SHOP_COUNTS = [1, 5, 10];
@@ -136,6 +137,84 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
   'center2-nurse': (_ctx, speaker) => nurse('center2', speaker),
   'center7-nurse': (_ctx, speaker) => nurse('center7', speaker),
   'center8-nurse': (_ctx, speaker) => nurse('center8', speaker),
+  'center9-nurse': (_ctx, speaker) => nurse('center9', speaker),
+  'shop8-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop8, speaker),
+
+  async kuromaru2(ctx, speaker) {
+    await say(
+      [
+        'また おまえか……！\nしおさいの アジトでも\nおれさまの じゃまを した ガキ！',
+        'おれさまは ろうやで かんがえた。\nタケモンを ぬすむ だけじゃ\nたりない……',
+        'ちくりんの おう たけキングを\nてに いれれば この ちほうは\nぜんぶ おれさまの ものだ！',
+        'たけのこの いしは そろった。\nあとは おまえを たおすだけだ！',
+      ],
+      speaker,
+    );
+    if ((await ctx.battleTrainer('kuromaru2')) !== 'win') return;
+    await say(
+      [
+        'くそっ……！ また まけた……',
+        '……ふん。たけキングは\nじぶんが みとめた ものにしか\nしたがわない と いう。',
+        'おれさまでは だめだった\nと いう ことか……',
+        'くろたけだんは かいさんだ！\nもう にどと わるさは しねえよ！',
+      ],
+      speaker,
+    );
+    gameState.set('beatKuromaru2');
+    ctx.hideNpc('kuromaru2');
+    ctx.save();
+    await say(['（クロマルは たけのこの いしを\nおいて さって いった……）']);
+    await say(['よく やった、わかき トレーナーよ！', 'わしは たけのみやこジムの\nリーダー あらたけ。\nとしおの ししょうじゃ。', 'くろたけだんを たおした おぬしの\nちから……ジムで たしかめさせて\nもらおう。まって おるぞ！'], 'ジムリーダー あらたけ');
+  },
+
+  async 'gym8-leader'(ctx, speaker) {
+    if (!gameState.has('beatGym8Leader')) {
+      const ready = await ask(
+        [
+          `よくぞ めいろを ぬけた、\n${PLAYER_NAME}。`,
+          'わしは たけのみやこジムの リーダー\nあらたけ。',
+          'この ちほう さいごの あかし\nおうじゃバッジは わしに かった\nものにしか わたさん。',
+          'わしの あいぼうも としぶー……\nとしおに おしえたのは わしじゃ。',
+          'じゅんびは いいか？',
+        ],
+        ['はい', 'いいえ'],
+        speaker,
+      );
+      if (ready !== 0) {
+        await say(['まんたんに して また こい。\nわしは にげも かくれも せん。'], speaker);
+        return;
+      }
+      await say(['いざ しょうぶ！\nおうじゃの ちから みせて やろう！'], speaker);
+      if ((await ctx.battleTrainer('gym8-leader')) !== 'win') return;
+      gameState.giveBadge('おうじゃバッジ');
+      ctx.save();
+      await say(['……みごと。\nわしの としぶーが まけるとは。', 'これが わしに かった あかし……\nおうじゃバッジじゃ！'], speaker);
+      await say([`${PLAYER_NAME}は\nおうじゃバッジを もらった！`]);
+      await say(['これで バッジは 8 つ。', 'たけりょう村の ひがしの\nふるい いしばんに バッジを はめれば\nでんせつの ちくりんへの もんが ひらく。', 'たけキングに あい、\nちくりんを すくって やって くれ！'], speaker);
+      return;
+    }
+    await say(['たけりょう村の ひがしの いしばんじゃ。\nたけキングが まって おるぞ。'], speaker);
+  },
+
+  async 'grove-panel'(ctx) {
+    if (gameState.has('openedGrove')) {
+      await say(['いしばんの くぼみに 8 つの バッジが\nかがやいて いる。']);
+      return;
+    }
+    const all = GYM_BADGES.map((g) => g.badge);
+    const have = all.filter((b) => gameState.badges.includes(b));
+    await say(['ふるい いしばんだ。\nバッジを はめる くぼみが\n8 つ ある。', 'もじが きざまれて いる……', '「8 つの あかしを しめす もの\nちくりんの おうに まみえん」']);
+    if (have.length < all.length) {
+      await say([`（いま もって いる バッジは\n${have.length} こ……）`, '（バッジを 8 つ あつめてから\nまた こよう。）']);
+      return;
+    }
+    await say(['（8 つの バッジを\nくぼみに はめた……）']);
+    gameState.set('openedGrove');
+    ctx.refreshTiles();
+    ctx.save();
+    sfx('evolve');
+    await say(['ゴゴゴゴゴ……！', 'ふるい もんが ひらいた！\nちくりんの おくから\nふしぎな ちからを かんじる……']);
+  },
   'shop7-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop7, speaker),
 
   async 'gym7-leader'(ctx, speaker) {

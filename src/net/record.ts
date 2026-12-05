@@ -22,6 +22,8 @@ export interface TrainerRecord {
   place: string;
   /** としおに かって ゲームクリア したか */
   cleared: boolean;
+  /** たけキングに あって だい 2 しょうを クリア したか */
+  legend: boolean;
 }
 
 const PARTY_MAX = 6;
@@ -39,6 +41,7 @@ export function buildRecord(gs: GameState, place: string): TrainerRecord {
     kinds: new Set(all.map((t) => t.species)).size,
     place,
     cleared: gs.has('beatGym4Leader'),
+    legend: gs.has('metTakeKing'),
   };
 }
 
@@ -73,6 +76,7 @@ export function sanitizeRecord(v: unknown): TrainerRecord | null {
     kinds,
     place: typeof r.place === 'string' ? r.place.slice(0, 20) : '？？？',
     cleared: r.cleared === true,
+    legend: r.legend === true,
   };
 }
 

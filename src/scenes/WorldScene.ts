@@ -72,6 +72,13 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   center8: 'center',
   shop7: 'town4',
   gym7: 'route2',
+  route7: 'route',
+  town8: 'town3',
+  center9: 'center',
+  shop8: 'town3',
+  hideout3: 'hideout',
+  gym8: 'castle',
+  grove: 'cave',
   islet: 'cave',
 };
 const HAS = (f: StoryFlag) => gameState.has(f);
@@ -422,12 +429,21 @@ export class WorldScene extends Phaser.Scene {
     );
     // なきごえは マップに かいた セリフ（キングりょう：ビリリッ、コタロー：ピュルル、RTドラゴン：グルルル）
     await say([n.def.lines[0] ?? '……！！', `${name}が おそいかかって きた！`]);
-    const result = await this.battle([createTakemon(species, sym.level)], 'wild', undefined, 'trainer');
+    const result = await this.battle([createTakemon(species, sym.level)], 'wild', undefined, sym.ending ? 'lastbattle' : 'trainer');
     if (result === 'win' || result === 'caught') {
       gameState.set(sym.flag);
       n.sprite.destroy();
       this.npcs = this.npcs.filter((o) => o !== n);
       this.autoSave();
+      if (sym.ending) {
+        // たけキング：でんせつの おわり（エンディング 2）
+        await say(
+          result === 'caught'
+            ? [`${name}が なかまに なった！`, 'ちくりんに やさしい かぜが ふいた……', 'かれかけた たけが\nいっせいに みどりを とりもどして いく！']
+            : [`${name}は しずかに めを とじた……`, 'ちくりんに やさしい かぜが ふいた……', 'かれかけた たけが\nいっせいに みどりを とりもどして いく！'],
+        );
+        await this.eventContext().ending(2);
+      }
     }
   }
 
@@ -608,12 +624,12 @@ export class WorldScene extends Phaser.Scene {
         this.refreshTiles();
         this.cameras.main.shake(500, 0.006);
       },
-      ending: () =>
+      ending: (chapter?: number) =>
         new Promise((resolve) => {
           this.warping = true;
           this.cameras.main.fadeOut(800, 255, 255, 255);
           this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
-            this.scene.start('EndingScene');
+            this.scene.start('EndingScene', { chapter: chapter ?? 1 });
             resolve();
           });
         }),

@@ -56,12 +56,61 @@ const CREDITS = [
 ];
 
 /** 5 つめの バッジ（いかずちバッジ）を もらったあとの エンディング */
+/** だい 2 しょう（たけキング）の スタッフロール */
+const CREDITS2 = [
+  'タケモン だい 2 しょう',
+  'ちくりんの おう',
+  '',
+  `${PLAYER_NAME}は くろたけだんを たおし`,
+  'でんせつの ちくりんで',
+  'たけキングに みとめられた。',
+  '',
+  'かれかけた ちくりんは みどりを とりもどし',
+  'たけりょう村に また',
+  'やさしい かぜが ふきはじめた。',
+  '',
+  '8 つの バッジを あつめた',
+  `${PLAYER_NAME}と タケモンたちの たびは`,
+  'でんせつに なった。',
+  '',
+  '',
+  '― あたらしく とうじょう した タケモン ―',
+  'ごろいし  ごろいわ  いわたけ',
+  'ゆきたけ  つららたけ  こおりもん',
+  'くろたけ',
+  'たけキング',
+  '',
+  '― ジムリーダー ―',
+  'あらいわ（ごつごつジム）',
+  'あらゆき（ゆきみジム）',
+  'あらたけ（たけのみやこジム）',
+  '',
+  '― くろたけだん ―',
+  'ボス クロマル',
+  'かんぶ フブキ と したっぱたち',
+  '',
+  '',
+  'ほんとうの おわり',
+  '',
+  'プレイしてくれて ありがとう！',
+];
+
+export interface EndingSceneData {
+  /** 2 なら だい 2 しょうの エンディング */
+  chapter?: number;
+}
+
 export class EndingScene extends Phaser.Scene {
+  private chapter = 1;
   private canLeave = false;
   private leaving = false;
 
   constructor() {
     super('EndingScene');
+  }
+
+  init(data: EndingSceneData): void {
+    this.chapter = data?.chapter === 2 ? 2 : 1;
   }
 
   create(): void {
@@ -82,7 +131,7 @@ export class EndingScene extends Phaser.Scene {
     }
 
     this.add
-      .text(width / 2, 70, 'おめでとう！', {
+      .text(width / 2, 70, this.chapter === 2 ? 'でんせつ たっせい！' : 'おめでとう！', {
         fontFamily: FONT_FAMILY,
         fontSize: '64px',
         fontStyle: 'bold',
@@ -94,7 +143,7 @@ export class EndingScene extends Phaser.Scene {
       .setResolution(2);
 
     this.add
-      .text(width / 2, 138, gameState.badges.map((b, i) => `${i === 3 ? '\n' : ''}★${b}`).join('  '), { fontFamily: FONT_FAMILY, fontSize: gameState.badges.length > 2 ? '21px' : '26px', align: 'center', color: '#ffe066' })
+      .text(width / 2, 138, badgeText(gameState.badges), { fontFamily: FONT_FAMILY, fontSize: gameState.badges.length > 2 ? '21px' : '26px', align: 'center', color: '#ffe066' })
       .setOrigin(0.5)
       .setResolution(2);
 
@@ -116,7 +165,7 @@ export class EndingScene extends Phaser.Scene {
     // 下から流れるスタッフロール
     const top = 450;
     const credits = this.add
-      .text(width / 2, viewH, CREDITS.join('\n'), {
+      .text(width / 2, viewH, (this.chapter === 2 ? CREDITS2 : CREDITS).join('\n'), {
         fontFamily: FONT_FAMILY,
         fontSize: '30px',
         color: '#ffffff',
@@ -164,4 +213,14 @@ export class EndingScene extends Phaser.Scene {
       this.scene.start('TitleScene');
     });
   }
+}
+
+/** バッジの ならび（5 こまでは 3 こずつ、それより おおいと みじかい なまえで 4 こずつ） */
+export function badgeText(badges: string[]): string {
+  const many = badges.length > 5;
+  const per = many ? 4 : 3;
+  const names = badges.map((b) => `★${many ? b.replace(/バッジ$/, '') : b}`);
+  const lines: string[] = [];
+  for (let i = 0; i < names.length; i += per) lines.push(names.slice(i, i + per).join('  '));
+  return lines.join('\n');
 }
