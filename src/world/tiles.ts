@@ -119,14 +119,13 @@ export const TILES: Record<string, TileDef> = {
   '"': { texture: 'tile-bamboo-hidden', blocking: false },
   // タケモンリーグ タワーの かいだん（してんのうの へやへ）
   '[': { texture: 'tile-stairs', blocking: false },
-  // じょおうの へや：こおりの うえの クリスタル（1 ド・2 レ・3 ミ・4 ソ・5 ラ）と いしばん
+  // じょおうの へや：おとの でる いし（1 ド・2 レ・3 ミ・4 ソ・5 ラ）
   '1': { texture: 'tile-crystal-1', blocking: true },
   '2': { texture: 'tile-crystal-2', blocking: true },
   '3': { texture: 'tile-crystal-3', blocking: true },
   '4': { texture: 'tile-crystal-4', blocking: true },
   '5': { texture: 'tile-crystal-5', blocking: true },
-  '0': { texture: 'tile-tablet', blocking: true },
-  // リーグタワーの オルゴール
+  // チャンピオンタウンの いえの オルゴール
   '7': { texture: 'tile-musicbox', blocking: true },
 };
 

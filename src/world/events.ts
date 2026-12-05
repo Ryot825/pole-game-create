@@ -119,10 +119,10 @@ export const CRYSTAL_NOTES: Record<number, { name: string; pitch: string }> = {
   4: { name: 'ソ', pitch: 'G5' },
   5: { name: 'ラ', pitch: 'A5' },
 };
-/** リーグタワーの オルゴールが ならす じょおうの うた */
+/** チャンピオンタウンの いえの オルゴールが ならす じょおうの うた */
 export const QUEEN_SONG = [4, 3, 5, 4, 2, 1];
-/** じょおうの へやでは さかさまに かなでる */
-export const QUEEN_ORDER = [...QUEEN_SONG].reverse();
+/** じょおうの へやでは うたの とおりに いしを ならす */
+export const QUEEN_ORDER = [...QUEEN_SONG];
 let queenStep = 0;
 export function resetQueenSong(): void {
   queenStep = 0;
@@ -140,20 +140,20 @@ async function queenCrystal(ctx: EventContext, n: number): Promise<void> {
     queenStep = 0;
     await say(
       wasPlaying
-        ? [`${note.name}の おとが ひびいた……`, 'ひびきが こおりの なかに\nすいこまれて きえた……', '（うたが とぎれて しまった。\nはじめから かなでなおそう）']
-        : [`クリスタルを たたくと\n${note.name}の おとが ひびいた……`],
+        ? [`${note.name}の おとが ひびいた……`, 'ひびきが どうくつの おくへ\nきえて いった……', '（うたが とぎれて しまった。\nはじめから かなでなおそう）']
+        : [`いしを たたくと\n${note.name}の おとが ひびいた……`],
     );
     return;
   }
   queenStep++;
   if (queenStep < QUEEN_ORDER.length) {
-    await say([`${note.name}の おとが ひびいた……`, 'クリスタルが かすかに ひかって いる。']);
+    await say([`${note.name}の おとが ひびいた……`, 'いしが かすかに ひかって いる。']);
     return;
   }
   queenStep = 0;
   await say([`${note.name}の おとが ひびいた……`]);
   playNotes(QUEEN_SONG.map((i) => CRYSTAL_NOTES[i].pitch), 0.45);
-  await say(['5 つの クリスタルが\nいっせいに かがやきだした！', 'どこからか うたごえが\nきこえて くる……']);
+  await say(['5 つの いしが\nいっせいに かがやきだした！', 'どこからか うたごえが\nきこえて くる……']);
   gameState.set('queenAwake');
   ctx.showNpc('queenhito');
   sfx('evolve');
@@ -310,24 +310,11 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       speaker,
     );
   },
-  async 'tower-musicbox'() {
+  async 'house-musicbox'() {
     await say(['ふるい オルゴールが おいて ある。']);
     if ((await ask(['ねじを まいて みますか？'], ['はい', 'いいえ'])) !== 0) return;
     playNotes(QUEEN_SONG.map((i) => CRYSTAL_NOTES[i].pitch), 0.45);
-    await say([`♪ ${QUEEN_SONG.map((i) => CRYSTAL_NOTES[i].name).join(' ')}`, 'ふしぎな メロディが ながれた……']);
-    await say([
-      'ふたの うらに もじが ほって ある……',
-      '「じょおうの うた」',
-      '「チャンピオンロードの\nかべの なかの みち。\nみぎから ふたつめで きたを むけ」',
-    ]);
-  },
-  async 'queen-tablet'() {
-    await say([
-      'ふるい いしばんに もじが きざまれて いる……',
-      '「じょおうは ねむる。\nその うたが きこえる まで。」',
-      '「されど うたは ときを さかのぼる。\nおわりの おとから はじめの おとへ。」',
-      '「まちがえし ものの うたは\nこおりに きえる。」',
-    ]);
+    await say([`♪ ${QUEEN_SONG.map((i) => CRYSTAL_NOTES[i].name).join(' ')}`, '「じょおうの うた」と\nかかれて いる……']);
   },
   'queen-crystal-1': (ctx) => queenCrystal(ctx, 1),
   'queen-crystal-2': (ctx) => queenCrystal(ctx, 2),
