@@ -37,7 +37,7 @@ export function expForLevel(level: number): number {
 
 /** そのレベルまでに覚える技のうち、新しいもの 4 つ */
 export function movesAtLevel(speciesId: string, level: number): MoveSlot[] {
-  const learned = SPECIES[speciesId].learnset.filter((l) => l.level <= level).map((l) => l.move);
+  const learned = SPECIES[speciesId].learnset.filter((l) => l.level <= level && !l.onlyLevelUp).map((l) => l.move);
   return [...new Set(learned)].slice(-4).map((id) => ({ id, pp: MOVES[id].pp }));
 }
 

@@ -4,6 +4,7 @@ import { MOVES } from '../src/data/moves';
 import { typeEffectiveness } from '../src/data/types';
 import { calcStats, createTakemon, expForLevel, movesAtLevel } from '../src/state/takemon';
 import { GameState, PARTY_MAX } from '../src/state/gameState';
+import { addExp } from '../src/state/growth';
 
 describe('タケモンのデータ', () => {
   it('全部で 45 体、図鑑番号は 1〜45', () => {
@@ -75,5 +76,33 @@ describe('タケモンの絵', () => {
   it('45 体すべてに絵がある', async () => {
     const { SPRITES } = await import('../src/gfx/pixelArt');
     for (const s of SPECIES_LIST) expect(SPRITES[`takemon-${s.id}`], s.name).toBeDefined();
+  });
+});
+
+describe('だい 2 しょう・だい 3 しょうで おぼえる わざ', () => {
+  const extra = (id: string) => SPECIES[id].learnset.filter((l) => l.onlyLevelUp);
+  it('どの タケモンも だい 2 しょう（Lv46〜54）と だい 3 しょう（Lv72〜80）で 1 つずつ おぼえる', () => {
+    for (const s of SPECIES_LIST) {
+      const e = extra(s.id);
+      expect(e, s.id).toHaveLength(2);
+      expect(e[0].level).toBeGreaterThanOrEqual(46);
+      expect(e[0].level).toBeLessThanOrEqual(54);
+      expect(e[1].level).toBeGreaterThanOrEqual(72);
+      expect(e[1].level).toBeLessThanOrEqual(80);
+      for (const l of e) {
+        expect(MOVES[l.move], l.move).toBeDefined();
+        expect(MOVES[l.move].type).toBe(s.type);
+      }
+      expect(MOVES[e[1].move].power).toBeGreaterThan(MOVES[e[0].move].power);
+    }
+  });
+  it('レベルアップで おぼえる（トレーナーや やせいの わざは かわらない）', () => {
+    const mon = createTakemon('kaenryou', 40);
+    const e = extra('kaenryou');
+    expect(movesAtLevel('kaenryou', 90).map((m) => m.id)).not.toContain(e[0].move);
+    mon.level = e[0].level - 1;
+    mon.exp = expForLevel(mon.level);
+    const ups = addExp(mon, expForLevel(e[0].level) - mon.exp);
+    expect(ups.at(-1)!.newMoves).toContain(e[0].move);
   });
 });

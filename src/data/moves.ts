@@ -63,6 +63,21 @@ const list: MoveDef[] = [
   { id: 'emperor-thunder', name: 'こうていの いかずち', type: 'electric', power: 95, accuracy: 90, pp: 8, description: 'こうていの りゅうが そらから いかずちを おとす。' },
   // でんせつ
   { id: 'king-bamboo', name: 'おうじゃのたけ', type: 'normal', power: 110, accuracy: 90, pp: 5, description: 'ちくりんの おうが いっぽんの たけで だいちを ゆらす。' },
+  // だい 2 しょう・だい 3 しょうで おぼえる わざ
+  { id: 'mega-tackle', name: 'メガタックル', type: 'normal', power: 80, accuracy: 95, pp: 15, description: 'ぜんしんの ちからを こめて おもいきり ぶつかる。' },
+  { id: 'take-ougi', name: 'たけのおうぎ', type: 'normal', power: 110, accuracy: 85, pp: 5, description: 'たけの ひでんの わざ。すべての ちからを いちげきに こめる。' },
+  { id: 'bamboo-whip', name: 'たけムチ', type: 'grass', power: 80, accuracy: 100, pp: 15, description: 'しなる たけを ムチの ように ふるって たたく。' },
+  { id: 'grove-wrath', name: 'ちくりんのいかり', type: 'grass', power: 110, accuracy: 85, pp: 5, description: 'ちくりんの たけが いっせいに あいてへ おそいかかる。' },
+  { id: 'whirl-water', name: 'うずまきみず', type: 'water', power: 80, accuracy: 100, pp: 15, description: 'うずを まいた みずを いきおいよく ぶつける。' },
+  { id: 'great-wave', name: 'おおつなみ', type: 'water', power: 110, accuracy: 85, pp: 5, description: 'ないしょの おおなみで あいてを のみこむ。' },
+  { id: 'burning-bamboo', name: 'もえるたけ', type: 'fire', power: 80, accuracy: 100, pp: 15, description: 'ほのおを まとった たけで なぐりつける。' },
+  { id: 'blast-flame', name: 'ばくえんだん', type: 'fire', power: 110, accuracy: 85, pp: 5, description: 'おおきな ほのおの たまを ばくはつさせる。' },
+  { id: 'bolt-kick', name: 'いなずまキック', type: 'electric', power: 80, accuracy: 100, pp: 15, description: 'でんきを まとった あしで けりつける。' },
+  { id: 'thunder-drop', name: 'かみなりおとし', type: 'electric', power: 110, accuracy: 85, pp: 5, description: 'そらから おおきな かみなりを おとす。' },
+  { id: 'rock-smash-b', name: 'いわくだき', type: 'rock', power: 80, accuracy: 100, pp: 15, description: 'かたい いわを くだく いきおいで ぶつかる。' },
+  { id: 'mountain-fall', name: 'やまくずし', type: 'rock', power: 110, accuracy: 85, pp: 5, description: 'やまが くずれる ほどの いわを たたきつける。' },
+  { id: 'frost-punch', name: 'ひょうけつパンチ', type: 'ice', power: 80, accuracy: 100, pp: 15, description: 'こおりついた こぶしで なぐりつける。' },
+  { id: 'blizzard-crash', name: 'ブリザードクラッシュ', type: 'ice', power: 110, accuracy: 85, pp: 5, description: 'ふぶきを まとって からだごと ぶつかる。' },
 ];
 
 export const MOVES: Record<string, MoveDef> = Object.fromEntries(list.map((m) => [m.id, m]));
