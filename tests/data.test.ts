@@ -93,7 +93,8 @@ describe('だい 2 しょう・だい 3 しょうで おぼえる わざ', () =>
         expect(MOVES[l.move], l.move).toBeDefined();
         expect(MOVES[l.move].type).toBe(s.type);
       }
-      expect(MOVES[e[1].move].power).toBeGreaterThan(MOVES[e[0].move].power);
+      expect(MOVES[e[0].move]).toMatchObject({ power: 85, accuracy: 100 });
+      expect(MOVES[e[1].move]).toMatchObject({ power: 100, accuracy: 90 });
     }
   });
   it('レベルアップで おぼえる（トレーナーや やせいの わざは かわらない）', () => {
