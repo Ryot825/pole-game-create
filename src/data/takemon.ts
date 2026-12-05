@@ -120,7 +120,7 @@ const list: SpeciesDef[] = [
     description: 'かみなりを まとう タケモン。\nあらしの よるに すがたを あらわす。',
   },
   {
-    id: 'takeking', no: 41, category: 'legend', name: 'たけキング', type: 'normal',
+    id: 'takeking', no: 40, category: 'legend', name: 'たけキング', type: 'normal',
     base: { hp: 100, atk: 100, def: 90, spd: 80 }, catchRate: 30, baseExp: 260,
     learnset: [
       { level: 1, move: 'tackle' }, { level: 1, move: 'harden' }, { level: 10, move: 'takenoko-attack' }, { level: 18, move: 'bamboo-sweep' },
@@ -304,7 +304,7 @@ const list: SpeciesDef[] = [
     description: 'りつきーこんぐが さいごに しんかした すがた。\nみずいろの マフラーを なびかせ\nなみの うえを はしって たすけに いく。',
   },
   {
-    id: 'queenhito', no: 39, category: 'sub', name: 'クイーンひと', type: 'normal',
+    id: 'queenhito', no: 38, category: 'sub', name: 'クイーンひと', type: 'normal',
     base: { hp: 76, atk: 80, def: 74, spd: 90 }, catchRate: 15, baseExp: 240,
     learnset: [
       { level: 1, move: 'tackle' }, { level: 1, move: 'quick-attack' }, { level: 20, move: 'takenoko-attack' },
@@ -386,7 +386,7 @@ const list: SpeciesDef[] = [
     description: 'くろく そまった たけのこの タケモン。\nくろたけだんが そだてて いる。',
   },
   {
-    id: 'takequeen', no: 38, category: 'sub', name: 'たけクイーン', type: 'ice',
+    id: 'takequeen', no: 41, category: 'legend', name: 'たけクイーン', type: 'ice',
     base: { hp: 88, atk: 92, def: 84, spd: 92 }, catchRate: 20, baseExp: 280,
     learnset: [
       { level: 1, move: 'ice-pebble' }, { level: 1, move: 'quick-attack' }, { level: 30, move: 'icicle-spear' },
@@ -457,7 +457,7 @@ const list: SpeciesDef[] = [
     description: 'かみなりぐもの タケモン。\nごろごろ なると ちかくに いる あいずだ。',
   },
   {
-    id: 'baketake', no: 40, category: 'sub', name: 'ゴーストたけ', type: 'normal',
+    id: 'baketake', no: 39, category: 'sub', name: 'ゴーストたけ', type: 'normal',
     base: { hp: 86, atk: 90, def: 84, spd: 90 }, catchRate: 25, baseExp: 260,
     learnset: [
       { level: 1, move: 'quick-attack' }, { level: 1, move: 'takenoko-attack' }, { level: 40, move: 'bamboo-sweep' },
