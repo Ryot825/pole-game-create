@@ -1,6 +1,7 @@
 import { DexCategory, SPECIES, SPECIES_LIST, SpeciesDef } from '../data/takemon';
 import { ENCOUNTERS } from '../world/encounters';
 import { MAPS, MapId } from '../world/maps';
+import { TRAINERS, trainerTeam } from '../data/trainers';
 import type { GameState } from './gameState';
 
 /** その ぶんるいの タケモン（ばんごう じゅん） */
@@ -49,4 +50,22 @@ export function habitat(id: string): string[] {
   if (id === 'rikumon' || id === 'ritsumon') return ['はかせから もらう・しずんだ ふね'];
   if (SPECIES[id].category === 'rare') return ['トレーナーが つれて いる（いまは てに はいらない）'];
   return ['しんかで あらわれる'];
+}
+
+/**
+ * これまでの きろくから ずかんを うめる（ロードの たびに よぶ・ふやす だけ）
+ * - かった トレーナーの タケモン →「みた」（じゅんでんせつ・でんせつは meetInBattle の きまりで ？？？ の まま）
+ * - たおした シンボル →「みた」
+ * - つかまえた タケモンの しんかまえ →「みた」
+ */
+export function backfillDex(state: GameState): void {
+  for (const tr of Object.values(TRAINERS)) {
+    if (!state.has(tr.flag)) continue;
+    for (const slot of trainerTeam(tr, state.starterLine)) state.meetInBattle(slot.species);
+  }
+  for (const m of Object.values(MAPS)) for (const n of m.npcs) if (n.symbol && state.has(n.symbol.flag) && !n.symbol.otherStarter) state.markSeen(n.symbol.species);
+  for (const id of [...state.caught]) for (const pre of evolutionChain(id)) {
+    if (pre === id) break;
+    state.markSeen(pre);
+  }
 }

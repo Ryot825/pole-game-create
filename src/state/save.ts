@@ -4,6 +4,7 @@ import { SPECIES } from '../data/takemon';
 import { MOVES } from '../data/moves';
 import { ITEMS } from '../data/items';
 import { MAPS, MapId } from '../world/maps';
+import { backfillDex } from './dex';
 import { TILES } from '../world/tiles';
 import type { Direction } from '../input/direction';
 
@@ -134,7 +135,6 @@ export function fromSaveData(raw: unknown): { state: GameState; position: SavePo
   if (Array.isArray(d.seen)) for (const id of d.seen) if (typeof id === 'string' && id in SPECIES) s.markSeen(id);
   if (!Array.isArray(d.caught)) {
     for (const t of [...s.party, ...s.box]) s.markCaught(t.species);
-    for (const m of Object.values(MAPS)) for (const n of m.npcs) if (n.symbol && s.has(n.symbol.flag) && !n.symbol.otherStarter) s.markSeen(n.symbol.species);
   }
   if (Array.isArray(d.visited)) for (const id of d.visited) if (typeof id === 'string' && id in MAPS) s.visit(id as MapId);
   if (d.starter === 'rikumon' || d.starter === 'ritsumon') s.starter = d.starter;
@@ -145,6 +145,8 @@ export function fromSaveData(raw: unknown): { state: GameState; position: SavePo
   if (s.has('returnedUmitake')) s.set('gotBoat');
   // まえの バージョンで もう としおに かっていれば、しろの とびらは ひらいている
   if (s.has('beatGym4Leader')) s.set('openedCastle');
+  // これまでに かった トレーナー・たおした シンボル から ずかんの「みた」を うめる
+  backfillDex(s);
   return { state: s, position: safePosition(d.position) };
 }
 

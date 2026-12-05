@@ -71,6 +71,20 @@ describe('タケモンずかん', () => {
     expect(old.caught.has('takeking')).toBe(false);
   });
 
+  it('ロードすると これまでに かった トレーナー・しんかまえ も「みた」に なる（じゅんでんせつは ？？？ の まま）', () => {
+    gameState.receiveStarter('rikumon');
+    gameState.set('beatRouteTrainer1');
+    gameState.set('beatGym8Leader');
+    gameState.addTakemon(createTakemon('homuran', 30));
+    const d = JSON.parse(JSON.stringify(toSaveData(gameState, pos)));
+    d.seen = [];
+    const st = fromSaveData(d)!.state;
+    for (const id of ['koromon', 'shizukumo', 'goroiwa', 'inazumon', 'takitake', 'oohappane', 'toshibu', 'hinotake']) expect(st.seen.has(id), id).toBe(true);
+    expect(st.seen.has('queenhito')).toBe(false);
+    expect(st.seen.has('tsuraratake')).toBe(false); // りつもんの ひと むけの チーム
+    expect(st.caught.has('hinotake')).toBe(false);
+  });
+
   it('すんでいる ところ と しんか', () => {
     for (const s of SPECIES_LIST) {
       expect(habitat(s.id).length, s.id).toBeGreaterThan(0);
