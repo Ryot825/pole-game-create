@@ -51,6 +51,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   init(data: BattleSceneData): void {
+    this.leveledUp = new Set();
     this.data_ = data;
     this.menu = undefined;
   }
@@ -183,34 +184,37 @@ export class BattleScene extends Phaser.Scene {
     this.data_.onEnd(result);
   }
 
-  /** 相手を倒したときの経験値・レベルアップ・技おぼえ */
+  /** 相手を倒したときの経験値・レベルアップ・技おぼえ（いれかえる まえに たたかった タケモンにも わたす） */
   private async awardExp(): Promise<void> {
     const b = this.battle;
-    const mon = b.player.mon;
-    const name = SPECIES[mon.species].name;
     const amount = expReward(b.enemy.mon, b.kind);
-    await say([`${name}は ${amount}\nけいけんちを もらった！`]);
-    const ups = addExp(mon, amount);
-    if (ups.length === 0) {
-      await this.animateExp(expProgress(mon));
-      return;
+    for (const i of b.expTakers) {
+      const mon = b.party[i];
+      const active = i === b.playerIndex;
+      const name = SPECIES[mon.species].name;
+      await say([`${name}は ${amount}\nけいけんちを もらった！`]);
+      const ups = addExp(mon, amount);
+      if (ups.length) this.leveledUp.add(mon);
+      if (active && ups.length === 0) await this.animateExp(expProgress(mon));
+      for (const up of ups) {
+        if (active) {
+          await this.animateExp(1);
+          // ステータスの表示を新しいレベルに合わせる
+          b.player.stats = up.after;
+          this.refreshInfo('player', true);
+          this.drawExp(0);
+          this.cameras.main.flash(200, 255, 255, 200);
+        }
+        sfx('levelup');
+        const diff = (k: keyof typeof up.after) => up.after[k] - up.before[k];
+        await say([
+          `${name}の レベルが\n${up.level}に あがった！`,
+          `HP +${diff('hp')}　こうげき +${diff('atk')}\nぼうぎょ +${diff('def')}　すばやさ +${diff('spd')}`,
+        ]);
+        for (const moveId of up.newMoves) await this.learnMove(mon, moveId);
+      }
+      if (active && ups.length) await this.animateExp(expProgress(mon));
     }
-    for (const up of ups) {
-      await this.animateExp(1);
-      // ステータスの表示を新しいレベルに合わせる
-      b.player.stats = up.after;
-      this.refreshInfo('player', true);
-      this.drawExp(0);
-      this.cameras.main.flash(200, 255, 255, 200);
-      sfx('levelup');
-      const diff = (k: keyof typeof up.after) => up.after[k] - up.before[k];
-      await say([
-        `${name}の レベルが\n${up.level}に あがった！`,
-        `HP +${diff('hp')}　こうげき +${diff('atk')}\nぼうぎょ +${diff('def')}　すばやさ +${diff('spd')}`,
-      ]);
-      for (const moveId of up.newMoves) await this.learnMove(mon, moveId);
-    }
-    await this.animateExp(expProgress(mon));
   }
 
   private async learnMove(mon: TakemonInstance, moveId: string): Promise<void> {
@@ -243,11 +247,14 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  /** 進化できるタケモンを進化させる */
+  /** この バトルで レベルが あがった タケモン（しんかは レベルが あがった ときだけ） */
+  private leveledUp = new Set<TakemonInstance>();
+
+  /** レベルが あがって 進化できる ように なった タケモンを進化させる（つかまえた だけでは 進化しない） */
   private async evolveParty(): Promise<void> {
     for (const mon of gameState.party) {
       const to = pendingEvolution(mon);
-      if (!to || mon.hp <= 0) continue;
+      if (!to || mon.hp <= 0 || !this.leveledUp.has(mon)) continue;
       const from = SPECIES[mon.species].name;
       const s = this.sprites.player;
       const h = this.homes.player;
@@ -270,6 +277,8 @@ export class BattleScene extends Phaser.Scene {
       this.cameras.main.flash(400, 255, 255, 255);
       sfx('evolve');
       await say([`おめでとう！ ${from}は\n${SPECIES[to].name}に しんかした！`]);
+      // しんかした すがたで いまの レベルに おぼえる わざ
+      for (const e of SPECIES[to].learnset) if (e.level === mon.level) await this.learnMove(mon, e.move);
     }
   }
 

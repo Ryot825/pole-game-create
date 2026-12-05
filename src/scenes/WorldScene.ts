@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { controls } from '../input/Controls';
 import { DIR_VECTORS, Direction } from '../input/direction';
 import { PAD_AREA_HEIGHT, TILE_SIZE, WORLD_ZOOM } from '../config/layout';
-import { GameMap, MAPS, MapId, NpcDef, npcPresent, START_POSITION, tileAt } from '../world/maps';
+import { GameMap, MAPS, MapId, NpcDef, npcPresent, START_POSITION, symbolSpecies, tileAt } from '../world/maps';
 import { currentAt, effectiveChar, passable, tileTexture } from '../world/movement';
 import { isEncounterTile, TILES } from '../world/tiles';
 import { ask, dialog, say } from '../ui/dialog';
@@ -60,7 +60,7 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   center6: 'center',
   islandgym: 'route2',
   wreck: 'hideout',
-  islet: 'sea',
+  islet: 'cave',
 };
 const HAS = (f: StoryFlag) => gameState.has(f);
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
@@ -139,7 +139,8 @@ export class WorldScene extends Phaser.Scene {
       if (def.symbol) {
         // 姿の 見えている 野生の タケモン（倒すか つかまえると いなくなる）
         const [cx, cy] = center(def.x, def.y);
-        const sprite = this.add.sprite(cx, cy + TILE_SIZE / 2, def.sprite).setOrigin(0.5, 1).setScale(0.75);
+        const tex = def.symbol.otherStarter ? `takemon-${symbolSpecies(def.symbol, gameState.starterLine)}` : def.sprite;
+        const sprite = this.add.sprite(cx, cy + TILE_SIZE / 2, tex).setOrigin(0.5, 1).setScale(0.75);
         this.tweens.add({ targets: sprite, scaleY: 0.7, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
         this.npcs.push({ def, sprite, x: def.x, y: def.y });
         continue;
@@ -351,7 +352,8 @@ export class WorldScene extends Phaser.Scene {
   /** マップに いる 野生の タケモン（キングりょう・コタロー・RTドラゴン）を しらべた */
   private async symbolEncounter(n: Npc): Promise<void> {
     const sym = n.def.symbol!;
-    const name = SPECIES[sym.species].name;
+    const species = symbolSpecies(sym, gameState.starterLine);
+    const name = SPECIES[species].name;
     if (!gameState.canFight) {
       await say([`${name}が こちらを にらんで いる……！`, '（タケモンを もたずに\nちかづくのは あぶない！）']);
       return;
@@ -364,7 +366,7 @@ export class WorldScene extends Phaser.Scene {
     );
     // なきごえは マップに かいた セリフ（キングりょう：ビリリッ、コタロー：ピュルル、RTドラゴン：グルルル）
     await say([n.def.lines[0] ?? '……！！', `${name}が おそいかかって きた！`]);
-    const result = await this.battle([createTakemon(sym.species, sym.level)], 'wild', undefined, 'trainer');
+    const result = await this.battle([createTakemon(species, sym.level)], 'wild', undefined, 'trainer');
     if (result === 'win' || result === 'caught') {
       gameState.set(sym.flag);
       n.sprite.destroy();

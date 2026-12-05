@@ -69,7 +69,8 @@ export interface NpcDef {
   /** トレーナー（trainers.ts の ID）。目が合うと勝負になる */
   trainer?: string;
   /** マップに 姿が 見えている 野生の タケモン（しらべると 勝負） */
-  symbol?: { species: string; level: number; flag: StoryFlag };
+  /** otherStarter：さいしょに えらばなかった ほうの あいぼう（species は その ときの かわり） */
+  symbol?: { species: string; level: number; flag: StoryFlag; otherStarter?: boolean };
   /** この フラグが たって いる ときだけ いる */
   showIf?: StoryFlag;
   /** この フラグが たったら いなくなる */
@@ -77,6 +78,12 @@ export interface NpcDef {
 }
 
 /** いまの ストーリーで その NPC が マップに いるか */
+/** シンボルの タケモンの しゅるい（えらばなかった あいぼう なら あいぼうで かわる） */
+export function symbolSpecies(sym: NonNullable<NpcDef['symbol']>, starter: 'rikumon' | 'ritsumon' | undefined): string {
+  if (!sym.otherStarter) return sym.species;
+  return starter === 'ritsumon' ? 'rikumon' : starter === 'rikumon' ? 'ritsumon' : sym.species;
+}
+
 export function npcPresent(def: NpcDef, has: (f: StoryFlag) => boolean): boolean {
   if (def.symbol && has(def.symbol.flag)) return false;
   if (def.showIf && !has(def.showIf)) return false;
@@ -271,12 +278,14 @@ function makeCenter(id: MapId, town: MapId, doorX: number, doorY: number): GameM
       'wPffxxxffPw',
       'wfffffffffw',
       'wfcccccccfw',
-      'wfffffffffw',
+      'wffffffff@w',
       'wfffffffffw',
       'wfffffffffw',
       'wwwwwmwwwww',
     ],
     warps: [{ x: 5, y: 7, to: town, tx: doorX, ty: doorY + 1, facing: 'down' }],
+    // タケモンを あずける ボックス
+    inspects: [{ x: 9, y: 4, script: 'box-pc' }],
     npcs: [
       {
         id: `${id}-nurse`,
@@ -1337,7 +1346,7 @@ const sea: GameMap = {
     { x: 17, y: 25, to: 'sea', tx: 25, ty: 6, facing: 'right', spin: true },
     { x: 12, y: 30, to: 'sea', tx: 2, ty: 30, facing: 'right', spin: true },
     // しおが ひいた ときだけ あらわれる うず
-    { x: 16, y: 29, to: 'islet', tx: 6, ty: 9, facing: 'up', spin: true, when: 'lowTide' },
+    { x: 16, y: 29, to: 'islet', tx: 7, ty: 11, facing: 'up', spin: true, when: 'lowTide' },
   ],
   inspects: [{ x: 33, y: 22, script: 'sea-lighthouse' }],
   npcs: [
@@ -1502,6 +1511,17 @@ const wreck: GameMap = {
       lines: ['（trainers.ts のセリフを使う）'],
       trainer: 'wreck-trainer2',
     },
+    {
+      // ふねに まよいこんだ、さいしょに えらばなかった ほうの あいぼう
+      id: 'wreck-starter',
+      x: 13,
+      y: 11,
+      facing: 'left',
+      sprite: 'takemon-ritsumon',
+      name: 'まよいこんだ タケモン',
+      lines: ['キュイッ！'],
+      symbol: { species: 'ritsumon', level: 20, flag: 'metWreckStarter', otherStarter: true },
+    },
   ],
   signs: [],
   inspects: [
@@ -1515,36 +1535,37 @@ const wreck: GameMap = {
   ],
 };
 
-/** うずしおの さきに ある ひみつの しま。うみの ぬしが すんで いる */
+/** うずしおの さきに ある ひみつの かざんじま。ゴツゴツした いわやに うみの ぬしが すんで いる */
 const islet: GameMap = {
   id: 'islet',
-  name: 'うずのこじま',
-  boat: true,
+  name: 'かざんじま',
   rows: [
-    '~~~~~~~~~~~~~',
-    '~~~$$$$$$$~~~',
-    '~~$$$sss$$$~~',
-    '~$$$sssss$$$~',
-    '~$$sssssss$$~',
-    '~$$sssssss$$~',
-    '~$$$sssss$$$~',
-    '~~$$$$$$$$$~~',
-    '~~$$$$$$$$$~~',
-    '~~$z$$$$$$$~~',
-    '~~~$$$$$$$~~~',
-    '~~~~~~~~~~~~~',
+    '~~~~~~~~~~~~~~~',
+    '~~~~~#####~~~~~',
+    '~~~##&&&&&##~~~',
+    '~~##&&###&&##~~',
+    '~~#%%#####%%#~~',
+    '~##%%##%##%%##~',
+    '~#%%%##%##%%%#~',
+    '~#%#%%%%%%%#%#~',
+    '~#%%%%%#%%%%%#~',
+    '~##%#%%%%%#%##~',
+    '~~##%%%%%%%##~~',
+    '~~~##%%d%%##~~~',
+    '~~~~~~z~~~~~~~~',
+    '~~~~~~~~~~~~~~~',
   ],
-  warps: [{ x: 3, y: 9, to: 'sea', tx: 14, ty: 24, facing: 'down', spin: true }],
+  warps: [{ x: 6, y: 12, to: 'sea', tx: 14, ty: 24, facing: 'down', spin: true }],
   npcs: [
     {
-      id: 'uzuryu',
-      x: 6,
-      y: 4,
+      id: 'kaenryou',
+      x: 7,
+      y: 5,
       facing: 'down',
-      sprite: 'takemon-uzuryu',
-      name: 'うずしおりゅう',
-      lines: ['ギャオオオオン！'],
-      symbol: { species: 'uzuryu', level: 27, flag: 'metUzuryu' },
+      sprite: 'takemon-kaenryou',
+      name: 'かえんりょう',
+      lines: ['ゴアアアアッ！'],
+      symbol: { species: 'kaenryou', level: 28, flag: 'metUzuryu' },
     },
   ],
   signs: [],

@@ -169,3 +169,29 @@ describe('トレーナー戦', () => {
     expect(ev.some((e) => e.type === 'text' && e.text.includes('ひのこ'))).toBe(true);
   });
 });
+
+describe('いれかえた タケモンにも けいけんち', () => {
+  const opts = { kind: 'trainer' as const, playerName: 'x', bag: {}, rng: seq(0.5) };
+  it('だして いれかえた タケモンも もらえる（いまの タケモンが さいしょ）', () => {
+    const party = [createTakemon('rikumon', 10), createTakemon('koromon', 10), createTakemon('happane', 10)];
+    const b = new Battle(party, [createTakemon('koromon', 5), createTakemon('koromon', 5)], opts);
+    expect(b.expTakers).toEqual([0]);
+    b.turn({ type: 'switch', partyIndex: 1 });
+    expect(b.expTakers).toEqual([1, 0]);
+  });
+  it('たおれた タケモンは もらえない', () => {
+    const party = [createTakemon('rikumon', 10), createTakemon('koromon', 10)];
+    const b = new Battle(party, [createTakemon('koromon', 5)], opts);
+    b.turn({ type: 'switch', partyIndex: 1 });
+    party[0].hp = 0;
+    expect(b.expTakers).toEqual([1]);
+  });
+  it('つぎの あいてが でたら、いま でて いる タケモン だけから やりなおし', () => {
+    const party = [createTakemon('rikumon', 10), createTakemon('koromon', 10)];
+    const b = new Battle(party, [createTakemon('koromon', 5), createTakemon('koromon', 5)], opts);
+    b.turn({ type: 'switch', partyIndex: 1 });
+    b.enemies[0].hp = 0;
+    b.sendNextEnemy('x');
+    expect(b.expTakers).toEqual([1]);
+  });
+});

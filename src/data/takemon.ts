@@ -101,6 +101,7 @@ const list: SpeciesDef[] = [
   {
     id: 'rikutokong', no: 11, name: 'りくとーこんぐ', type: 'grass',
     base: { hp: 80, atk: 84, def: 82, spd: 52 }, catchRate: 45, baseExp: 142,
+    evolvesTo: { species: 'rikupanman', level: 30 },
     learnset: [
       { level: 1, move: 'tackle' }, { level: 1, move: 'leaf-cutter' }, { level: 1, move: 'harden' },
       { level: 14, move: 'bamboo-spear' }, { level: 19, move: 'takenoko-attack' }, { level: 24, move: 'bamboo-sweep' },
@@ -111,6 +112,7 @@ const list: SpeciesDef[] = [
   {
     id: 'ritsukikong', no: 12, name: 'りつきーこんぐ', type: 'water',
     base: { hp: 72, atk: 82, def: 66, spd: 88 }, catchRate: 45, baseExp: 142,
+    evolvesTo: { species: 'ritsupanman', level: 30 },
     learnset: [
       { level: 1, move: 'tackle' }, { level: 1, move: 'water-gun' }, { level: 1, move: 'quick-attack' },
       { level: 14, move: 'bubble' }, { level: 18, move: 'water-blade' }, { level: 24, move: 'bamboo-sweep' },
@@ -216,13 +218,42 @@ const list: SpeciesDef[] = [
     description: 'さいきょうと よばれる まぼろしの\nタケモン。 としおの あいぼうで\nその ちからは はかりしれない。',
   },
   {
-    id: 'uzuryu', no: 26, name: 'うずしおりゅう', type: 'grass',
+    id: 'kaenryou', no: 26, name: 'かえんりょう', type: 'fire',
     base: { hp: 85, atk: 84, def: 80, spd: 86 }, catchRate: 45, baseExp: 260,
     learnset: [
-      { level: 1, move: 'leaf-cutter' }, { level: 1, move: 'quick-attack' }, { level: 20, move: 'bamboo-spear' },
-      { level: 27, move: 'whirl-leaf' }, { level: 34, move: 'bamboo-storm' },
+      { level: 1, move: 'ember' }, { level: 1, move: 'quick-attack' }, { level: 20, move: 'fire-fang' },
+      { level: 28, move: 'kaen-burst' }, { level: 34, move: 'flamethrower' },
     ],
-    description: 'うずしおの うみの ぬし。\nうみくさを まとい おおきな うずを\nまいて ふねを のみこむと いう。',
+    description: 'かざんじまの いわやに すむ\nうみの ぬし。 からだの ほのおは\nうみの なかでも きえない。',
+  },
+  {
+    id: 'rikupanman', no: 27, name: 'りくぱんまん', type: 'grass',
+    base: { hp: 86, atk: 88, def: 86, spd: 56 }, catchRate: 45, baseExp: 220,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'leaf-cutter' }, { level: 1, move: 'harden' },
+      { level: 14, move: 'bamboo-spear' }, { level: 19, move: 'takenoko-attack' }, { level: 24, move: 'bamboo-sweep' },
+      { level: 30, move: 'takenoko-punch' }, { level: 32, move: 'bamboo-storm' },
+    ],
+    description: 'りくとーこんぐが さいごに しんかした すがた。\nみどりの マフラーを なびかせ\nだいちの ちからで みんなを まもる。',
+  },
+  {
+    id: 'ritsupanman', no: 28, name: 'りつぱんまん', type: 'water',
+    base: { hp: 76, atk: 86, def: 70, spd: 94 }, catchRate: 45, baseExp: 220,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'water-gun' }, { level: 1, move: 'quick-attack' },
+      { level: 14, move: 'bubble' }, { level: 18, move: 'water-blade' }, { level: 24, move: 'bamboo-sweep' },
+      { level: 30, move: 'splash-punch' }, { level: 32, move: 'downpour' },
+    ],
+    description: 'りつきーこんぐが さいごに しんかした すがた。\nみずいろの マフラーを なびかせ\nなみの うえを はしって たすけに いく。',
+  },
+  {
+    id: 'queenhito', no: 29, name: 'クイーンひと', type: 'normal',
+    base: { hp: 76, atk: 80, def: 74, spd: 90 }, catchRate: 3, baseExp: 240,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'quick-attack' }, { level: 20, move: 'takenoko-attack' },
+      { level: 34, move: 'queen-strike' },
+    ],
+    description: 'いかずちじょうの じょおう。\nとしおの もう ひとりの あいぼうで\nおうかんを かかげて たたかう。',
   },
 ];
 

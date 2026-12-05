@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DIR_VECTORS, Direction } from '../src/input/direction';
-import { MAPS, MapId } from '../src/world/maps';
+import { MAPS, MapId, symbolSpecies } from '../src/world/maps';
 import { driftPath, effectiveChar, passable, tileTexture } from '../src/world/movement';
 import { NPC_SCRIPTS } from '../src/world/events';
 
@@ -142,7 +142,7 @@ describe('うずしおの うみ：うずしおワープ と うみの ぬし', 
   const all = explore(ENTRY);
 
   it('ひみつの しまへの うずは しおが ひいた ときだけ あらわれて、のれる', () => {
-    expect(at(all, 'islet', 6, 9, true)).toBe(true);
+    expect(at(all, 'islet', 7, 11, true)).toBe(true);
     expect([...all.seen.values()].some((s) => s.map === 'islet' && !s.low)).toBe(false);
     // しおを ひかせないと しまには いけない
     const r = explore(ENTRY, false);
@@ -169,8 +169,8 @@ describe('うずしおの うみ：うずしおワープ と うみの ぬし', 
     for (const w of others) expect(w.to).toBe('sea');
   });
 
-  it('しまには うみの ぬし うずしおりゅうが いて、はなしかけられる', () => {
-    const n = MAPS.islet.npcs.find((x) => x.symbol?.species === 'uzuryu')!;
+  it('かざんじまの いわやには うみの ぬし かえんりょうが いて、はなしかけられる', () => {
+    const n = MAPS.islet.npcs.find((x) => x.symbol?.species === 'kaenryou')!;
     expect(n).toBeDefined();
     expect(DIRS.some((d) => at(all, 'islet', n.x - DIR_VECTORS[d].x, n.y - DIR_VECTORS[d].y))).toBe(true);
   });
@@ -209,5 +209,16 @@ describe('うずしおの うみ：まいご に ならない', () => {
     while (q.length) for (const p of rev.get(q.shift()!) ?? []) if (!good.has(p)) good.add(p), q.push(p);
     const stuck = [...all.seen.keys()].filter((k) => !good.has(k));
     expect(stuck).toEqual([]);
+  });
+});
+
+describe('しずんだ ふねの えらばなかった あいぼう', () => {
+  const n = MAPS.wreck.npcs.find((x) => x.id === 'wreck-starter')!;
+  it('Lv20 の シンボル', () => {
+    expect(n.symbol).toMatchObject({ level: 20, otherStarter: true });
+  });
+  it('りつもんを えらぶと りくもん、りくもんを えらぶと りつもん', () => {
+    expect(symbolSpecies(n.symbol!, 'ritsumon')).toBe('rikumon');
+    expect(symbolSpecies(n.symbol!, 'rikumon')).toBe('ritsumon');
   });
 });

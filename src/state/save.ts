@@ -71,11 +71,15 @@ function validPos(p: unknown): p is SavePosition {
 }
 
 /** なまえが かわった わざ（ふるい セーブを よめる ように） */
-const RENAMED_MOVES: Record<string, string> = { 'whirlpool-strike': 'whirl-leaf' };
+const RENAMED_MOVES: Record<string, string> = { 'whirlpool-strike': 'kaen-burst', 'whirl-leaf': 'kaen-burst' };
+/** なまえが かわった タケモン（うずしおりゅう → かえんりょう） */
+const RENAMED_SPECIES: Record<string, string> = { uzuryu: 'kaenryou' };
 
 function renameMoves(list: unknown): void {
   if (!Array.isArray(list)) return;
   for (const t of list) {
+    const sp = (t as { species?: unknown })?.species;
+    if (typeof sp === 'string' && sp in RENAMED_SPECIES) (t as { species: string }).species = RENAMED_SPECIES[sp];
     const moves = (t as { moves?: unknown })?.moves;
     if (!Array.isArray(moves)) continue;
     for (const mv of moves) if (mv && typeof mv === 'object' && (mv as { id?: string }).id! in RENAMED_MOVES) (mv as { id: string }).id = RENAMED_MOVES[(mv as { id: string }).id];

@@ -36,14 +36,16 @@ describe('セーブ・ロード', () => {
     expect(gameState.bag.takeball).toBe(5);
   });
 
-  it('v1.11 の うずしおりゅうの わざ（なまえが かわった）が あっても よみこめる', () => {
+  it('v1.11 の うずしおりゅう（いまは かえんりょう）と その わざが あっても よみこめる', () => {
     gameState.receiveStarter('rikumon');
-    gameState.addTakemon(createTakemon('uzuryu', 33));
+    gameState.addTakemon(createTakemon('kaenryou', 33));
     const d = JSON.parse(JSON.stringify(toSaveData(gameState, POS, 0)));
+    d.party[1].species = 'uzuryu';
     d.party[1].moves[0].id = 'whirlpool-strike';
     const r = fromSaveData(d);
     expect(r).not.toBeNull();
-    expect(r!.state.party[1].moves[0].id).toBe('whirl-leaf');
+    expect(r!.state.party[1].species).toBe('kaenryou');
+    expect(r!.state.party[1].moves[0].id).toBe('kaen-burst');
   });
 
   it('保存した あとの 変更は 保存データに 影響しない', () => {
@@ -193,5 +195,44 @@ describe('バッジの なおし', () => {
     gameState.badges.push('たけのこバッジ', 'たけのこバッジ');
     gameState.syncBadges();
     expect(gameState.badges).toEqual(['たけのこバッジ']);
+  });
+});
+
+describe('ボックス', () => {
+  beforeEach(() => newGame());
+  it('あずけて ひきだせる', () => {
+    gameState.receiveStarter('rikumon');
+    gameState.addTakemon(createTakemon('koromon', 5));
+    expect(gameState.deposit(1)).toBe(true);
+    expect(gameState.party).toHaveLength(1);
+    expect(gameState.box.map((t) => t.species)).toEqual(['koromon']);
+    expect(gameState.withdraw(0)).toBe(true);
+    expect(gameState.party.map((t) => t.species)).toEqual(['rikumon', 'koromon']);
+    expect(gameState.box).toHaveLength(0);
+  });
+  it('さいごの 1 たいや、げんきな タケモンが いなく なる ときは あずけられない', () => {
+    gameState.receiveStarter('rikumon');
+    expect(gameState.deposit(0)).toBe(false);
+    gameState.addTakemon(createTakemon('koromon', 5));
+    gameState.party[1].hp = 0;
+    expect(gameState.deposit(0)).toBe(false);
+    expect(gameState.deposit(1)).toBe(true);
+  });
+  it('てもちが 6 たいなら ひきだせない、7 たいめは ボックスへ', () => {
+    gameState.receiveStarter('rikumon');
+    for (let i = 0; i < 6; i++) gameState.addTakemon(createTakemon('koromon', 5));
+    expect(gameState.party).toHaveLength(6);
+    expect(gameState.box).toHaveLength(1);
+    expect(gameState.withdraw(0)).toBe(false);
+  });
+  it('ボックスは セーブ される', () => {
+    gameState.receiveStarter('rikumon');
+    gameState.addTakemon(createTakemon('koromon', 5));
+    gameState.deposit(1);
+    const r = fromSaveData(JSON.parse(JSON.stringify(toSaveData(gameState, POS, 0))))!;
+    expect(r.state.box.map((t) => t.species)).toEqual(['koromon']);
+  });
+  it('すべての かいふくセンターに ボックスが ある', () => {
+    for (const m of Object.values(MAPS).filter((x) => x.name === 'タケモンかいふくセンター')) expect(m.inspects?.some((i) => i.script === 'box-pc'), m.id).toBe(true);
   });
 });

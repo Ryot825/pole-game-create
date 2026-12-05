@@ -46,6 +46,8 @@ export const TILES: Record<string, TileDef> = {
   k: { texture: 'tile-shelf', blocking: true },
   t: { texture: 'tile-table', blocking: true },
   x: { texture: 'tile-machine', blocking: true },
+  // タケモンを あずける ボックス（パソコン）
+  '@': { texture: 'tile-pc', blocking: true },
   P: { texture: 'tile-plant', blocking: true },
   // うみべ・どうくつ
   s: { texture: 'tile-sand', blocking: false },
@@ -90,6 +92,10 @@ export const TILES: Record<string, TileDef> = {
   B: { texture: 'tile-wreck-hull', blocking: true },
   j: { texture: 'tile-wreck-hatch', blocking: false },
   n: { texture: 'tile-lighthouse', blocking: true },
+  // かざんじま
+  '#': { texture: 'tile-volcano-rock', blocking: true },
+  '%': { texture: 'tile-volcano-ground', blocking: false },
+  '&': { texture: 'tile-lava', blocking: true },
   // しずんだ ふねの なか
   e: { texture: 'tile-wreck-floor', blocking: false },
   a: { texture: 'tile-chest', blocking: true },
