@@ -2845,6 +2845,44 @@ SPRITES['takemon-takejack'] = {
   ],
 };
 
+SPRITES['takemon-emperordragon'] = {
+  palette: { K: '#1a0a2a', A: '#6a2a9a', W: '#e8d0ff', C: '#e84a2a', Y: '#f0c020', R: '#3ad0ff' },
+  rows: [
+    '...KYK..KYK.KYK.................',
+    '...KYYKKYYYKYYK.................',
+    '...KYYYYYYYYYYK...............K.',
+    '...KYRYYYRYYRYK...........K..KCK',
+    '...KYYYYYYYYYYK..........KWKKCK.',
+    '....KAAAAAAAAAK..........KKKCCK.',
+    '...KAAAAAAAAAAAK........KWKCCCK.',
+    '...KAAAKWAAAAAAK.......KWWCCCCK.',
+    '..KAAAAKKAAAAAAAK.....KWWWCCCK..',
+    '.KAAAAAAAAAAAAAK.....KWWWWCCCK..',
+    'KAKAAAAAAAAAAAAK.....KCWWWCCCK..',
+    '.KAAAAAAAAAAAAAK....KCCCWWCCCK.K',
+    '..KAAAAAAAAAAAAAK..KCCCCCWCCCKKC',
+    '...KKKKKAAAAAAAKAKKCCCCCCCCCCCCK',
+    '.......KAAAAAAAAAAAAACCCCCCCCCK.',
+    '.......KAAAAAAAAAAAAAACCCCCCCCK.',
+    '........KAAAAAAAAAAAAAACCCCCCK..',
+    '........KAAAAAAWAAAAAAAACCCCCK..',
+    '........KAAAAWWWWWAAAAAACCCCK..K',
+    '........KAAAWAWAWAWAAAAACCCCK.KC',
+    '.......KAAAAWWWWWWWAAAAAACCK..KK',
+    '........KAAAWWWWWWWAAAAAKKCK.KCK',
+    '........KAAWWAWAWAWWAAAAAKKKKCCK',
+    '........KAAAWWWWWWWAAAAAAAAACCCK',
+    '.........KAAWWWWWWWAAAAAAAACCCCK',
+    '.........KKAWAWAWAWAAAAAAAAAACCK',
+    '........KAAAAAWWWAAAAAAAAAAAAKCK',
+    '........KAAAAAKWAAAAAAAAAAAAK.K.',
+    '........KAAAAAKKKAAAAAKKAKKK....',
+    '.........KKAKK...KKAKK..K.......',
+    '...........K.......K............',
+    '................................',
+  ],
+};
+
 SPRITES['takemon-kurotake'] = {
   palette: { K: '#0a0a10', D: '#3a3448', R: '#d83a3a', Y: '#ffe040' },
   rows: [

@@ -341,6 +341,16 @@ const list: SpeciesDef[] = [
     ],
     description: 'タケマウンテンを まもる たけの きし。\nキングと クイーンに つかえ\nいわの つるぎで ちくりんを まもる。',
   },
+  {
+    id: 'emperordragon', no: 39, name: 'エンペラードラゴン', type: 'normal',
+    base: { hp: 105, atk: 110, def: 95, spd: 100 }, catchRate: 3, baseExp: 320,
+    // ほのお・でんき・くさ・みずの つよい わざを つかう（エンペラーりょうの エース）
+    learnset: [
+      { level: 1, move: 'flamethrower' }, { level: 1, move: 'discharge' }, { level: 1, move: 'bamboo-storm' },
+      { level: 1, move: 'downpour' }, { level: 60, move: 'kaen-burst' }, { level: 70, move: 'emperor-thunder' },
+    ],
+    description: 'エンペラーりょうの あいぼう。 さいきょうの タケモン。\nほのお・でんき・くさ・みずの\nちからを ぜんぶ あやつる りゅうの こうてい。',
+  },
 ];
 
 export const SPECIES: Record<string, SpeciesDef> = Object.fromEntries(list.map((s) => [s.id, s]));

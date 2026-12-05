@@ -220,14 +220,25 @@ describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s
     expect(t.at(-1)!.species).toBe('toshibu');
   });
 
-  it('しんの くろまく エンペラーりょう（ゲームで いちばん つよい）：6 たい Lv78 では ほぼ まけ、Lv85 なら かちこせる', () => {
+  it('しんの くろまく エンペラーりょう（ゲームで いちばん つよい）：6 たい Lv76 では ほぼ まけ、Lv85 なら かちこせる', () => {
     const third = st === 'rikumon' ? 'rikupanman' : 'ritsupanman';
     const P = (lv: number) => [C(third, lv), C('kaenryou', lv - 1), C('rtdragon', lv - 1), C('goroiwa', lv - 2), C('tsuraratake', lv - 2), C('takequeen', lv - 2)];
-    expect(pct(() => fight(P(78), team('emperor', st)))).toBeLessThan(15);
-    expect(pct(() => fight(P(83), team('emperor', st)))).toBeGreaterThan(55);
+    expect(pct(() => fight(P(76), team('emperor', st)))).toBeLessThan(20);
+    expect(pct(() => fight(P(82), team('emperor', st)))).toBeGreaterThan(45);
     expect(pct(() => fight(P(85), team('emperor', st)))).toBeGreaterThan(75);
+    const em = team('emperor', st);
+    expect(em.at(-1)!.species).toBe('emperordragon');
+    expect(em.map((t) => t.species)).not.toContain('goroiwa');
     const lv = (id: string) => Math.max(...team(id, st).map((t) => t.level));
     expect(lv('emperor')).toBeGreaterThan(lv('gym8-leader'));
+  });
+
+  it('エンペラードラゴンは さいきょう：ほのお・でんき・くさ・みずの つよい わざを つかう', () => {
+    const total = (id: string) => Object.values(SPECIES[id].base).reduce((a, b) => a + b, 0);
+    for (const id of Object.keys(SPECIES)) if (id !== 'emperordragon') expect(total('emperordragon'), id).toBeGreaterThan(total(id));
+    const mv = C('emperordragon', 82).moves.map((m) => MOVES[m.id]);
+    expect(new Set(mv.map((m) => m.type))).toEqual(new Set(['fire', 'electric', 'grass', 'water']));
+    for (const m of mv) expect(m.power, m.id).toBeGreaterThanOrEqual(90);
   });
 
   it('としおの チームには クイーンひとが いる', () => {
