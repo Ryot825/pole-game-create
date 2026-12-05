@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DIR_VECTORS, Direction } from '../src/input/direction';
-import { MAPS, MapId } from '../src/world/maps';
+import { MAPS, MapId, symbolSpecies } from '../src/world/maps';
 import { driftPath, effectiveChar, passable, tileTexture } from '../src/world/movement';
 import { NPC_SCRIPTS } from '../src/world/events';
 
@@ -209,5 +209,16 @@ describe('うずしおの うみ：まいご に ならない', () => {
     while (q.length) for (const p of rev.get(q.shift()!) ?? []) if (!good.has(p)) good.add(p), q.push(p);
     const stuck = [...all.seen.keys()].filter((k) => !good.has(k));
     expect(stuck).toEqual([]);
+  });
+});
+
+describe('しずんだ ふねの えらばなかった あいぼう', () => {
+  const n = MAPS.wreck.npcs.find((x) => x.id === 'wreck-starter')!;
+  it('Lv20 の シンボル', () => {
+    expect(n.symbol).toMatchObject({ level: 20, otherStarter: true });
+  });
+  it('りつもんを えらぶと りくもん、りくもんを えらぶと りつもん', () => {
+    expect(symbolSpecies(n.symbol!, 'ritsumon')).toBe('rikumon');
+    expect(symbolSpecies(n.symbol!, 'rikumon')).toBe('ritsumon');
   });
 });

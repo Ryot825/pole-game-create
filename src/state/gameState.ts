@@ -53,7 +53,8 @@ export type StoryFlag =
   | 'beatWreckTrainer2'
   | 'openedWreckChest1'
   | 'openedWreckChest2'
-  | 'metUzuryu'; // かざんじまの かえんりょう（たおすか つかまえた。ふるい なまえの まま）
+  | 'metUzuryu'
+  | 'metWreckStarter'; // しずんだ ふねの、えらばなかった あいぼう（たおすか つかまえた） // かざんじまの かえんりょう（たおすか つかまえた。ふるい なまえの まま）
 
 export const PARTY_MAX = 6;
 

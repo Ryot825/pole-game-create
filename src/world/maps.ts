@@ -69,7 +69,8 @@ export interface NpcDef {
   /** トレーナー（trainers.ts の ID）。目が合うと勝負になる */
   trainer?: string;
   /** マップに 姿が 見えている 野生の タケモン（しらべると 勝負） */
-  symbol?: { species: string; level: number; flag: StoryFlag };
+  /** otherStarter：さいしょに えらばなかった ほうの あいぼう（species は その ときの かわり） */
+  symbol?: { species: string; level: number; flag: StoryFlag; otherStarter?: boolean };
   /** この フラグが たって いる ときだけ いる */
   showIf?: StoryFlag;
   /** この フラグが たったら いなくなる */
@@ -77,6 +78,12 @@ export interface NpcDef {
 }
 
 /** いまの ストーリーで その NPC が マップに いるか */
+/** シンボルの タケモンの しゅるい（えらばなかった あいぼう なら あいぼうで かわる） */
+export function symbolSpecies(sym: NonNullable<NpcDef['symbol']>, starter: 'rikumon' | 'ritsumon' | undefined): string {
+  if (!sym.otherStarter) return sym.species;
+  return starter === 'ritsumon' ? 'rikumon' : starter === 'rikumon' ? 'ritsumon' : sym.species;
+}
+
 export function npcPresent(def: NpcDef, has: (f: StoryFlag) => boolean): boolean {
   if (def.symbol && has(def.symbol.flag)) return false;
   if (def.showIf && !has(def.showIf)) return false;
@@ -1501,6 +1508,17 @@ const wreck: GameMap = {
       name: 'トレジャーハンター サンゴ',
       lines: ['（trainers.ts のセリフを使う）'],
       trainer: 'wreck-trainer2',
+    },
+    {
+      // ふねに まよいこんだ、さいしょに えらばなかった ほうの あいぼう
+      id: 'wreck-starter',
+      x: 13,
+      y: 11,
+      facing: 'left',
+      sprite: 'takemon-ritsumon',
+      name: 'まよいこんだ タケモン',
+      lines: ['キュイッ！'],
+      symbol: { species: 'ritsumon', level: 20, flag: 'metWreckStarter', otherStarter: true },
     },
   ],
   signs: [],
