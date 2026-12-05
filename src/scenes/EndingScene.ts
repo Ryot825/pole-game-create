@@ -90,6 +90,38 @@ const CREDITS2 = [
   'かんぶ フブキ と したっぱたち',
   '',
   '',
+  'おわり……？',
+  '',
+  'プレイしてくれて ありがとう！',
+];
+
+/** しんの くろまく エンペラーりょうに かった あとの スタッフロール */
+const CREDITS3 = [
+  'タケモン だい 2 しょう',
+  'ちくりんの おう ― しんの エンディング ―',
+  '',
+  'くろたけだんを うらで あやつって いた',
+  'しんの くろまく エンペラーりょう。',
+  '',
+  `${PLAYER_NAME}は たけキング・たけクイーン・`,
+  'たけジャックと たたかい',
+  'たけの おうけに みとめられた。',
+  '',
+  'そして タケモンとの きずなで',
+  'エンペラーりょうを うちやぶった。',
+  '',
+  'ちくりんは ほんとうの へいわを とりもどした。',
+  '',
+  '',
+  '― たけの おうけ ―',
+  'たけキング（でんせつの ちくりん）',
+  'たけクイーン（こおりの ほこら）',
+  'たけジャック（いわの ほこら）',
+  '',
+  '― しんの くろまく ―',
+  'エンペラーりょう',
+  '',
+  '',
   'ほんとうの おわり',
   '',
   'プレイしてくれて ありがとう！',
@@ -110,7 +142,7 @@ export class EndingScene extends Phaser.Scene {
   }
 
   init(data: EndingSceneData): void {
-    this.chapter = data?.chapter === 2 ? 2 : 1;
+    this.chapter = data?.chapter === 3 ? 3 : data?.chapter === 2 ? 2 : 1;
   }
 
   create(): void {
@@ -131,7 +163,7 @@ export class EndingScene extends Phaser.Scene {
     }
 
     this.add
-      .text(width / 2, 70, this.chapter === 2 ? 'でんせつ たっせい！' : 'おめでとう！', {
+      .text(width / 2, 70, this.chapter === 3 ? 'しんの エンディング！' : this.chapter === 2 ? 'でんせつ たっせい！' : 'おめでとう！', {
         fontFamily: FONT_FAMILY,
         fontSize: '64px',
         fontStyle: 'bold',
@@ -165,7 +197,7 @@ export class EndingScene extends Phaser.Scene {
     // 下から流れるスタッフロール
     const top = 450;
     const credits = this.add
-      .text(width / 2, viewH, (this.chapter === 2 ? CREDITS2 : CREDITS).join('\n'), {
+      .text(width / 2, viewH, (this.chapter === 3 ? CREDITS3 : this.chapter === 2 ? CREDITS2 : CREDITS).join('\n'), {
         fontFamily: FONT_FAMILY,
         fontSize: '30px',
         color: '#ffffff',

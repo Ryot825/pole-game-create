@@ -80,6 +80,7 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   gym8: 'castle',
   grove: 'cave',
   iceshrine: 'cave',
+  rockshrine: 'cave',
   islet: 'cave',
 };
 const HAS = (f: StoryFlag) => gameState.has(f);
@@ -157,20 +158,7 @@ export class WorldScene extends Phaser.Scene {
 
     for (const def of map.npcs) {
       // ストーリーの すすみぐあいで いたり いなかったり する（どろぼうだん など）
-      if (!npcPresent(def, (f) => gameState.has(f))) continue;
-      if (def.symbol) {
-        // 姿の 見えている 野生の タケモン（倒すか つかまえると いなくなる）
-        const [cx, cy] = center(def.x, def.y);
-        const tex = def.symbol.otherStarter ? `takemon-${symbolSpecies(def.symbol, gameState.starterLine)}` : def.sprite;
-        const sprite = this.add.sprite(cx, cy + TILE_SIZE / 2, tex).setOrigin(0.5, 1).setScale(0.75);
-        this.tweens.add({ targets: sprite, scaleY: 0.7, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-        this.npcs.push({ def, sprite, x: def.x, y: def.y });
-        continue;
-      }
-      const sprite = this.add.sprite(0, 0, `${def.sprite}-down`).setPosition(...center(def.x, def.y));
-      const npc = { def, sprite, x: def.x, y: def.y };
-      setFacingTexture(sprite, def.sprite, def.facing);
-      this.npcs.push(npc);
+      if (npcPresent(def, (f) => gameState.has(f))) this.spawnNpc(def);
     }
 
     // おして うごかせる いわ（はいる たびに もとの ばしょ）
@@ -605,6 +593,22 @@ export class WorldScene extends Phaser.Scene {
       });
   }
 
+  /** マップに NPC を おく（イベントで あとから あらわれる ときも） */
+  private spawnNpc(def: NpcDef): void {
+    if (def.symbol) {
+      // 姿の 見えている 野生の タケモン（倒すか つかまえると いなくなる）
+      const [cx, cy] = center(def.x, def.y);
+      const tex = def.symbol.otherStarter ? `takemon-${symbolSpecies(def.symbol, gameState.starterLine)}` : def.sprite;
+      const sprite = this.add.sprite(cx, cy + TILE_SIZE / 2, tex).setOrigin(0.5, 1).setScale(0.75);
+      this.tweens.add({ targets: sprite, scaleY: 0.7, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+      this.npcs.push({ def, sprite, x: def.x, y: def.y });
+      return;
+    }
+    const sprite = this.add.sprite(0, 0, `${def.sprite}-down`).setPosition(...center(def.x, def.y));
+    setFacingTexture(sprite, def.sprite, def.facing);
+    this.npcs.push({ def, sprite, x: def.x, y: def.y });
+  }
+
   private eventContext(): EventContext {
     return {
       chooseStarter: () =>
@@ -618,6 +622,12 @@ export class WorldScene extends Phaser.Scene {
         if (!n) return;
         n.sprite.destroy();
         this.npcs = this.npcs.filter((o) => o !== n);
+      },
+      showNpc: (id) => {
+        const def = this.map.npcs.find((d) => d.id === id);
+        if (!def || this.npcs.some((o) => o.def.id === id)) return;
+        this.spawnNpc(def);
+        this.sortDepth();
       },
       moveNpc: (id, path) => this.moveNpc(id, path),
       save: () => this.autoSave(),

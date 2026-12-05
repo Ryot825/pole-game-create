@@ -934,6 +934,20 @@ const list: TrainerDef[] = [
     after: [],
     sight: 0,
   },
+  {
+    id: 'emperor',
+    name: 'しんの くろまく エンペラーりょう',
+    sprite: 'emperor',
+    music: 'lastbattle',
+    team: [{ species: 'rtdragon', level: 72 }, { species: 'goroiwa', level: 72 }, { species: 'tsuraratake', level: 73 }, { species: 'inazumon', level: 73 }, { species: 'toshibu', level: 75 }, { species: 'kaenryou', level: 77 }],
+    reward: 30000,
+    chapter: 2,
+    flag: 'beatEmperor',
+    intro: [],
+    defeat: ['ば……ばかな……！\nこの エンペラーりょうが……！'],
+    after: [],
+    sight: 0,
+  },
 ];
 
 /** 主人公の あいぼうに あわせた チーム */

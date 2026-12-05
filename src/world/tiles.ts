@@ -60,6 +60,8 @@ export const TILES: Record<string, TileDef> = {
   u: { texture: 'tile-cavefloor', blocking: false },
   v: { texture: 'tile-caverough', blocking: false, encounter: true },
   U: { texture: 'tile-cavewall', blocking: true },
+  // いわを おしこめない どうくつの ゆか（いわの ほこらの でぐち）
+  '|': { texture: 'tile-cavefloor', blocking: false, noBoulder: true },
   // ふねで すすむ うみ（野生の タケモンが 出る）
   q: { texture: 'tile-water', blocking: false, encounter: true },
   d: { texture: 'tile-dock', blocking: false },

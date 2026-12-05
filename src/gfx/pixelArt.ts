@@ -543,6 +543,7 @@ const PEOPLE: Record<string, Partial<typeof TRAINER_PALETTE>> = {
   gymtrainer: { R: '#e84a4a', W: '#ffffff', B: '#f4f4f4', N: '#e84a4a' },
   thief: { R: '#2a2a34', W: '#2a2a34', H: '#2a2a34', B: '#4a4a5a', N: '#2a2a34' },
   boss: { R: '#a8283a', W: '#f0c020', H: '#2a2a34', B: '#a8283a', N: '#2a2a34' },
+  emperor: { R: '#f0c020', W: '#f0c020', H: '#e8e8f0', B: '#5a2a8a', N: '#2a1a3a' },
 };
 export const PERSON_KINDS = Object.keys(PEOPLE);
 for (const [kind, colors] of Object.entries(PEOPLE)) {
@@ -2780,6 +2781,44 @@ SPRITES['takemon-takequeen'] = {
     '........KAAAAAKKKAAAAAKKAKKK....',
     '.........KKAKK...KKAKK..K.......',
     '...........K.......K............',
+    '................................',
+  ],
+};
+
+SPRITES['takemon-takejack'] = {
+  palette: { K: '#2e2620', A: '#b0a08a', D: '#7a6a56', W: '#f0e4cc', R: '#c83a3a', Y: '#f0c020', F: '#ffffff', S: '#c8d0dc', B: '#6a4a2a' },
+  rows: [
+    '...................K............',
+    '..................KFK...........',
+    '..................KFK...........',
+    '............KKKKKKKKFK..........',
+    '..........KKRRRRRRRKFK..........',
+    '.........KRRRRRRRRRRRFK..KK.....',
+    '........KRRRRRRRRRRRRFK.KSSK....',
+    '.........KYYYYYYYYYYYYK.KSSK....',
+    '.........KYYYYYYYYYYYYK.KSSK....',
+    '..........KKAAAAAAAAKK..KSSK....',
+    '...........KAAAAAAAAK...KSSK....',
+    '..........KAAAAAAAAAAK..KSSK....',
+    '..........KDDDDDDDDDDK..KSSK....',
+    '.........KAWWWWWWWWWWAK.KSSK....',
+    '.........KAWWKWWWWKWWAK.KSSK....',
+    '........KAAWWKWWWWKWWAAKKSSK....',
+    '........KAAWWWWWWWWWWAAKKSSK....',
+    '........KAAAAAAAAAAAAAAKKSSK....',
+    '.......KDDDDDDDDDDDDDDDDKSSK....',
+    '.......KAAAAAAAAAAAAAAAAASSK....',
+    '......KAAAAAAAAAAAAAAAAAASSKK...',
+    '......KAAAAAAAAAAAAAAAAAAYYYYK..',
+    '.....KAAAAAAAAAAAAAAAAAAAAYYYK..',
+    '.....KAAAAAAAAAAAAAAAAAAAABKK...',
+    '....KDDDDDDDDDDDDDDDDDDDDDDK....',
+    '....KAAAAAAAAAAAAAAAAAAAAAAK....',
+    '...KAAAAAAAAAAAAAAAAAAAAAAAAK...',
+    '...KAAAAADDDDDAAAADDDDDAAAAAK...',
+    '....KKKKDDDDDDDKKDDDDDDDKKKK....',
+    '........KDDDDDK..KDDDDDK........',
+    '.........KKKKK....KKKKK.........',
     '................................',
   ],
 };

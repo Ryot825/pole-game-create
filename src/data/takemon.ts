@@ -332,6 +332,15 @@ const list: SpeciesDef[] = [
     ],
     description: 'こおりの ほこらに ねむる ゆきの じょおう。\nゆきだるまの うたで めをさまし\nはばたくと まちに ゆきが ふる。',
   },
+  {
+    id: 'takejack', no: 38, name: 'たけジャック', type: 'rock',
+    base: { hp: 84, atk: 96, def: 96, spd: 70 }, catchRate: 25, baseExp: 270,
+    learnset: [
+      { level: 1, move: 'rock-drop' }, { level: 1, move: 'harden' }, { level: 30, move: 'landslide' },
+      { level: 40, move: 'boulder-crash' }, { level: 44, move: 'jack-stone' },
+    ],
+    description: 'いわの ほこらを まもる たけの きし。\nキングと クイーンに つかえ\nいわの つるぎで ちくりんを まもる。',
+  },
 ];
 
 export const SPECIES: Record<string, SpeciesDef> = Object.fromEntries(list.map((s) => [s.id, s]));

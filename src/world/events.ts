@@ -13,10 +13,12 @@ export interface EventContext {
   chooseStarter(): Promise<string>;
   /** トレーナー（trainers.ts の ID）と戦い、結果を返す */
   battleTrainer(id: string): Promise<'win' | 'lose' | 'run' | 'caught'>;
-  /** エンディングへ（2 なら だい 2 しょうの エンディング） */
+  /** エンディングへ（2 なら だい 2 しょう、3 なら しんの エンディング） */
   ending(chapter?: number): Promise<void>;
   /** その NPC を マップから けす（にげた どろぼう など） */
   hideNpc(id: string): void;
+  /** ストーリーで あらわれた NPC を マップに だす */
+  showNpc(id: string): void;
   /** NPC を あるかせる */
   moveNpc(id: string, path: Direction[]): Promise<void>;
   /** ストーリーで かわる マスの 絵を かきなおす（ひらいた とびら など） */
@@ -193,6 +195,39 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
     ctx.save();
     await say(['（クロマルは たけのこの いしを\nおいて さって いった……）']);
     await say(['よく やった、わかき トレーナーよ！', 'わしは たけのみやこジムの\nリーダー あらたけ。\nとしおの ししょうじゃ。', 'くろたけだんを たおした おぬしの\nちから……ジムで たしかめさせて\nもらおう。まって おるぞ！'], 'ジムリーダー あらたけ');
+  },
+
+  async emperor(ctx, speaker) {
+    await say(
+      [
+        `……よくぞ きた、${PLAYER_NAME}。`,
+        'わたしは エンペラーりょう。\nくろたけだんを うらで\nうごかして いた ものだ。',
+        'クロマルは ただの こま……\nわたしが たけのこの いしを\nあつめさせて いたのだよ。',
+        'たけキング・たけクイーン・たけジャック。\nたけの おうけの ちからを\nしる ものを まって いた。',
+        'おまえを たおし その ちからごと\nこの ちくりんを わたしの\nものに する！',
+      ],
+      speaker,
+    );
+    const ready = await ask(['しょうぶだ！'], ['いくぞ！', 'まって'], speaker);
+    if (ready !== 0) {
+      await say(['ふん……にげても むだだ。\nわたしは ここで まって いる。'], speaker);
+      return;
+    }
+    if ((await ctx.battleTrainer('emperor')) !== 'win') return;
+    await say(
+      [
+        'わたしの タケモンたちが……\nぜんめつ だと……！？',
+        '……おまえと タケモンの きずな。\nそれが たけの おうけの\nほんとうの ちから だったのか……',
+        'わたしの まけだ。\nちくりんからは てを ひこう……',
+      ],
+      speaker,
+    );
+    gameState.set('beatEmperor');
+    ctx.hideNpc('emperor');
+    ctx.save();
+    sfx('evolve');
+    await say(['（エンペラーりょうは しずかに\nちくりんを さって いった……）', 'ちくりんに やさしい かぜが\nふきぬけた……！']);
+    await ctx.ending(3);
   },
 
   async 'gym8-leader'(ctx, speaker) {
@@ -713,6 +748,16 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
 
 /** マップに はいった ときの イベント */
 export const ENTER_SCRIPTS: Partial<Record<MapId, (ctx: EventContext) => Promise<void>>> = {
+  /** キング・クイーン・ジャックと たたかった あと：しんの くろまくが あらわれる */
+  async grove(ctx) {
+    if (gameState.has('emperorAppeared')) return;
+    if (!(['metTakeKing', 'metTakeQueen', 'metTakeJack'] as const).every((f) => gameState.has(f))) return;
+    gameState.set('emperorAppeared');
+    ctx.showNpc('emperor');
+    ctx.save();
+    sfx('select');
+    await say(['……！？', 'ちくりんの おくから\nただならぬ けはいを かんじる……！']);
+  },
   /** としおに かった あと：はかせから でんわ（だい 2 しょうの はじまり） */
   async town5(ctx) {
     if (!gameState.has('beatGym4Leader') || gameState.has('heardLegend')) return;

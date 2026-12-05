@@ -57,6 +57,7 @@ export type MapId =
   | 'gym8'
   | 'grove'
   | 'iceshrine'
+  | 'rockshrine'
   | 'islet';
 
 /** このマスに乗ると別のマップへ移動する */
@@ -1768,7 +1769,7 @@ const town6: GameMap = {
   id: 'town6',
   name: 'ごつごつタウン',
   rows: [
-    'RRRRRRRRRRRRRRRRRRRRRR',
+    'RRRRRRRRRRRRRRRRR=RRRR',
     'R....hhhhhhhh.......RR',
     'R....hhhhhhhh.......RR',
     'R....WWOWDWOW.......RR',
@@ -1786,6 +1787,7 @@ const town6: GameMap = {
   ],
   warps: [
     { x: 0, y: 10, to: 'cave2', tx: 22, ty: 8, facing: 'left' },
+    { x: 17, y: 0, to: 'rockshrine', tx: 6, ty: 9, facing: 'up' },
     {
       x: 21,
       y: 10,
@@ -1801,6 +1803,15 @@ const town6: GameMap = {
     { x: 16, y: 8, to: 'shop6', tx: 4, ty: 5, facing: 'up' },
   ],
   npcs: [
+    {
+      id: 'town6-boy',
+      x: 16,
+      y: 1,
+      facing: 'down',
+      sprite: 'boy',
+      name: 'おとこのこ',
+      lines: ['この うえの どうくつは\n「いわの ほこら」って いうんだ。', 'おくに いわの よろいを きた\nたけジャックが いるんだって！', 'でも おおきな いわが じゃまで\nだれも おくまで いけないんだ。', 'いわが うごかなく なったら\nいちど そとに でれば もとに もどるよ。'],
+    },
     {
       id: 'town6-oldman',
       x: 12,
@@ -2359,6 +2370,44 @@ const gym8: GameMap = {
 };
 
 /** たけりょう村の ひがしの おく：でんせつの ちくりん */
+/** ごつごつタウンの きた。いわの ほこら（いわを おして おくの たけジャックへ） */
+const rockshrine: GameMap = {
+  id: 'rockshrine',
+  name: 'いわの ほこら',
+  rows: [
+    'UUUUUUUUUUUUU',
+    'UUUUUuuuUUUUU',
+    'UUUUUuuuUUUUU',
+    'UUUUUU|UUUUUU',
+    'UuUuUuuuuuuuU',
+    'UUUuuUUUUuuuU',
+    'UUuuUUuuuuUUU',
+    'UUuuuuuuuuuuU',
+    'UuuuUUuuuuUuU',
+    'UuUuuuuuuuuuU',
+    'UUUUUU|UUUUUU',
+  ],
+  warps: [{ x: 6, y: 10, to: 'town6', tx: 17, ty: 1, facing: 'down' }],
+  boulders: [
+    { x: 9, y: 7 },
+    { x: 9, y: 6 },
+    { x: 7, y: 7 },
+  ],
+  npcs: [
+    {
+      id: 'takejack',
+      x: 6,
+      y: 1,
+      facing: 'down',
+      sprite: 'takemon-takejack',
+      name: 'たけジャック',
+      lines: ['ガキィィン！'],
+      symbol: { species: 'takejack', level: 45, flag: 'metTakeJack' },
+    },
+  ],
+  signs: [],
+};
+
 /** ゆきみタウンの きた。こおりの ほこら（こおりの ゆかを すべって おくの たけクイーンへ） */
 const iceshrine: GameMap = {
   id: 'iceshrine',
@@ -2412,7 +2461,7 @@ const grove: GameMap = {
     'TTT,T,TTTT,T,TTTTT,T',
     'T,,,,,T,,,,T,,,,,,,T',
     'T,TTTTT,TTTTTTT,TTTT',
-    'T,,,,,,,,=,,,,,,,,,T',
+    'T,,,,,,,S=,,,,,,,,,T',
     'TTTTTTTTT=TTTTTTTTTT',
     'TTTTTTTTT=TTTTTTTTTT',
   ],
@@ -2428,8 +2477,19 @@ const grove: GameMap = {
       lines: ['ゴゴゴゴゴ……！！'],
       symbol: { species: 'takeking', level: 70, flag: 'metTakeKing', ending: true },
     },
+    {
+      id: 'emperor',
+      x: 9,
+      y: 2,
+      facing: 'down',
+      sprite: 'emperor',
+      name: 'エンペラーりょう',
+      lines: ['……。'],
+      showIf: 'emperorAppeared',
+      hideIf: 'beatEmperor',
+    },
   ],
-  signs: [],
+  signs: [{ x: 8, y: 13, lines: ['ふるい いしぶみだ。', '「たけの おうけ……\nキング クイーン ジャックと\nたたかいし もの あらわれる とき', 'ちくりんの おくに\nまことの こうてい めざめん」'] }],
 };
 
 export const MAPS: Record<MapId, GameMap> = {
@@ -2488,6 +2548,7 @@ export const MAPS: Record<MapId, GameMap> = {
   gym8,
   grove,
   iceshrine,
+  rockshrine,
   islet,
 };
 

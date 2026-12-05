@@ -88,3 +88,32 @@ describe('たけのみやこジム：いわおし（3 こ）', () => {
     expect(pushBoulder(map, [{ x: 6, y: 12 }], 6, 12, 'up', none)).toBeNull();
   });
 });
+
+describe('いわの ほこら（ごつごつタウンの きた）：いわおし', () => {
+  const start = { x: 6, y: 10 };
+  const top = (p: P) => p.y === 3;
+  it('いわを おして おくの たけジャックの まえへ いける', () => {
+    expect(solve('rockshrine', start, top)).toBe(true);
+  });
+  it('いわを おさないと おくへは いけない', () => {
+    const map = { ...MAPS.rockshrine };
+    const walls = new Set((map.boulders ?? []).map((b) => `${b.x},${b.y}`));
+    const seen = new Set(['6,10']);
+    const q = [start];
+    while (q.length) {
+      const c = q.shift()!;
+      for (const d of DIRS) {
+        const v = DIR_VECTORS[d];
+        const n = { x: c.x + v.x, y: c.y + v.y };
+        const k = `${n.x},${n.y}`;
+        if (seen.has(k) || walls.has(k) || !passable(map, n.x, n.y, none)) continue;
+        seen.add(k);
+        q.push(n);
+      }
+    }
+    expect(seen.has('6,3')).toBe(false);
+  });
+  it('おくの でぐちには いわを おしこめない', () => {
+    expect(pushBoulder(MAPS.rockshrine, [{ x: 6, y: 4 }], 6, 4, 'up', none, () => false)).toBeNull();
+  });
+});
