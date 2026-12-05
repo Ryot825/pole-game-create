@@ -59,6 +59,11 @@ describe('6ばんどうろ：こおりの いけ', () => {
   it('どこで とまっても もどるか すすむか できる（とじこめられない）', () => {
     expect(noTrap(g, ['1,7', '39,7', '0,7'])).toEqual([]);
   });
+  it('ゆきみタウンからも こおりの いけを わたって もどれる（どこからでも にしの でぐちへ）', () => {
+    const back = graph('route6', { x: 38, y: 7 });
+    expect(back.seen.has('0,7')).toBe(true);
+    expect(noTrap(back, ['0,7', '39,7'])).toEqual([]);
+  });
   it('みじかい てでは とけない（10 て いじょう すべる）', () => {
     // いけの いりぐち(13,5) から でぐち(25,7) までの さいたん
     const map = MAPS.route6;
@@ -86,8 +91,8 @@ describe('ゆきみジム：こおりの へや', () => {
   it('すべって リーダーの まえまで いける', () => {
     expect(g.seen.has(`${leader.x},${leader.y + 1}`)).toBe(true);
   });
-  it('とじこめられない', () => {
-    expect(noTrap(g, ['5,13', '5,2', '5,14'])).toEqual([]);
+  it('とじこめられない（リーダーの へやからも いりぐちへ もどれる）', () => {
+    expect(noTrap(g, ['5,13', '5,14'])).toEqual([]);
   });
 });
 
@@ -96,14 +101,14 @@ describe('たけのみやこジム：こおりの へや', () => {
   it('すべって リーダーの へやへ いける', () => {
     expect(g.seen.has('6,3')).toBe(true);
   });
-  it('とじこめられない', () => {
-    expect(noTrap(g, ['6,11', '6,3', '6,18'])).toEqual([]);
+  it('とじこめられない（リーダーの へやからも いりぐちへ もどれる）', () => {
+    expect(noTrap(g, ['6,11', '6,18'])).toEqual([]);
   });
 });
 
 describe('こおりの ほこら（ゆきみタウンの きた）', () => {
   const start = { x: 6, y: 11 };
-  const g = graph('iceshrine', start, (p) => p.y <= 3);
+  const g = graph('iceshrine', start);
   it('すべって おくの たけクイーンの まえへ いける', () => {
     expect(g.seen.has('6,3')).toBe(true);
   });
@@ -111,8 +116,8 @@ describe('こおりの ほこら（ゆきみタウンの きた）', () => {
     const map = MAPS.iceshrine;
     expect(slideMove(map, 6, 11, 'up', none, () => false, () => false)).not.toEqual({ x: 6, y: 3 });
   });
-  it('どこで とまっても もどるか すすめる（とじこめられない）', () => {
-    expect(noTrap(g, ['6,11', '6,3', '6,13'])).toEqual([]);
+  it('どこで とまっても いりぐちへ もどれる（たけクイーンの まえからも）', () => {
+    expect(noTrap(g, ['6,11', '6,13'])).toEqual([]);
   });
   it('ゆきみタウンには ゆきだるまが 4 つ あって、ぜんぶ しらべられる', () => {
     const t = MAPS.town7;
