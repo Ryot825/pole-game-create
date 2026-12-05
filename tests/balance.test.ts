@@ -204,8 +204,8 @@ describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s
     expect(t.at(-1)!.level).toBeGreaterThan(maxOther);
   });
 
-  it('かえんりょう（Lv28）は どちらの あいぼうでも つかまえられる', () => {
-    const best = Math.max(pct(() => catchSym('kaenryou', 28, evo, 29)), pct(() => catchSym('kaenryou', 28, st === 'rikumon' ? 'kotarou' : 'homuran', 29)));
+  it('かえんりょう（Lv30）は どちらの あいぼうでも つかまえられる', () => {
+    const best = Math.max(pct(() => catchSym('kaenryou', 30, evo, 31)), pct(() => catchSym('kaenryou', 30, st === 'rikumon' ? 'kotarou' : 'homuran', 31)));
     expect(best).toBeGreaterThan(40);
   });
 
