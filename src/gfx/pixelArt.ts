@@ -2746,14 +2746,14 @@ SPRITES['takemon-koorimon'] = {
   ],
 };
 
-SPRITES['takemon-hyouryuu'] = {
-  palette: { K: '#123048', A: '#5ab0d8', W: '#dff4ff', C: '#9ee8ff' },
+SPRITES['takemon-takequeen'] = {
+  palette: { K: '#123048', A: '#5ab0d8', W: '#dff4ff', C: '#9ee8ff', Y: '#f0c020', R: '#d83a3a' },
   rows: [
-    '...KCK.....KCK..................',
-    '....KCKK...KCK..................',
-    '.....KCCKK.KCK................K.',
-    '......KCCCKKCK............K..KCK',
-    '.....KACAAACCCK..........KWKKCK.',
+    '...KYK..KYK.KYK.................',
+    '...KYYKKYYYKYYK.................',
+    '...KYYYYYYYYYYK...............K.',
+    '...KYRYYYRYYRYK...........K..KCK',
+    '...KYYYYYYYYYYK..........KWKKCK.',
     '....KAAAAAAAAAK..........KKKCCK.',
     '...KAAAAAAAAAAAK........KWKCCCK.',
     '...KAAAKWAAAAAAK.......KWWCCCCK.',

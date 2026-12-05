@@ -2033,7 +2033,7 @@ const town7: GameMap = {
         '♪ いちばん はじめは\n  おひさま のぼる だるま',
         '♪ にばんめ さむい\n  きたかぜ ふく だるま',
         '♪ さいごは おひさま\n  しずむ ほうの だるま',
-        '♪ そろえば ほこらの\n  こおりの りゅうが めをさます……',
+        '♪ そろえば ほこらの\n  こおりの じょおうが めをさます……',
         'ほっほっほ。ただの むかしばなしじゃよ。',
       ],
     },
@@ -2359,7 +2359,7 @@ const gym8: GameMap = {
 };
 
 /** たけりょう村の ひがしの おく：でんせつの ちくりん */
-/** ゆきみタウンの きた。こおりの ほこら（こおりの ゆかを すべって おくの ひょうりゅうへ） */
+/** ゆきみタウンの きた。こおりの ほこら（こおりの ゆかを すべって おくの たけクイーンへ） */
 const iceshrine: GameMap = {
   id: 'iceshrine',
   name: 'こおりの ほこら',
@@ -2382,17 +2382,17 @@ const iceshrine: GameMap = {
   warps: [{ x: 6, y: 13, to: 'town7', tx: 17, ty: 1, facing: 'down' }],
   npcs: [
     {
-      id: 'hyouryuu',
+      id: 'takequeen',
       x: 6,
       y: 1,
       facing: 'down',
-      sprite: 'takemon-hyouryuu',
-      name: 'ひょうりゅう',
+      sprite: 'takemon-takequeen',
+      name: 'たけクイーン',
       lines: ['キュオオオオン……！'],
-      symbol: { species: 'hyouryuu', level: 55, flag: 'metHyouryuu' },
+      symbol: { species: 'takequeen', level: 50, flag: 'metTakeQueen' },
     },
   ],
-  signs: [{ x: 5, y: 12, lines: ['こおりの ほこら\n「こおりの りゅう ここに ねむる」'] }],
+  signs: [{ x: 5, y: 12, lines: ['こおりの ほこら\n「こおりの じょおう ここに ねむる」'] }],
 };
 
 const grove: GameMap = {
