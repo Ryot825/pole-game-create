@@ -206,6 +206,16 @@ export class MenuScene extends Phaser.Scene {
       const i = await ask(['どれを つかう？'], [...ids.map((id) => `${ITEMS[id].name} ×${gameState.bag[id]}`), 'もどる']);
       if (i < 0 || i >= ids.length) return;
       const item = ITEMS[ids[i]];
+      if (item.spraySteps) {
+        if (gameState.sprayLeft > 0) {
+          await say([`まだ スプレーの こうかが\nのこって いる！（あと ${gameState.sprayLeft}ぽ）`]);
+          continue;
+        }
+        gameState.useSpray(item.id);
+        sfx('heal');
+        await say([`${item.name}を つかった！`, `${item.spraySteps}ぽ あるく あいだ\nやせいの タケモンに あわなく なる。`]);
+        continue;
+      }
       if (!item.heal) {
         await say([item.description, 'ここでは つかえない！']);
         continue;

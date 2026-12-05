@@ -53,6 +53,15 @@ async function nurse(mapId: MapId, speaker: string): Promise<void> {
 }
 
 /** フレンドリィショップ */
+/** ショップごとの しなもの */
+export const SHOP_STOCK: Record<string, string[]> = {
+  shop1: ['takeball', 'potion', 'spray-100', 'spray-150'],
+  shop2: ['takeball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
+  shop3: ['takeball', 'good-ball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
+  shop4: ['takeball', 'good-ball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
+  shop5: ['takeball', 'good-ball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
+};
+
 export const SHOP_COUNTS = [1, 5, 10];
 async function shop(stock: string[], speaker: string): Promise<void> {
   let first = true;
@@ -112,14 +121,14 @@ async function pickFromList(question: string, labels: string[]): Promise<number>
 }
 
 export const NPC_SCRIPTS: Record<string, NpcScript> = {
-  'shop1-clerk': (_ctx, speaker) => shop(['takeball', 'potion'], speaker),
-  'shop2-clerk': (_ctx, speaker) => shop(['takeball', 'potion', 'super-potion'], speaker),
-  'shop3-clerk': (_ctx, speaker) => shop(['takeball', 'good-ball', 'potion', 'super-potion'], speaker),
+  'shop1-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop1, speaker),
+  'shop2-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop2, speaker),
+  'shop3-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop3, speaker),
   'center3-nurse': (_ctx, speaker) => nurse('center3', speaker),
-  'shop5-clerk': (_ctx, speaker) => shop(['takeball', 'good-ball', 'potion', 'super-potion'], speaker),
+  'shop5-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop5, speaker),
   'center5-nurse': (_ctx, speaker) => nurse('center5', speaker),
   'center6-nurse': (_ctx, speaker) => nurse('center6', speaker),
-  'shop4-clerk': (_ctx, speaker) => shop(['takeball', 'good-ball', 'potion', 'super-potion'], speaker),
+  'shop4-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop4, speaker),
   'center4-nurse': (_ctx, speaker) => nurse('center4', speaker),
   'center1-nurse': (_ctx, speaker) => nurse('center1', speaker),
   'center2-nurse': (_ctx, speaker) => nurse('center2', speaker),

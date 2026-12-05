@@ -300,9 +300,10 @@ export class BattleScene extends Phaser.Scene {
       return i < 0 ? null : { type: 'move', index: i };
     }
     if (cmd === 1) {
-      const ids = Object.keys(gameState.bag).filter((id) => gameState.bag[id] > 0 && ITEMS[id]);
+      // バトルで つかえる もの だけ（スプレーは マップで つかう）
+      const ids = Object.keys(gameState.bag).filter((id) => gameState.bag[id] > 0 && ITEMS[id] && (ITEMS[id].heal || ITEMS[id].ballRate));
       if (ids.length === 0) {
-        await say(['バッグに なにも はいって いない！']);
+        await say(['バトルで つかえる どうぐが ない！']);
         return null;
       }
       const i = await ask(
