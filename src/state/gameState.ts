@@ -122,6 +122,26 @@ export class GameState {
     return 'box';
   }
 
+  /** スプレーの のこり 歩数（0 なら きいて いない） */
+  sprayLeft = 0;
+
+  /** スプレーを つかう。まだ きいて いる ときや もって いない ときは false */
+  useSpray(itemId: string): boolean {
+    const steps = ITEMS[itemId]?.spraySteps;
+    if (!steps || (this.bag[itemId] ?? 0) <= 0 || this.sprayLeft > 0) return false;
+    this.bag[itemId]--;
+    if (this.bag[itemId] <= 0) delete this.bag[itemId];
+    this.sprayLeft = steps;
+    return true;
+  }
+
+  /** 1 歩 あるいた。ちょうど きれたら true */
+  stepSpray(): boolean {
+    if (this.sprayLeft <= 0) return false;
+    this.sprayLeft--;
+    return this.sprayLeft === 0;
+  }
+
   addItem(id: string, count = 1): void {
     this.bag[id] = (this.bag[id] ?? 0) + count;
   }

@@ -322,9 +322,16 @@ export class WorldScene extends Phaser.Scene {
       }
     }
 
+    // スプレーが きいて いる あいだは 野生の タケモンが 出ない
+    const sprayOn = gameState.sprayLeft > 0;
+    if (gameState.stepSpray()) {
+      this.runEvent(() => say(['スプレーの こうかが きれた！']));
+      return;
+    }
+
     // 草むらで野生のタケモンが出る
     const ch = effectiveChar(this.map, this.tileX, this.tileY, HAS);
-    if (isEncounterTile(ch) && gameState.canFight) {
+    if (!sprayOn && isEncounterTile(ch) && gameState.canFight) {
       const found = rollEncounter(this.map.id, Math.random, gameState.has('beatGymLeader1'));
       if (found) this.startBattle(createTakemon(found.species, found.level));
     }

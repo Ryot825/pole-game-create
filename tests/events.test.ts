@@ -270,7 +270,7 @@ describe('ストーリーのイベント', () => {
   it('お店で たけボールを 買える', async () => {
     gameState.money = 1000;
     // たけボール → 1こ、たけボール → 5こ（たりない）、たけボール → 1こ、やめる
-    picks.push(0, 0, 0, 1, 0, 0, 2);
+    picks.push(0, 0, 0, 1, 0, 0, 4);
     await NPC_SCRIPTS['shop1-clerk'](ctxOf(), 'てんいん');
     expect(picks).toHaveLength(0);
     expect(gameState.bag.takeball).toBe(2);
@@ -341,5 +341,13 @@ describe('ストーリーのイベント', () => {
     await NPC_SCRIPTS['gym2-leader'](ctxOf({ save: () => { saves++; badgesAtSave = [...gameState.badges]; } }), 'あらごん');
     expect(saves).toBe(1);
     expect(badgesAtSave).toContain('すみびバッジ');
+  });
+});
+
+describe('ショップの スプレー', () => {
+  it('どの ショップでも 100ぽ と 150ぽ の スプレーを うって いる', async () => {
+    const { SHOP_STOCK } = await import('../src/world/events');
+    expect(Object.keys(SHOP_STOCK).length).toBeGreaterThanOrEqual(5);
+    for (const stock of Object.values(SHOP_STOCK)) expect(stock).toEqual(expect.arrayContaining(['spray-100', 'spray-150']));
   });
 });

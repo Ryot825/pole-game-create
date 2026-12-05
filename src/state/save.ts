@@ -29,6 +29,8 @@ export interface SaveData {
   respawn: SavePosition;
   badges: string[];
   starter?: 'rikumon' | 'ritsumon';
+  /** スプレーの のこり 歩数 */
+  sprayLeft?: number;
 }
 
 /** 保存先（テストでは差し替える） */
@@ -60,6 +62,7 @@ export function toSaveData(state: GameState, position: SavePosition, now = Date.
     respawn: copy(state.respawn),
     badges: [...state.badges],
     ...(state.starter ? { starter: state.starter } : {}),
+    ...(state.sprayLeft > 0 ? { sprayLeft: state.sprayLeft } : {}),
   };
 }
 
@@ -114,6 +117,7 @@ export function fromSaveData(raw: unknown): { state: GameState; position: SavePo
   s.bag = {};
   for (const [id, n] of Object.entries(d.bag ?? {})) if (id in ITEMS && Number.isInteger(n) && n > 0) s.bag[id] = n;
   s.money = Number.isFinite(d.money) ? Math.max(0, Math.floor(d.money)) : 0;
+  s.sprayLeft = Number.isFinite(d.sprayLeft) ? Math.max(0, Math.min(999, Math.floor(d.sprayLeft!))) : 0;
   if (validPos(d.respawn)) s.respawn = safePosition(d.respawn);
   if (d.starter === 'rikumon' || d.starter === 'ritsumon') s.starter = d.starter;
   s.badges = Array.isArray(d.badges) ? d.badges.filter((b) => typeof b === 'string') : [];

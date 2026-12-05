@@ -236,3 +236,38 @@ describe('ボックス', () => {
     for (const m of Object.values(MAPS).filter((x) => x.name === 'タケモンかいふくセンター')) expect(m.inspects?.some((i) => i.script === 'box-pc'), m.id).toBe(true);
   });
 });
+
+describe('タケよけスプレー', () => {
+  beforeEach(() => newGame());
+  it('100ぽ・150ぽ の スプレーが ある', async () => {
+    const { ITEMS } = await import('../src/data/items');
+    expect(ITEMS['spray-100'].spraySteps).toBe(100);
+    expect(ITEMS['spray-150'].spraySteps).toBe(150);
+  });
+  it('つかうと その ほすう だけ きいて、きれた ときに しらせる', () => {
+    gameState.addItem('spray-100', 2);
+    expect(gameState.useSpray('spray-100')).toBe(true);
+    expect(gameState.bag['spray-100']).toBe(1);
+    expect(gameState.sprayLeft).toBe(100);
+    // きいて いる あいだは もう 1 つ つかえない
+    expect(gameState.useSpray('spray-100')).toBe(false);
+    let ended = 0;
+    for (let i = 0; i < 100; i++) if (gameState.stepSpray()) ended = i + 1;
+    expect(ended).toBe(100);
+    expect(gameState.sprayLeft).toBe(0);
+    expect(gameState.stepSpray()).toBe(false);
+  });
+  it('もって いない スプレーや ほかの どうぐは つかえない', () => {
+    expect(gameState.useSpray('spray-150')).toBe(false);
+    gameState.addItem('potion', 1);
+    expect(gameState.useSpray('potion')).toBe(false);
+  });
+  it('のこり ほすうは セーブ される', () => {
+    gameState.receiveStarter('rikumon');
+    gameState.addItem('spray-150', 1);
+    gameState.useSpray('spray-150');
+    gameState.stepSpray();
+    const r = fromSaveData(JSON.parse(JSON.stringify(toSaveData(gameState, POS, 0))))!;
+    expect(r.state.sprayLeft).toBe(149);
+  });
+});
