@@ -32,12 +32,12 @@ const list: MoveDef[] = [
   // くさ
   { id: 'leaf-cutter', name: 'はっぱカッター', type: 'grass', power: 45, accuracy: 100, pp: 25, description: 'するどい はっぱを とばして きりつける。' },
   { id: 'bamboo-spear', name: 'たけやり', type: 'grass', power: 70, accuracy: 95, pp: 15, description: 'とがった たけで ちからいっぱい つく。' },
+  { id: 'whirl-leaf', name: 'うずまきリーフ', type: 'grass', power: 95, accuracy: 90, pp: 8, description: 'うみくさの はを うずに まいて たたきつける。' },
   { id: 'bamboo-storm', name: 'ささあらし', type: 'grass', power: 90, accuracy: 95, pp: 10, description: 'するどい ささの はを あらしの ように ふきつける。' },
   // みず
   { id: 'water-gun', name: 'みずでっぽう', type: 'water', power: 40, accuracy: 100, pp: 25, description: 'みずを いきおいよく ふきかける。' },
   { id: 'bubble', name: 'あわ', type: 'water', power: 50, accuracy: 100, pp: 25, description: 'たくさんの あわを ぶつける。' },
   { id: 'water-blade', name: 'みずのやいば', type: 'water', power: 75, accuracy: 95, pp: 15, description: 'みずを やいばのように して きりさく。' },
-  { id: 'whirlpool-strike', name: 'うずしおアタック', type: 'water', power: 95, accuracy: 90, pp: 8, description: 'おおきな うずに まきこんで たたきつける。' },
   { id: 'downpour', name: 'おおあめ', type: 'water', power: 90, accuracy: 95, pp: 10, description: 'はげしい あめを たたきつける。' },
   // ほのお
   { id: 'ember', name: 'ひのこ', type: 'fire', power: 40, accuracy: 100, pp: 25, description: 'ちいさな ほのおを とばす。' },

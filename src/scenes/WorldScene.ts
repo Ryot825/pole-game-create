@@ -272,7 +272,7 @@ export class WorldScene extends Phaser.Scene {
 
   /** 1 マス歩き終わったとき */
   private onStep(): void {
-    const warp = this.map.warps.find((w) => w.x === this.tileX && w.y === this.tileY);
+    const warp = this.map.warps.find((w) => w.x === this.tileX && w.y === this.tileY && (!w.when || gameState.has(w.when)));
     if (warp?.spin) {
       // うずしお：ぐるぐる まわって すいこまれる
       this.warping = true;

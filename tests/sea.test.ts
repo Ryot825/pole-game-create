@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DIR_VECTORS, Direction } from '../src/input/direction';
 import { MAPS, MapId } from '../src/world/maps';
-import { driftPath, effectiveChar, passable } from '../src/world/movement';
+import { driftPath, effectiveChar, passable, tileTexture } from '../src/world/movement';
 import { NPC_SCRIPTS } from '../src/world/events';
 
 /**
@@ -32,12 +32,13 @@ function step(s: State, dir: Direction): State | { exit: MapId } | null {
   if (!passable(map, x, y, has) || npcAt(s.map, x, y)) return null;
   const gate = map.warps.find((w) => w.x === x && w.y === y && w.requires);
   if (gate && !has(gate.requires!)) return null;
-  const warpAt = (wx: number, wy: number) => map.warps.some((w) => w.x === wx && w.y === wy);
+  const live = (w: (typeof map.warps)[number]) => !w.when || has(w.when);
+  const warpAt = (wx: number, wy: number) => map.warps.some((w) => w.x === wx && w.y === wy && live(w));
   if (!warpAt(x, y)) {
     const path = driftPath(map, x, y, has, (bx, by) => npcAt(s.map, bx, by), warpAt);
     if (path.length) ({ x, y } = path[path.length - 1]);
   }
-  const warp = map.warps.find((w) => w.x === x && w.y === y);
+  const warp = map.warps.find((w) => w.x === x && w.y === y && live(w));
   if (warp) {
     if (!LOCAL.includes(warp.to)) return { exit: warp.to };
     return { map: warp.to, x: warp.tx, y: warp.ty, low: s.low };
@@ -140,20 +141,25 @@ describe('うずしおの うみ：しおの みちひき と しずんだ ふ�
 describe('うずしおの うみ：うずしおワープ と うみの ぬし', () => {
   const all = explore(ENTRY);
 
-  it('ひみつの しまには しおが みちて いる ときの ただしい うずから だけ いける', () => {
-    expect(at(all, 'islet', 6, 9, false)).toBe(true);
-    expect([...all.seen.values()].some((s) => s.map === 'islet' && s.low)).toBe(false);
+  it('ひみつの しまへの うずは しおが ひいた ときだけ あらわれて、のれる', () => {
+    expect(at(all, 'islet', 6, 9, true)).toBe(true);
+    expect([...all.seen.values()].some((s) => s.map === 'islet' && !s.low)).toBe(false);
+    // しおを ひかせないと しまには いけない
+    const r = explore(ENTRY, false);
+    expect([...r.seen.values()].some((s) => s.map === 'islet')).toBe(false);
     const islet = MAPS.sea.warps.filter((w) => w.to === 'islet');
     expect(islet).toHaveLength(1);
-    expect(islet[0]).toMatchObject({ x: 16, y: 29, spin: true });
+    expect(islet[0]).toMatchObject({ x: 16, y: 29, spin: true, when: 'lowTide' });
   });
 
-  it('ただしい うずは しおが ひくと いわに かこまれる（ヒント）', () => {
+  it('しおが みちて いると うずは みえず ただの うみ、ひくと うずの えに かわる', () => {
     const s = MAPS.sea;
-    const low = (f: string) => f === 'lowTide';
-    for (const [dx, dy] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) {
+    expect(tileTexture(s, 16, 29, () => false)).toBe('tile-water');
+    expect(tileTexture(s, 16, 29, (f) => f === 'lowTide')).toBe('tile-whirlpool');
+    // まわりは どちらでも とおれる
+    for (const [dx, dy] of [[0, -1], [-1, 0], [1, 0], [0, 1]]) {
       expect(passable(s, 16 + dx, 29 + dy, () => false)).toBe(true);
-      expect(passable(s, 16 + dx, 29 + dy, low)).toBe(false);
+      expect(passable(s, 16 + dx, 29 + dy, (f) => f === 'lowTide')).toBe(true);
     }
   });
 

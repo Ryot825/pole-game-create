@@ -485,10 +485,10 @@ const list: TrainerDef[] = [
     name: 'ジムリーダー としお',
     sprite: 'leader',
     music: 'lastbattle',
-    team: [{ species: 'kingryou', level: 36 }, { species: 'takitake', level: 36 }, { species: 'toshibu', level: 42 }],
+    team: [{ species: 'kingryou', level: 36 }, { species: 'takitake', level: 36 }, { species: 'toshibu', level: 43 }],
     teamVs: {
-      rikumon: [{ species: 'kingryou', level: 36 }, { species: 'takitake', level: 36 }, { species: 'toshibu', level: 42 }],
-      ritsumon: [{ species: 'sumigon', level: 36 }, { species: 'takitake', level: 36 }, { species: 'toshibu', level: 42 }],
+      rikumon: [{ species: 'kingryou', level: 36 }, { species: 'takitake', level: 36 }, { species: 'toshibu', level: 43 }],
+      ritsumon: [{ species: 'sumigon', level: 36 }, { species: 'takitake', level: 36 }, { species: 'toshibu', level: 43 }],
     },
     reward: 9999,
     flag: 'beatGym4Leader',
@@ -558,7 +558,7 @@ const list: TrainerDef[] = [
     flag: 'beatWreckTrainer2',
     intro: ['たからばこは あたしが\nさきに みつけたのよ！'],
     defeat: ['くやしい～！'],
-    after: ['うずしおの なかには\nひみつの しまに つながる\nうずが あるって うわさよ。'],
+    after: ['しおが ひくと あらわれる\nうずが あって、ひみつの しまに\nつながって いるって うわさよ。'],
     sight: 2,
   },
   {

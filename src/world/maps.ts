@@ -52,6 +52,8 @@ export interface Warp {
   blockedLines?: string[];
   /** うずしお：ぐるぐる まわって とばされる */
   spin?: boolean;
+  /** この フラグが たって いる ときだけ つかえる（しおが ひくと あらわれる うず など） */
+  when?: StoryFlag;
 }
 
 export interface NpcDef {
@@ -1315,9 +1317,9 @@ const sea: GameMap = {
     'RqqqqqqqqqRqqqqqqzqRqqqRRRRRRRRRRRRR',
     'RqqMMiMMqqRqzqqqqqqRqqqRRRRRRRRRRRRR',
     'RqqMMMMMqqRqqqqqqqqRqqqRRRRRRRRRRRRR',
-    'RqqMMMMMqqRqqqqlllqRqqqRRRRRRRRRRRRR',
-    'RqqqqqqqqqRqqqqlzlqRqqqRRRRRRRRRRRRR',
-    'RqqqqqqqqqRqzqqlllqRqqqRRRRRRRRRRRRR',
+    'RqqMMMMMqqRqqqqqqqqRqqqRRRRRRRRRRRRR',
+    'RqqqqqqqqqRqqqqqyqqRqqqRRRRRRRRRRRRR',
+    'RqqqqqqqqqRqzqqqqqqRqqqRRRRRRRRRRRRR',
     'RqqqqqqqqqRqqqqqqqqRqqqRRRRRRRRRRRRR',
     'RRRRRRRRRRRRRRRRRRRRqqqRRRRRRRRRRRRR',
     'RRRRRRRRRRRRRRRRRRRRRqRRRRRRRRRRRRRR',
@@ -1334,7 +1336,8 @@ const sea: GameMap = {
     { x: 12, y: 26, to: 'sea', tx: 6, ty: 1, facing: 'down', spin: true },
     { x: 17, y: 25, to: 'sea', tx: 25, ty: 6, facing: 'right', spin: true },
     { x: 12, y: 30, to: 'sea', tx: 2, ty: 30, facing: 'right', spin: true },
-    { x: 16, y: 29, to: 'islet', tx: 6, ty: 9, facing: 'up', spin: true },
+    // しおが ひいた ときだけ あらわれる うず
+    { x: 16, y: 29, to: 'islet', tx: 6, ty: 9, facing: 'up', spin: true, when: 'lowTide' },
   ],
   inspects: [{ x: 33, y: 22, script: 'sea-lighthouse' }],
   npcs: [
@@ -1541,7 +1544,7 @@ const islet: GameMap = {
       sprite: 'takemon-uzuryu',
       name: 'うずしおりゅう',
       lines: ['ギャオオオオン！'],
-      symbol: { species: 'uzuryu', level: 33, flag: 'metUzuryu' },
+      symbol: { species: 'uzuryu', level: 27, flag: 'metUzuryu' },
     },
   ],
   signs: [],

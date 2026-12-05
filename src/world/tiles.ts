@@ -80,6 +80,8 @@ export const TILES: Record<string, TileDef> = {
   '^': { texture: 'tile-current-up', blocking: false, current: 'up' },
   _: { texture: 'tile-current-down', blocking: false, current: 'down' },
   z: { texture: 'tile-whirlpool', blocking: false },
+  // かくれた うず：しおが ひくと うずが あらわれる
+  y: { texture: 'tile-water', blocking: false, encounter: true, alt: { flag: 'lowTide', tile: 'z' } },
   // あさせ：しおが ひくと いわに なって とおれない
   l: { texture: 'tile-shoal', blocking: false, alt: { flag: 'lowTide', tile: 'R' } },
   // しずんだ ふね：しおが みちて いると かげだけ（うえを とおれる）、ひくと ふねが あらわれる

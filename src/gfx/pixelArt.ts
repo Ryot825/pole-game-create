@@ -2159,7 +2159,7 @@ SPRITES['tile-chest-open'] = {
 };
 
 SPRITES['takemon-uzuryu'] = {
-  palette: { K: '#0a2040', B: '#3a8ae0', b: '#2a5ab0', C: '#9cd4f4', W: '#ffffff', Y: '#ffd84a', S: '#d8f0ff', a: '#6ac0f0' },
+  palette: { K: '#0a2a20', B: '#3ab08a', b: '#1e7a5a', C: '#a8f0c0', W: '#ffffff', Y: '#ffd84a', S: '#e0f8e8', a: '#6ac0f0' },
   rows: [
     '................................',
     '...........K.......K............',
