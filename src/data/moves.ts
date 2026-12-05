@@ -80,4 +80,10 @@ const list: MoveDef[] = [
   { id: 'blizzard-crash', name: 'ブリザードクラッシュ', type: 'ice', power: 100, accuracy: 90, pp: 5, description: 'ふぶきを まとって からだごと ぶつかる。' },
 ];
 
+/** だい 2・3 しょうで おぼえる わざ（レベルを こえて いたら つぎの レベルアップで おぼえる） */
+export const CHAPTER_MOVES: ReadonlySet<string> = new Set([
+  'mega-tackle', 'take-ougi', 'bamboo-whip', 'grove-wrath', 'whirl-water', 'great-wave', 'burning-bamboo',
+  'blast-flame', 'bolt-kick', 'thunder-drop', 'rock-smash-b', 'mountain-fall', 'frost-punch', 'blizzard-crash',
+]);
+
 export const MOVES: Record<string, MoveDef> = Object.fromEntries(list.map((m) => [m.id, m]));

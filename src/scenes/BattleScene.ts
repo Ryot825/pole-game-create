@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { FONT_FAMILY, PAD_AREA_HEIGHT } from '../config/layout';
 import { Battle, BattleEvent, BattleResult, PlayerAction, Side } from '../battle/engine';
 import { SPECIES } from '../data/takemon';
-import { MOVES } from '../data/moves';
+import { CHAPTER_MOVES, MOVES } from '../data/moves';
 import { ITEMS } from '../data/items';
 import { TYPE_COLORS, TYPE_NAMES } from '../data/types';
 import { gameState, PLAYER_NAME } from '../state/gameState';
@@ -242,6 +242,7 @@ export class BattleScene extends Phaser.Scene {
       const give = await ask([`それでは……\n${move}を おぼえるのを\nあきらめますか？`], ['はい', 'いいえ']);
       if (give === 0) {
         await say([`${name}は ${move}を\nおぼえずに おわった！`]);
+        if (CHAPTER_MOVES.has(moveId)) (mon.skippedMoves ??= []).push(moveId);
         return;
       }
     }

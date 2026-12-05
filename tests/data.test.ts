@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { SPECIES, SPECIES_LIST, STARTERS } from '../src/data/takemon';
-import { MOVES } from '../src/data/moves';
+import { CHAPTER_MOVES, MOVES } from '../src/data/moves';
 import { typeEffectiveness } from '../src/data/types';
 import { calcStats, createTakemon, expForLevel, movesAtLevel } from '../src/state/takemon';
 import { GameState, PARTY_MAX } from '../src/state/gameState';
-import { addExp } from '../src/state/growth';
+import { addExp, replaceMove } from '../src/state/growth';
 
 describe('タケモンのデータ', () => {
   it('全部で 45 体、図鑑番号は 1〜45', () => {
@@ -107,5 +107,47 @@ describe('だい 2 しょう・だい 3 しょうで おぼえる わざ', () =>
     mon.exp = expForLevel(mon.level);
     const ups = addExp(mon, expForLevel(e[0].level) - mon.exp);
     expect(ups.at(-1)!.newMoves).toContain(e[0].move);
+  });
+});
+
+describe('だい 2・3 しょうの わざを おぼえる レベルを こえて いた とき', () => {
+  const lv2 = (id: string) => SPECIES[id].learnset.find((l) => CHAPTER_MOVES.has(l.move))!;
+  const upOnce = (mon: ReturnType<typeof createTakemon>) => addExp(mon, expForLevel(mon.level + 1) - mon.exp);
+
+  it('つぎの レベルアップで おぼえる（1 かいだけ）', () => {
+    const e = lv2('ritsupanman');
+    const mon = createTakemon('ritsupanman', e.level + 5);
+    mon.moves = mon.moves.filter((m) => m.id !== e.move);
+    const ups = upOnce(mon);
+    expect(ups[0].newMoves).toContain(e.move);
+    mon.moves[0] = { id: e.move, pp: 1 };
+    expect(upOnce(mon)[0].newMoves).not.toContain(e.move);
+  });
+
+  it('いっきに なんレベルも あがっても 1 かいだけ', () => {
+    const e = lv2('ritsupanman');
+    const mon = createTakemon('ritsupanman', e.level + 1);
+    mon.moves = mon.moves.filter((m) => m.id !== e.move);
+    const ups = addExp(mon, expForLevel(mon.level + 4) - mon.exp);
+    expect(ups.flatMap((u) => u.newMoves).filter((m) => m === e.move)).toHaveLength(1);
+  });
+
+  it('あきらめた・わすれた わざは もう きかない', () => {
+    const e = lv2('ritsupanman');
+    const mon = createTakemon('ritsupanman', e.level + 5);
+    mon.moves = mon.moves.filter((m) => m.id !== e.move);
+    mon.skippedMoves = [e.move];
+    expect(upOnce(mon)[0].newMoves).not.toContain(e.move);
+    const m2 = createTakemon('ritsupanman', e.level + 5);
+    const i = m2.moves.findIndex((m) => m.id === e.move);
+    if (i >= 0) replaceMove(m2, i, 'tackle');
+    else (m2.skippedMoves ??= []).push(e.move);
+    expect(upOnce(m2)[0].newMoves).not.toContain(e.move);
+  });
+
+  it('ふつうの わざ（だい 1 しょう）は おもいださない', () => {
+    const mon = createTakemon('ritsupanman', 30);
+    mon.moves = [{ id: 'tackle', pp: 35 }];
+    expect(upOnce(mon)[0].newMoves.every((m) => CHAPTER_MOVES.has(m) || SPECIES.ritsupanman.learnset.some((l) => l.level === 31 && l.move === m))).toBe(true);
   });
 });
