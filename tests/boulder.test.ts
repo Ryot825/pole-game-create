@@ -3,6 +3,7 @@ import { DIR_VECTORS, Direction } from '../src/input/direction';
 import { MAPS, MapId } from '../src/world/maps';
 import { passable, pushBoulder } from '../src/world/movement';
 import { TILES } from '../src/world/tiles';
+import { ENCOUNTERS } from '../src/world/encounters';
 
 /** いわおし パズルを ぜんぶ さがす（じょうたい = じぶんの ばしょ + いわの ばしょ） */
 const DIRS: Direction[] = ['up', 'down', 'left', 'right'];
@@ -116,6 +117,9 @@ describe('タケマウンテン（7ばんどうろの かくれみちの さき�
       }
     }
     expect(seen.has('6,3')).toBe(false);
+  });
+  it('でんせつの RTドラゴンは やせいで でない', () => {
+    expect((ENCOUNTERS.takemountain ?? []).map((e) => e.species)).not.toContain('rtdragon');
   });
   it('いわの へやの でぐちには いわを おしこめない', () => {
     expect(pushBoulder(MAPS.takemountain, [{ x: 6, y: 4 }], 6, 4, 'up', none, () => false)).toBeNull();
