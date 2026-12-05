@@ -1,3 +1,4 @@
+import { MOVES } from '../data/moves';
 import { calcStats, createTakemon, fullHeal, TakemonInstance } from './takemon';
 import { ITEMS } from '../data/items';
 import type { MapId } from '../world/maps';
@@ -217,6 +218,26 @@ export class GameState {
     mon.hp += healed;
     this.bag[itemId]--;
     return healed;
+  }
+
+  /** ひんしの タケモンを げんきに する。もどった HP（つかえなかったら 0） */
+  useReviveItem(itemId: string, mon: TakemonInstance): number {
+    const item = ITEMS[itemId];
+    if (!item?.revive || (this.bag[itemId] ?? 0) <= 0 || mon.hp > 0) return 0;
+    const max = calcStats(mon.species, mon.level).hp;
+    mon.hp = Math.max(1, Math.floor(max * item.revive));
+    this.bag[itemId]--;
+    return mon.hp;
+  }
+
+  /** わざの PP を ぜんぶ もどす（へって いなければ つかわない） */
+  usePpItem(itemId: string, mon: TakemonInstance): boolean {
+    const item = ITEMS[itemId];
+    if (!item?.ppRestore || (this.bag[itemId] ?? 0) <= 0) return false;
+    if (mon.moves.every((m) => m.pp >= MOVES[m.id].pp)) return false;
+    for (const m of mon.moves) m.pp = MOVES[m.id].pp;
+    this.bag[itemId]--;
+    return true;
   }
 
   /** お店で買う。お金が足りなければ false */

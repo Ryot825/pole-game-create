@@ -1,6 +1,6 @@
 import { SPECIES } from '../data/takemon';
 import { gameState, GYM_BADGES, PLAYER_NAME } from '../state/gameState';
-import { ask, say } from '../ui/dialog';
+import { ask, pickFromList, say } from '../ui/dialog';
 import { ITEMS } from '../data/items';
 import { sfx } from '../audio/sound';
 import type { MapId } from './maps';
@@ -60,15 +60,17 @@ export const SHOP_STOCK: Record<string, string[]> = {
   shop1: ['takeball', 'potion', 'spray-100', 'spray-150'],
   shop2: ['takeball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
   shop3: ['takeball', 'good-ball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
-  shop4: ['takeball', 'good-ball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
-  shop5: ['takeball', 'good-ball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
-  shop6: ['good-ball', 'super-ball', 'super-potion', 'hyper-potion', 'spray-100', 'spray-150'],
-  shop7: ['good-ball', 'super-ball', 'super-potion', 'hyper-potion', 'spray-100', 'spray-150'],
-  shop8: ['good-ball', 'super-ball', 'super-potion', 'hyper-potion', 'spray-100', 'spray-150'],
-  tower: ['super-ball', 'hyper-potion', 'max-potion', 'spray-100', 'spray-150'],
+  shop4: ['takeball', 'good-ball', 'potion', 'super-potion', 'revive', 'spray-100', 'spray-150'],
+  shop5: ['takeball', 'good-ball', 'super-ball', 'potion', 'super-potion', 'revive', 'spray-100', 'spray-150'],
+  shop6: ['good-ball', 'super-ball', 'super-potion', 'hyper-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150'],
+  shop7: ['good-ball', 'super-ball', 'hyper-ball', 'super-potion', 'hyper-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150'],
+  shop8: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150'],
+  tower: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'max-revive', 'pp-restore', 'spray-100', 'spray-150'],
 };
 
 export const SHOP_COUNTS = [1, 5, 10];
+/** ショップの いちらんは 1 ページ 5 こまで（がめんから はみださない） */
+export const SHOP_PER_PAGE = 5;
 /** かいものを した ときは true */
 async function shop(stock: string[], speaker: string): Promise<boolean> {
   let first = true;
@@ -76,12 +78,8 @@ async function shop(stock: string[], speaker: string): Promise<boolean> {
   for (;;) {
     const greet = first ? 'いらっしゃいませ！\nなにを おもとめですか？' : 'ほかにも なにか いかがですか？';
     first = false;
-    const i = await ask(
-      [`${greet}\n（おかね ${gameState.money}えん）`],
-      [...stock.map((id) => `${ITEMS[id].name}　${ITEMS[id].price}えん`), 'やめる'],
-      speaker,
-    );
-    if (i < 0 || i >= stock.length) break;
+    const i = await pickFromList(`${greet}\n（おかね ${gameState.money}えん）`, stock.map((id) => `${ITEMS[id].name}　${ITEMS[id].price}えん`), speaker, SHOP_PER_PAGE);
+    if (i < 0) break;
     const item = ITEMS[stock[i]];
     const n = await ask(
       [`${item.name}ですね。\n${item.description}`, 'いくつ おもとめですか？'],
@@ -110,25 +108,6 @@ async function giveBoat(speaker: string): Promise<void> {
   await say([`${PLAYER_NAME}は ふねを もらった！`, '（しおさいタウンの みなみの\nさんばしから うみへ でられる！）']);
 }
 
-/** ながい いちらんから 1 つ えらぶ（4 こずつ ページを めくる）。やめたら -1 */
-async function pickFromList(question: string, labels: string[]): Promise<number> {
-  const PER = 4;
-  let page = 0;
-  for (;;) {
-    const start = page * PER;
-    const shown = labels.slice(start, start + PER);
-    const more = labels.length > PER;
-    const choices = [...shown, ...(more ? ['つぎへ'] : []), 'やめる'];
-    const pageNote = more ? `（${page + 1}/${Math.ceil(labels.length / PER)}）` : '';
-    const c = await ask([question + pageNote], choices);
-    if (c < shown.length) return start + c;
-    if (more && c === shown.length) {
-      page = (page + 1) % Math.ceil(labels.length / PER);
-      continue;
-    }
-    return -1;
-  }
-}
 
 /** リーグタワーの てんいんさん：なにも かわずに つづけて はなしかけた かいすう */
 let towerNoBuy = 0;

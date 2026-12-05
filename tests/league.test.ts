@@ -4,7 +4,7 @@ import { MAPS, MapId } from '../src/world/maps';
 import { passable, pushBoulder, slideMove } from '../src/world/movement';
 import { TILES } from '../src/world/tiles';
 import { ENCOUNTERS } from '../src/world/encounters';
-import { ENTER_SCRIPTS, NPC_SCRIPTS, SHOP_STOCK, resetTowerClerk } from '../src/world/events';
+import { ENTER_SCRIPTS, NPC_SCRIPTS, SHOP_PER_PAGE, SHOP_STOCK, resetTowerClerk } from '../src/world/events';
 import type { EventContext } from '../src/world/events';
 import { gameState, GYM_BADGES, newGame } from '../src/state/gameState';
 import { dialog } from '../src/ui/dialog';
@@ -237,7 +237,8 @@ describe('だい 3 しょうの イベント', () => {
     expect(gameState.has('passedGate8')).toBe(true);
   });
 
-  const quit = SHOP_STOCK.tower.length;
+  // 1 ページめの「やめる」（5 こ ＋ つぎへ の つぎ）
+  const quit = Math.min(SHOP_STOCK.tower.length, SHOP_PER_PAGE) + (SHOP_STOCK.tower.length > SHOP_PER_PAGE ? 1 : 0);
 
   it('まさかの しかけ：なにも かわずに 3 かい はなしかけると てんいんさんは ゴーストたけ', async () => {
     const hidden: string[] = [];
@@ -341,3 +342,32 @@ describe('だい 3 しょうの イベント', () => {
     expect(chapter).toBe(0);
   });
 });
+
+describe('あたらしい どうぐ', () => {
+  beforeEach(() => newGame());
+  it('げんきのかけらは ひんしの タケモンだけ HP はんぶんで げんきに する', async () => {
+    const { createTakemon, calcStats } = await import('../src/state/takemon');
+    const t = createTakemon('rikumon', 50);
+    gameState.addItem('revive', 2);
+    expect(gameState.useReviveItem('revive', t)).toBe(0);
+    t.hp = 0;
+    expect(gameState.useReviveItem('revive', t)).toBe(Math.floor(calcStats('rikumon', 50).hp * 0.5));
+    expect(gameState.bag.revive).toBe(1);
+  });
+  it('ピーピーエイドは へった PP を ぜんぶ もどす', async () => {
+    const { createTakemon } = await import('../src/state/takemon');
+    const t = createTakemon('rikumon', 50);
+    gameState.addItem('pp-restore', 1);
+    expect(gameState.usePpItem('pp-restore', t)).toBe(false);
+    const full = t.moves.map((m) => m.pp);
+    for (const m of t.moves) m.pp = 0;
+    expect(gameState.usePpItem('pp-restore', t)).toBe(true);
+    expect(t.moves.map((m) => m.pp)).toEqual(full);
+  });
+  it('ショップの しなものは ふえた。あとの まちほど いい どうぐ', () => {
+    expect(SHOP_STOCK.tower).toEqual(expect.arrayContaining(['hyper-ball', 'max-revive', 'pp-restore', 'max-potion']));
+    expect(SHOP_STOCK.shop8).toEqual(expect.arrayContaining(['hyper-ball', 'revive', 'pp-restore']));
+    expect(SHOP_STOCK.shop1).not.toContain('revive');
+  });
+});
+
