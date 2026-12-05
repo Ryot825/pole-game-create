@@ -212,7 +212,7 @@ const list: SpeciesDef[] = [
     description: 'うみべの いわばに すむ タケモン。\nかいがらの ぼうしで しおかぜを ふせぐ。',
   },
   {
-    id: 'rtdragon', no: 36, category: 'sub', name: 'RTドラゴン', type: 'normal',
+    id: 'rtdragon', no: 39, category: 'legend', name: 'RTドラゴン', type: 'normal',
     base: { hp: 82, atk: 86, def: 74, spd: 80 }, catchRate: 110, baseExp: 220,
     learnset: [
       { level: 1, move: 'quick-attack' }, { level: 1, move: 'thunder-shock' }, { level: 18, move: 'fire-fang' },
@@ -272,7 +272,7 @@ const list: SpeciesDef[] = [
     description: 'さいきょうと よばれる まぼろしの\nタケモン。 としおの あいぼうで\nその ちからは はかりしれない。',
   },
   {
-    id: 'kaenryou', no: 37, category: 'sub', name: 'かえんりょう', type: 'fire',
+    id: 'kaenryou', no: 36, category: 'sub', name: 'かえんりょう', type: 'fire',
     base: { hp: 85, atk: 84, def: 80, spd: 86 }, catchRate: 45, baseExp: 260,
     learnset: [
       { level: 1, move: 'ember' }, { level: 1, move: 'quick-attack' }, { level: 20, move: 'fire-fang' },
@@ -304,7 +304,7 @@ const list: SpeciesDef[] = [
     description: 'りつきーこんぐが さいごに しんかした すがた。\nみずいろの マフラーを なびかせ\nなみの うえを はしって たすけに いく。',
   },
   {
-    id: 'queenhito', no: 38, category: 'sub', name: 'クイーンひと', type: 'normal',
+    id: 'queenhito', no: 37, category: 'sub', name: 'クイーンひと', type: 'normal',
     base: { hp: 76, atk: 80, def: 74, spd: 90 }, catchRate: 15, baseExp: 240,
     learnset: [
       { level: 1, move: 'tackle' }, { level: 1, move: 'quick-attack' }, { level: 20, move: 'takenoko-attack' },
@@ -457,7 +457,7 @@ const list: SpeciesDef[] = [
     description: 'かみなりぐもの タケモン。\nごろごろ なると ちかくに いる あいずだ。',
   },
   {
-    id: 'baketake', no: 39, category: 'sub', name: 'ゴーストたけ', type: 'normal',
+    id: 'baketake', no: 38, category: 'sub', name: 'ゴーストたけ', type: 'normal',
     base: { hp: 86, atk: 90, def: 84, spd: 90 }, catchRate: 25, baseExp: 260,
     learnset: [
       { level: 1, move: 'quick-attack' }, { level: 1, move: 'takenoko-attack' }, { level: 40, move: 'bamboo-sweep' },

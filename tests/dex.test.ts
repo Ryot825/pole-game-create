@@ -26,8 +26,8 @@ describe('タケモンずかん', () => {
     expect(SPECIES_LIST.map((s) => s.no)).toEqual(Array.from({ length: 45 }, (_, i) => i + 1));
     const names = (c: Parameters<typeof dexEntries>[0]) => dexEntries(c).map((s) => s.id);
     expect(names('common')).toHaveLength(33);
-    expect(names('sub')).toEqual(['kingryou', 'kotarou', 'rtdragon', 'kaenryou', 'queenhito', 'baketake']);
-    expect(names('legend')).toEqual(['takeking', 'takequeen', 'takejack']);
+    expect(names('sub')).toEqual(['kingryou', 'kotarou', 'kaenryou', 'queenhito', 'baketake']);
+    expect(names('legend')).toEqual(['rtdragon', 'takeking', 'takequeen', 'takejack']);
     expect(names('rare')).toEqual(['toshibu', 'emperordragon', 'maxdragon']);
     expect(names('common').slice(0, 3)).toEqual(['rikumon', 'rikutokong', 'rikupanman']);
     // しんかは となりあう ばんごう
@@ -51,7 +51,7 @@ describe('タケモンずかん', () => {
     gameState.addTakemon(createTakemon('queenhito', 70));
     expect(gameState.caught.has('ritsumon')).toBe(true);
     expect(gameState.caught.has('queenhito')).toBe(true);
-    expect(dexCount(gameState, 'sub')).toEqual({ seen: 1, caught: 1, total: 6 });
+    expect(dexCount(gameState, 'sub')).toEqual({ seen: 1, caught: 1, total: 5 });
   });
 
   it('セーブに のこる。まえの セーブは てもち・ボックス・たおした シンボルから うめる', () => {
