@@ -100,3 +100,35 @@ export function pushBoulder(
   if (t?.current) return null;
   return { x: nx, y: ny };
 }
+
+/** こおりの ゆかか */
+export function isIce(map: GameMap, x: number, y: number, has: Has): boolean {
+  return effectiveTile(map, x, y, has)?.ice === true;
+}
+
+/**
+ * (x,y) から dir に 1 マス すすんだ あと、こおりの うえなら とまれる ところまで すべる。
+ * うごけなければ null。とまった ばしょを かえす（ワープの マスでは とまる）。
+ */
+export function slideMove(
+  map: GameMap,
+  x: number,
+  y: number,
+  dir: Direction,
+  has: Has,
+  blocked: (x: number, y: number) => boolean = () => false,
+  warpAt: (x: number, y: number) => boolean = () => false,
+): { x: number; y: number } | null {
+  const v = DIR_VECTORS[dir];
+  let cx = x + v.x;
+  let cy = y + v.y;
+  if (!passable(map, cx, cy, has) || blocked(cx, cy)) return null;
+  while (isIce(map, cx, cy, has) && !warpAt(cx, cy)) {
+    const nx = cx + v.x;
+    const ny = cy + v.y;
+    if (!passable(map, nx, ny, has) || blocked(nx, ny)) break;
+    cx = nx;
+    cy = ny;
+  }
+  return { x: cx, y: cy };
+}

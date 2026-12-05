@@ -14,6 +14,8 @@ export interface TileDef {
   counter?: boolean;
   /** うみの ながれ：のると この むきへ ながされる */
   current?: Direction;
+  /** こおりの ゆか：のると とまれる ところまで すべる */
+  ice?: boolean;
   /** この フラグが たつと べつの マス（tile）に かわる（しおが ひくと あらわれる いわ など） */
   alt?: { flag: StoryFlag; tile: string };
 }
@@ -101,6 +103,11 @@ export const TILES: Record<string, TileDef> = {
   a: { texture: 'tile-chest', blocking: true },
   // かくし通路：かべに 見えるが とおれる
   Y: { texture: 'tile-cavewall', blocking: false },
+  // ゆきやま（だい 2 しょう）
+  ':': { texture: 'tile-snow', blocking: false },
+  ';': { texture: 'tile-snowrough', blocking: false, encounter: true },
+  '/': { texture: 'tile-ice', blocking: false, ice: true },
+  '!': { texture: 'tile-snowrock', blocking: true },
 };
 
 /** 野生の タケモンが 出る マスか */

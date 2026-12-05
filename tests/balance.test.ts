@@ -201,6 +201,13 @@ describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s
     expect(team('gym6-leader', st)).toHaveLength(5);
   });
 
+  it('ゆきみジム（7 つめ・むずかしめ）：4 たい Lv52 では かちにくく、Lv58 なら かちこせる', () => {
+    const third = st === 'rikumon' ? 'rikupanman' : 'ritsupanman';
+    const P = (lv: number) => [C(third, lv), C('kaenryou', lv - 1), C('rtdragon', lv - 1), C('goroiwa', lv - 2)];
+    expect(pct(() => fight(P(52), team('gym7-leader', st)))).toBeLessThan(45);
+    expect(pct(() => fight(P(58), team('gym7-leader', st)))).toBeGreaterThan(60);
+  });
+
   it('としおの チームには クイーンひとが いる', () => {
     expect(team('gym4-leader', st).map((t) => t.species)).toContain('queenhito');
   });

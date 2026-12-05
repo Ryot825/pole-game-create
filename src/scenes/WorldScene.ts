@@ -3,7 +3,7 @@ import { controls } from '../input/Controls';
 import { DIR_VECTORS, Direction } from '../input/direction';
 import { PAD_AREA_HEIGHT, TILE_SIZE, WORLD_ZOOM } from '../config/layout';
 import { GameMap, MAPS, MapId, NpcDef, npcPresent, START_POSITION, symbolSpecies, tileAt } from '../world/maps';
-import { currentAt, effectiveChar, passable, pushBoulder, tileTexture } from '../world/movement';
+import { currentAt, effectiveChar, isIce, passable, pushBoulder, tileTexture } from '../world/movement';
 import { isEncounterTile, TILES } from '../world/tiles';
 import { ask, dialog, say } from '../ui/dialog';
 import { SPECIES } from '../data/takemon';
@@ -67,6 +67,11 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   center7: 'center',
   shop6: 'town3',
   gym6: 'route2',
+  route6: 'route2',
+  town7: 'town4',
+  center8: 'center',
+  shop7: 'town4',
+  gym7: 'route2',
   islet: 'cave',
 };
 const HAS = (f: StoryFlag) => gameState.has(f);
@@ -333,6 +338,17 @@ export class WorldScene extends Phaser.Scene {
       });
     }
     if (warp) return;
+
+    // こおりの うえでは とまれる ところまで すべる
+    if (isIce(this.map, this.tileX, this.tileY, HAS)) {
+      const v = DIR_VECTORS[this.facing];
+      const nx = this.tileX + v.x;
+      const ny = this.tileY + v.y;
+      if (this.isWalkable(nx, ny)) {
+        this.drift(this.facing, nx, ny);
+        return;
+      }
+    }
 
     // うみの ながれに のって いたら ながされる
     const flow = currentAt(this.map, this.tileX, this.tileY, HAS);

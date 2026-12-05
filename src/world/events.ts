@@ -61,6 +61,7 @@ export const SHOP_STOCK: Record<string, string[]> = {
   shop4: ['takeball', 'good-ball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
   shop5: ['takeball', 'good-ball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
   shop6: ['good-ball', 'super-ball', 'super-potion', 'hyper-potion', 'spray-100', 'spray-150'],
+  shop7: ['good-ball', 'super-ball', 'super-potion', 'hyper-potion', 'spray-100', 'spray-150'],
 };
 
 export const SHOP_COUNTS = [1, 5, 10];
@@ -134,6 +135,37 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
   'center1-nurse': (_ctx, speaker) => nurse('center1', speaker),
   'center2-nurse': (_ctx, speaker) => nurse('center2', speaker),
   'center7-nurse': (_ctx, speaker) => nurse('center7', speaker),
+  'center8-nurse': (_ctx, speaker) => nurse('center8', speaker),
+  'shop7-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop7, speaker),
+
+  async 'gym7-leader'(ctx, speaker) {
+    if (!gameState.has('beatGym7Leader')) {
+      const ready = await ask(
+        [
+          `こおりの へやを すべりきったのね、\n${PLAYER_NAME}。`,
+          'わたしは ゆきみジムの リーダー\nあらゆき。',
+          'ゆきやまで くろたけだんと\nたたかったって きいたわ。',
+          'でも わたしの こおりは\nもっと つめたいわよ。',
+          'じゅんびは いい？',
+        ],
+        ['はい', 'いいえ'],
+        speaker,
+      );
+      if (ready !== 0) {
+        await say(['からだを あたためてから\nまた きなさい。'], speaker);
+        return;
+      }
+      await say(['いくわよ！ こおりつきなさい！'], speaker);
+      if ((await ctx.battleTrainer('gym7-leader')) !== 'win') return;
+      gameState.giveBadge('ふぶきバッジ');
+      ctx.save();
+      await say(['……あたたかい ちからね。\nあなたと タケモンの きずなは\nこおりも とかして しまう。', 'これが わたしに かった あかし……\nふぶきバッジよ。'], speaker);
+      await say([`${PLAYER_NAME}は\nふぶきバッジを もらった！`]);
+      await say(['バッジ 7 つめ。\nのこりは あと 1 つ。', 'さいごの ジムは ひがしの\nたけのみやこに あるわ。', 'くろたけだんの アジトも\nみやこの ちかに あると きいた。\nきを つけて いくのよ。'], speaker);
+      return;
+    }
+    await say(['たけのみやこは ひがしの\n7ばんどうろの さきよ。'], speaker);
+  },
   'shop6-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop6, speaker),
 
   async 'gym6-leader'(ctx, speaker) {
@@ -158,10 +190,10 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       ctx.save();
       await say(['……みごとだ。\nおまえの タケモンは\nいわより かたい きずなで\nむすばれて いる。', 'これが おれに かった あかし……\nごつごつバッジだ！'], speaker);
       await say([`${PLAYER_NAME}は\nごつごつバッジを もらった！`]);
-      await say(['バッジ 6 つめ……\nでんせつの ちくりんまで\nあと 2 つだ。', 'どうくつに いた くろい やつら……\nくろたけだんは ゆきやまの\nほうへ むかったらしい。', 'いまは ふぶきで とおれんが\nやんだら ゆきみタウンの\nあらゆきに あいに いけ！'], speaker);
+      await say(['バッジ 6 つめ……\nでんせつの ちくりんまで\nあと 2 つだ。', 'どうくつに いた くろい やつら……\nくろたけだんは ゆきやまの\nほうへ むかったらしい。', 'まちの ひがしの ゆきやまを こえて\nゆきみタウンの あらゆきに\nあいに いけ！'], speaker);
       return;
     }
-    await say(['ゆきやまの ふぶきが やむまで\nタケモンを きたえて おけ！'], speaker);
+    await say(['ゆきやまの こおりの いけは\nすべって わたるんだ。\nきを つけて いけよ！'], speaker);
   },
 
   async prof(ctx, speaker) {

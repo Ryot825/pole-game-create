@@ -44,6 +44,11 @@ export type MapId =
   | 'center7'
   | 'shop6'
   | 'gym6'
+  | 'route6'
+  | 'town7'
+  | 'center8'
+  | 'shop7'
+  | 'gym7'
   | 'islet';
 
 /** このマスに乗ると別のマップへ移動する */
@@ -1751,7 +1756,7 @@ const town6: GameMap = {
     'R.ooooo..=....bbbb...R',
     'R.WODOW..=....WODW...R',
     'R...=....=......=....R',
-    '=====================R',
+    '======================',
     'R....*.........*.....R',
     'R..hhh...........hhh.R',
     'R..WOW...........WOW.R',
@@ -1759,6 +1764,16 @@ const town6: GameMap = {
   ],
   warps: [
     { x: 0, y: 10, to: 'cave2', tx: 22, ty: 8, facing: 'left' },
+    {
+      x: 21,
+      y: 10,
+      to: 'route6',
+      tx: 1,
+      ty: 7,
+      facing: 'right',
+      requires: 'beatGym6Leader',
+      blockedLines: ['ゆきやまへ つづく みちだ。', '「ふぶきが ひどい。\nごつごつバッジを もつ つよい\nトレーナーしか とおせないよ」'],
+    },
     { x: 9, y: 3, to: 'gym6', tx: 6, ty: 11, facing: 'up' },
     { x: 4, y: 8, to: 'center7', tx: 5, ty: 6, facing: 'up' },
     { x: 16, y: 8, to: 'shop6', tx: 4, ty: 5, facing: 'up' },
@@ -1780,7 +1795,7 @@ const town6: GameMap = {
       facing: 'left',
       sprite: 'girl',
       name: 'おんなのこ',
-      lines: ['この さきは ゆきやまに\nつづいて いるの。', 'でも いまは ひどい ふぶきで\nだれも とおれないんだって……'],
+      lines: ['この さきは ゆきやまに\nつづいて いるの。', 'ふぶきが ひどいから\nごつごつバッジを もって いる\nひとしか とおれないんだって。'],
     },
   ],
   signs: [{ x: 11, y: 4, lines: ['ごつごつジム\nリーダー あらいわ\n「いわは くだけない！」'] }],
@@ -1850,6 +1865,188 @@ const gym6: GameMap = {
   signs: [],
 };
 
+/** ゆきやまの みち：こおりの いけを すべって わたる */
+const route6: GameMap = {
+  id: 'route6',
+  name: '6ばんどうろ',
+  rows: [
+    '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!',
+    '!::::;;;;::::!!!!!!!!!!!!!;;;;:::::::::!',
+    '!::;;;;;;:!::!!!!!!!!!!!!!;;;;::!!:::::!',
+    '!:::;;;;:::::!/////!//!!/!::::::!!::;;;!',
+    '!!!:::::::;;;!////////!//!:::::::::::;;!',
+    '!::::!!::;;;;:///!//////!!::;;;::::::;;!',
+    '!::::!!::;;;;!//////!!///!::;;;::!!::::!',
+    ':::::::::::::!/////!//!//::::::::!!:::::',
+    '!;;;:::!!::::!!/!//////!/!!!:::::::::::!',
+    '!;;;;::!!:;;;!///////!///!;;;;::::;;;::!',
+    '!;;;;:::::;;;!!!!!!!!!!!!!;;;;::::;;;::!',
+    '!::::::::::::!!!!!!!!!!!!!:::::::::::::!',
+    '!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!',
+  ],
+  warps: [
+    { x: 0, y: 7, to: 'town6', tx: 20, ty: 10, facing: 'left' },
+    { x: 39, y: 7, to: 'town7', tx: 1, ty: 10, facing: 'right' },
+  ],
+  npcs: [
+    {
+      id: 'route6-trainer1',
+      x: 8,
+      y: 3,
+      facing: 'down',
+      sprite: 'boy',
+      name: 'スキーヤー ユウキ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'route6-trainer1',
+    },
+    {
+      id: 'route6-trainer2',
+      x: 10,
+      y: 9,
+      facing: 'left',
+      sprite: 'girl',
+      name: 'スノーガール ハル',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'route6-trainer2',
+    },
+    {
+      id: 'route6-hiker',
+      x: 11,
+      y: 6,
+      facing: 'right',
+      sprite: 'oldman',
+      name: 'スキーの おじさん',
+      lines: ['この さきは こおった いけだ。', 'こおりの うえでは なにかに\nぶつかるまで とまれないぞ。', 'いわに ぶつかって とまる ばしょを\nつないで むこうぎしを めざすんだ。', 'わからなく なったら\nいちど もどって やりなおせ！'],
+    },
+    {
+      id: 'route6-kanbu',
+      x: 28,
+      y: 7,
+      facing: 'left',
+      sprite: 'boss',
+      name: 'くろたけだん かんぶ フブキ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'route6-kanbu',
+    },
+  ],
+  signs: [],
+};
+
+/** ゆきに うもれた しずかな まち */
+const town7: GameMap = {
+  id: 'town7',
+  name: 'ゆきみタウン',
+  rows: [
+    '!!!!!!!!!!!!!!!!!!!!!!',
+    '!::::bbbbbbbb:::::::!!',
+    '!::::bbbbbbbb:::::::!!',
+    '!::::WWOWDWOW:::::::!!',
+    '!::::::::=:S:::::::::!',
+    '!::::::::=:::::::::::!',
+    '!:ooooo::=::::hhhh:::!',
+    '!:ooooo::=::::hhhh:::!',
+    '!:WODOW::=::::WODW:::!',
+    '!:::=::::=::::::=::::!',
+    ':::::::::::::::::::::!',
+    '!::::;;;::::::::;;;::!',
+    '!::bbb:::::::::::bbb:!',
+    '!::WOW:::::::::::WOW:!',
+    '!!!!!!!!!!!!!!!!!!!!!!',
+  ],
+  warps: [
+    { x: 0, y: 10, to: 'route6', tx: 38, ty: 7, facing: 'left' },
+    { x: 9, y: 3, to: 'gym7', tx: 5, ty: 13, facing: 'up' },
+    { x: 4, y: 8, to: 'center8', tx: 5, ty: 6, facing: 'up' },
+    { x: 16, y: 8, to: 'shop7', tx: 4, ty: 5, facing: 'up' },
+  ],
+  npcs: [
+    {
+      id: 'town7-girl',
+      x: 12,
+      y: 10,
+      facing: 'down',
+      sprite: 'girl',
+      name: 'おんなのこ',
+      lines: ['ゆきみジムの あらゆきさんは\nとっても クールなの。', 'ジムの なかは ぜんぶ こおり！\nすべって すべって たいへんよ。'],
+    },
+    {
+      id: 'town7-oldman',
+      x: 18,
+      y: 5,
+      facing: 'left',
+      sprite: 'oldman',
+      name: 'おじいさん',
+      lines: ['ひがしの 7ばんどうろを ぬけると\nたけのみやこが ある。', 'この ちほうで いちばん\nおおきな みやこじゃ。'],
+    },
+  ],
+  signs: [{ x: 11, y: 4, lines: ['ゆきみジム\nリーダー あらゆき\n「こおりの ように つめたく つよく」'] }],
+};
+
+/** ゆきみジム：こおりの ゆかを すべって リーダーの もとへ */
+const gym7: GameMap = {
+  id: 'gym7',
+  name: 'ゆきみジム',
+  rows: [
+    '!!!!!!!!!!!',
+    '!:::::::::!',
+    '!:::::::::!',
+    '!!!!!:!!!!!',
+    '!///!//!//!',
+    '!////!////!',
+    '!//!/////!!',
+    '!///!!!/!/!',
+    '!//!//////!',
+    '!/////////!',
+    '!/////////!',
+    '!!!!!:!!!!!',
+    '!:::::::::!',
+    '!:::::::::!',
+    '!!!!!m!!!!!',
+  ],
+  warps: [{ x: 5, y: 14, to: 'town7', tx: 9, ty: 4, facing: 'down' }],
+  npcs: [
+    {
+      id: 'gym7-leader',
+      x: 5,
+      y: 1,
+      facing: 'down',
+      sprite: 'leader',
+      name: 'ジムリーダー あらゆき',
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
+    },
+    {
+      id: 'gym7-trainer1',
+      x: 8,
+      y: 13,
+      facing: 'left',
+      sprite: 'gymtrainer',
+      name: 'ジムトレーナー コオリ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'gym7-trainer1',
+    },
+    {
+      id: 'gym7-trainer2',
+      x: 2,
+      y: 2,
+      facing: 'right',
+      sprite: 'gymtrainer',
+      name: 'ジムトレーナー ミゾレ',
+      lines: ['（trainers.ts のセリフを使う）'],
+      trainer: 'gym7-trainer2',
+    },
+    {
+      id: 'gym7-guide',
+      x: 2,
+      y: 12,
+      facing: 'right',
+      sprite: 'gymtrainer',
+      name: 'ジムの あんないにん',
+      lines: ['ようこそ ゆきみジムへ！', 'この こおりの へやを すべって\nうえの リーダーの へやを めざせ！', 'すべって いる あいだは\nとまれないぞ。よく かんがえろ！'],
+    },
+  ],
+  signs: [],
+};
+
 export const MAPS: Record<MapId, GameMap> = {
   town1,
   home,
@@ -1893,6 +2090,11 @@ export const MAPS: Record<MapId, GameMap> = {
   center7: makeCenter('center7', 'town6', 4, 8),
   shop6: makeShop('shop6', 'town6', 16, 8),
   gym6,
+  route6,
+  town7,
+  center8: makeCenter('center8', 'town7', 4, 8),
+  shop7: makeShop('shop7', 'town7', 16, 8),
+  gym7,
   islet,
 };
 

@@ -64,7 +64,13 @@ export type StoryFlag =
   | 'beatCave2Grunt2'
   | 'beatGym6Trainer1'
   | 'beatGym6Trainer2'
-  | 'beatGym6Leader'; // ごつごつジムの あらいわに 勝った（ごつごつバッジ・6 つめ） // しずんだ ふねの、えらばなかった あいぼう（たおすか つかまえた） // かざんじまの かえんりょう（たおすか つかまえた。ふるい なまえの まま）
+  | 'beatGym6Leader' // ごつごつジムの あらいわに 勝った（ごつごつバッジ・6 つめ）
+  | 'beatRoute6Trainer1'
+  | 'beatRoute6Trainer2'
+  | 'beatRoute6Kanbu' // ゆきやまで くろたけだんの かんぶ フブキに 勝った
+  | 'beatGym7Trainer1'
+  | 'beatGym7Trainer2'
+  | 'beatGym7Leader'; // ゆきみジムの あらゆきに 勝った（ふぶきバッジ・7 つめ） // しずんだ ふねの、えらばなかった あいぼう（たおすか つかまえた） // かざんじまの かえんりょう（たおすか つかまえた。ふるい なまえの まま）
 
 export const PARTY_MAX = 6;
 
@@ -80,6 +86,7 @@ export const GYM_BADGES: readonly { flag: StoryFlag; badge: string }[] = [
   { flag: 'beatIslandLeader', badge: 'うずしおバッジ' },
   { flag: 'beatGym4Leader', badge: 'いかずちバッジ' },
   { flag: 'beatGym6Leader', badge: 'ごつごつバッジ' },
+  { flag: 'beatGym7Leader', badge: 'ふぶきバッジ' },
 ];
 
 export class GameState {

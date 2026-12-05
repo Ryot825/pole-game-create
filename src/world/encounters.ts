@@ -20,6 +20,13 @@ export const ENCOUNTERS: Partial<Record<MapId, EncounterSlot[]>> = {
     { species: 'gorumon', weight: 15, minLevel: 42, maxLevel: 45 },
     { species: 'kurotake', weight: 10, minLevel: 42, maxLevel: 44 },
   ],
+  route6: [
+    { species: 'yukitake', weight: 35, minLevel: 46, maxLevel: 49 },
+    { species: 'koorimon', weight: 25, minLevel: 47, maxLevel: 49 },
+    { species: 'amagumon', weight: 20, minLevel: 47, maxLevel: 49 },
+    { species: 'kurotake', weight: 15, minLevel: 47, maxLevel: 49 },
+    { species: 'tsuraratake', weight: 5, minLevel: 48, maxLevel: 50 },
+  ],
   cave2: [
     { species: 'goroishi', weight: 35, minLevel: 43, maxLevel: 46 },
     { species: 'iwatake', weight: 30, minLevel: 43, maxLevel: 46 },
