@@ -57,6 +57,7 @@ const list: MoveDef[] = [
   { id: 'ice-pebble', name: 'こおりつぶて', type: 'ice', power: 40, accuracy: 100, pp: 30, priority: 1, description: 'こおりの つぶを すばやく なげて かならず さきに こうげきする。' },
   { id: 'icicle-spear', name: 'つららやり', type: 'ice', power: 75, accuracy: 95, pp: 15, description: 'とがった つららで ちからいっぱい つく。' },
   { id: 'snow-avalanche', name: 'ゆきなだれ', type: 'ice', power: 90, accuracy: 90, pp: 10, description: 'やまの ゆきを いっきに なだれ おとす。' },
+  { id: 'diamond-dust', name: 'ダイヤモンドダスト', type: 'ice', power: 100, accuracy: 90, pp: 5, description: 'きらきら ひかる こおりの つぶで あたりを こおらせる。' },
   // でんせつ
   { id: 'king-bamboo', name: 'おうじゃのたけ', type: 'normal', power: 110, accuracy: 90, pp: 5, description: 'ちくりんの おうが いっぽんの たけで だいちを ゆらす。' },
 ];

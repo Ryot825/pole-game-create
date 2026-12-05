@@ -323,6 +323,15 @@ const list: SpeciesDef[] = [
     ],
     description: 'くろく そまった たけのこの タケモン。\nくろたけだんが そだてて いる。',
   },
+  {
+    id: 'hyouryuu', no: 37, name: 'ひょうりゅう', type: 'ice',
+    base: { hp: 88, atk: 92, def: 84, spd: 92 }, catchRate: 20, baseExp: 280,
+    learnset: [
+      { level: 1, move: 'ice-pebble' }, { level: 1, move: 'quick-attack' }, { level: 30, move: 'icicle-spear' },
+      { level: 45, move: 'snow-avalanche' }, { level: 52, move: 'diamond-dust' },
+    ],
+    description: 'こおりの ほこらに ねむる りゅう。\nゆきだるまの うたで めをさまし\nはばたくと まちに ゆきが ふる。',
+  },
 ];
 
 export const SPECIES: Record<string, SpeciesDef> = Object.fromEntries(list.map((s) => [s.id, s]));

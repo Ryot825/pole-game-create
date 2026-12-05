@@ -79,6 +79,7 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   hideout3: 'hideout',
   gym8: 'castle',
   grove: 'cave',
+  iceshrine: 'cave',
   islet: 'cave',
 };
 const HAS = (f: StoryFlag) => gameState.has(f);

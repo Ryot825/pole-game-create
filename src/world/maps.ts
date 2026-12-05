@@ -56,6 +56,7 @@ export type MapId =
   | 'hideout3'
   | 'gym8'
   | 'grove'
+  | 'iceshrine'
   | 'islet';
 
 /** このマスに乗ると別のマップへ移動する */
@@ -1958,23 +1959,33 @@ const town7: GameMap = {
   id: 'town7',
   name: 'ゆきみタウン',
   rows: [
-    '!!!!!!!!!!!!!!!!!!!!!!',
-    '!::::bbbbbbbb:::::::!!',
+    '!!!!!!!!!!!!!!!!!?!!!!',
+    '!::::bbbbbbbb:+:::::!!',
     '!::::bbbbbbbb:::::::!!',
     '!::::WWOWDWOW:::::::!!',
-    '!::::::::=:S:::::::::!',
-    '!::::::::=:::::::::::!',
+    '!+:::::::=:S:::::::::!',
+    '!::::::::=::::::::::+!',
     '!:ooooo::=::::hhhh:::!',
     '!:ooooo::=::::hhhh:::!',
     '!:WODOW::=::::WODW:::!',
     '!:::=::::=::::::=::::!',
     '::::::::::::::::::::::',
     '!::::;;;::::::::;;;::!',
-    '!::bbb:::::::::::bbb:!',
+    '!::bbb::::+::::::bbb:!',
     '!::WOW:::::::::::WOW:!',
     '!!!!!!!!!!!!!!!!!!!!!!',
   ],
   warps: [
+    {
+      x: 17,
+      y: 0,
+      to: 'iceshrine',
+      tx: 6,
+      ty: 12,
+      facing: 'up',
+      requires: 'openedIceShrine',
+      blockedLines: ['ゆきの いわに ちいさな ひびが\nはいって いる。', 'むこうから つめたい かぜが\nふいて くる……'],
+    },
     { x: 0, y: 10, to: 'route6', tx: 38, ty: 7, facing: 'left' },
     {
       x: 21,
@@ -2009,7 +2020,31 @@ const town7: GameMap = {
       name: 'おじいさん',
       lines: ['ひがしの 7ばんどうろを ぬけると\nたけのみやこが ある。', 'この ちほうで いちばん\nおおきな みやこじゃ。', 'ゆきくずれが あるから\nふぶきバッジが ないと\nとおして もらえんぞ。'],
     },
+    {
+      id: 'town7-granny',
+      x: 13,
+      y: 12,
+      facing: 'up',
+      sprite: 'oldman',
+      name: 'おばあさん',
+      lines: [
+        'この まちには ゆきだるまが\n4 つ あるじゃろ。',
+        'むかしから うたわれて いる\nこもりうたが あってのう……',
+        '♪ いちばん はじめは\n  おひさま のぼる だるま',
+        '♪ にばんめ さむい\n  きたかぜ ふく だるま',
+        '♪ さいごは おひさま\n  しずむ ほうの だるま',
+        '♪ そろえば ほこらの\n  こおりの りゅうが めをさます……',
+        'ほっほっほ。ただの むかしばなしじゃよ。',
+      ],
+    },
   ],
+  inspects: [
+    { x: 20, y: 5, script: 'snowman-east' },
+    { x: 14, y: 1, script: 'snowman-north' },
+    { x: 1, y: 4, script: 'snowman-west' },
+    { x: 10, y: 12, script: 'snowman-south' },
+  ],
+  tileSwaps: [{ x: 17, y: 0, flag: 'openedIceShrine', texture: 'tile-snow' }],
   signs: [{ x: 11, y: 4, lines: ['ゆきみジム\nリーダー あらゆき\n「こおりの ように つめたく つよく」'] }],
 };
 
@@ -2324,6 +2359,42 @@ const gym8: GameMap = {
 };
 
 /** たけりょう村の ひがしの おく：でんせつの ちくりん */
+/** ゆきみタウンの きた。こおりの ほこら（こおりの ゆかを すべって おくの ひょうりゅうへ） */
+const iceshrine: GameMap = {
+  id: 'iceshrine',
+  name: 'こおりの ほこら',
+  rows: [
+    '!!!!!!!!!!!!!',
+    '!!!!!:::!!!!!',
+    '!!!!!:::!!!!!',
+    '!!!!!!:!!!!!!',
+    '!/!/!!///!//!',
+    '!///////!///!',
+    '!/////!!////!',
+    '!///////////!',
+    '!///!/!/////!',
+    '!/////!/////!',
+    '!////!////!/!',
+    '!!!!!!:!!!!!!',
+    '!::::S::::::!',
+    '!!!!!!:!!!!!!',
+  ],
+  warps: [{ x: 6, y: 13, to: 'town7', tx: 17, ty: 1, facing: 'down' }],
+  npcs: [
+    {
+      id: 'hyouryuu',
+      x: 6,
+      y: 1,
+      facing: 'down',
+      sprite: 'takemon-hyouryuu',
+      name: 'ひょうりゅう',
+      lines: ['キュオオオオン……！'],
+      symbol: { species: 'hyouryuu', level: 55, flag: 'metHyouryuu' },
+    },
+  ],
+  signs: [{ x: 5, y: 12, lines: ['こおりの ほこら\n「こおりの りゅう ここに ねむる」'] }],
+};
+
 const grove: GameMap = {
   id: 'grove',
   name: 'でんせつの ちくりん',
@@ -2416,6 +2487,7 @@ export const MAPS: Record<MapId, GameMap> = {
   hideout3,
   gym8,
   grove,
+  iceshrine,
   islet,
 };
 

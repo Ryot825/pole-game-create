@@ -100,3 +100,24 @@ describe('たけのみやこジム：こおりの へや', () => {
     expect(noTrap(g, ['6,11', '6,3', '6,18'])).toEqual([]);
   });
 });
+
+describe('こおりの ほこら（ゆきみタウンの きた）', () => {
+  const start = { x: 6, y: 11 };
+  const g = graph('iceshrine', start, (p) => p.y <= 3);
+  it('すべって おくの ひょうりゅうの まえへ いける', () => {
+    expect(g.seen.has('6,3')).toBe(true);
+  });
+  it('まっすぐ うえに すべるだけでは とどかない', () => {
+    const map = MAPS.iceshrine;
+    expect(slideMove(map, 6, 11, 'up', none, () => false, () => false)).not.toEqual({ x: 6, y: 3 });
+  });
+  it('どこで とまっても もどるか すすめる（とじこめられない）', () => {
+    expect(noTrap(g, ['6,11', '6,3', '6,13'])).toEqual([]);
+  });
+  it('ゆきみタウンには ゆきだるまが 4 つ あって、ぜんぶ しらべられる', () => {
+    const t = MAPS.town7;
+    const snowmen = t.rows.flatMap((r, y) => [...r].flatMap((c, x) => (c === '+' ? [`${x},${y}`] : [])));
+    expect(snowmen).toHaveLength(4);
+    expect(new Set((t.inspects ?? []).map((i) => `${i.x},${i.y}`))).toEqual(new Set(snowmen));
+  });
+});

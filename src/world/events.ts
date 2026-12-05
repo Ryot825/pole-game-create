@@ -123,7 +123,35 @@ async function pickFromList(question: string, labels: string[]): Promise<number>
   }
 }
 
+/** ゆきみタウンの ゆきだるま：こもりうたの じゅんばん（ひがし → きた → にし）に しらべる */
+const SNOWMAN_ORDER = ['east', 'north', 'west'];
+let snowmanSteps: string[] = [];
+async function snowman(ctx: EventContext, which: string) {
+  await say(['ゆきだるまだ。\nにっこり わらって いる。']);
+  if (gameState.has('openedIceShrine')) return;
+  if (SNOWMAN_ORDER[snowmanSteps.length] === which) {
+    snowmanSteps.push(which);
+    sfx('select');
+    await say(['ゆきだるまの めが\nきらりと ひかった！']);
+    if (snowmanSteps.length === SNOWMAN_ORDER.length) {
+      snowmanSteps = [];
+      gameState.set('openedIceShrine');
+      ctx.refreshTiles();
+      ctx.save();
+      sfx('evolve');
+      await say(['ゴゴゴゴゴ……！', 'まちの きたの ゆきの いわが\nくずれおちた！', 'こおりの ほこらへの\nみちが ひらいた……']);
+    }
+  } else if (snowmanSteps.length > 0) {
+    snowmanSteps = [];
+    await say(['……ほかの ゆきだるまの ひかりが\nきえて しまった。']);
+  }
+}
+
 export const NPC_SCRIPTS: Record<string, NpcScript> = {
+  'snowman-east': (ctx) => snowman(ctx, 'east'),
+  'snowman-north': (ctx) => snowman(ctx, 'north'),
+  'snowman-west': (ctx) => snowman(ctx, 'west'),
+  'snowman-south': (ctx) => snowman(ctx, 'south'),
   'shop1-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop1, speaker),
   'shop2-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop2, speaker),
   'shop3-clerk': (_ctx, speaker) => shop(SHOP_STOCK.shop3, speaker),
