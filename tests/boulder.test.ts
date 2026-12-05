@@ -113,6 +113,10 @@ describe('いわの ほこら（ごつごつタウンの きた）：いわお�
     }
     expect(seen.has('6,3')).toBe(false);
   });
+  it('いわの ほこらには ふぶきバッジ（ジム 7）の あとで ないと はいれない', () => {
+    const w = MAPS.town6.warps.find((v) => v.to === 'rockshrine')!;
+    expect(w.requires).toBe('beatGym7Leader');
+  });
   it('おくの でぐちには いわを おしこめない', () => {
     expect(pushBoulder(MAPS.rockshrine, [{ x: 6, y: 4 }], 6, 4, 'up', none, () => false)).toBeNull();
   });

@@ -367,14 +367,15 @@ describe('ゆきみタウンの ゆきだるま と しんの くろまく', () 
     expect(gameState.has('openedIceShrine')).toBe(true);
   });
 
-  it('キング・クイーン・ジャック ぜんぶと たたかうまで エンペラーりょうは あらわれない', async () => {
+  it('キング・クイーン・ジャック・RTドラゴン ぜんぶと たたかうまで エンペラーりょうは あらわれない', async () => {
     const shown: string[] = [];
     const c = ctxOf({ showNpc: (id) => shown.push(id) });
     gameState.set('metTakeKing');
     gameState.set('metTakeQueen');
+    gameState.set('metTakeJack');
     await ENTER_SCRIPTS.grove!(c);
     expect(gameState.has('emperorAppeared')).toBe(false);
-    gameState.set('metTakeJack');
+    gameState.set('metRTDragon');
     await ENTER_SCRIPTS.grove!(c);
     expect(gameState.has('emperorAppeared')).toBe(true);
     expect(shown).toEqual(['emperor']);

@@ -1,2 +1,2 @@
 /** ゲームの バージョン（タイトル画面に ひょうじする。アップデートの たびに あげる） */
-export const APP_VERSION = '2.4';
+export const APP_VERSION = '2.4.1';

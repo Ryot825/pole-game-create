@@ -115,6 +115,8 @@ export const TILES: Record<string, TileDef> = {
   '+': { texture: 'tile-snowman', blocking: true },
   // こおりの ほこらの いりぐち（ふさがって いる あいだは ワープの requires で とめる）
   '?': { texture: 'tile-snowrock', blocking: false },
+  // いわの ほこらの いりぐち（ふさがって いる あいだは ワープの requires で とめる）
+  '`': { texture: 'tile-rock', blocking: false },
 };
 
 /** 野生の タケモンが 出る マスか */

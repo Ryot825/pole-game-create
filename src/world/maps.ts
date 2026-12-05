@@ -1769,7 +1769,7 @@ const town6: GameMap = {
   id: 'town6',
   name: 'ごつごつタウン',
   rows: [
-    'RRRRRRRRRRRRRRRRR=RRRR',
+    'RRRRRRRRRRRRRRRRR`RRRR',
     'R....hhhhhhhh.......RR',
     'R....hhhhhhhh.......RR',
     'R....WWOWDWOW.......RR',
@@ -1787,7 +1787,16 @@ const town6: GameMap = {
   ],
   warps: [
     { x: 0, y: 10, to: 'cave2', tx: 22, ty: 8, facing: 'left' },
-    { x: 17, y: 0, to: 'rockshrine', tx: 6, ty: 9, facing: 'up' },
+    {
+      x: 17,
+      y: 0,
+      to: 'rockshrine',
+      tx: 6,
+      ty: 9,
+      facing: 'up',
+      requires: 'beatGym7Leader',
+      blockedLines: ['おおきな いわで ふさがれて いる。', 'いわの すきまから\nつめたい かぜが ふいて くる……', '（ふぶきバッジを もらったら\nまた きて みよう。）'],
+    },
     {
       x: 21,
       y: 10,
@@ -1810,7 +1819,7 @@ const town6: GameMap = {
       facing: 'down',
       sprite: 'boy',
       name: 'おとこのこ',
-      lines: ['この うえの どうくつは\n「いわの ほこら」って いうんだ。', 'おくに いわの よろいを きた\nたけジャックが いるんだって！', 'でも おおきな いわが じゃまで\nだれも おくまで いけないんだ。', 'いわが うごかなく なったら\nいちど そとに でれば もとに もどるよ。'],
+      lines: ['この うえの どうくつは\n「いわの ほこら」って いうんだ。', 'おくに いわの よろいを きた\nたけジャックが いるんだって！', 'いりぐちは おおきな いわで\nふさがって いるけど……', 'ゆきみジムの ふぶきバッジを\nもって いる ひとが くると\nいわが ひらくんだって！', 'なかの いわが うごかなく なったら\nいちど そとに でれば もとに もどるよ。'],
     },
     {
       id: 'town6-oldman',
@@ -1832,6 +1841,7 @@ const town6: GameMap = {
     },
   ],
   signs: [{ x: 11, y: 4, lines: ['ごつごつジム\nリーダー あらいわ\n「いわは くだけない！」'] }],
+  tileSwaps: [{ x: 17, y: 0, flag: 'beatGym7Leader', texture: 'tile-path' }],
 };
 
 /** ごつごつジム：いわを どかして リーダーの へやへ */
@@ -2489,7 +2499,7 @@ const grove: GameMap = {
       hideIf: 'beatEmperor',
     },
   ],
-  signs: [{ x: 8, y: 13, lines: ['ふるい いしぶみだ。', '「たけの おうけ……\nキング クイーン ジャックと\nたたかいし もの あらわれる とき', 'ちくりんの おくに\nまことの こうてい めざめん」'] }],
+  signs: [{ x: 8, y: 13, lines: ['ふるい いしぶみだ。', '「たけの おうけ……\nキング クイーン ジャック\nそして いにしえの RTドラゴン', 'その すべてと たたかいし もの\nあらわれる とき', 'ちくりんの おくに\nまことの こうてい めざめん」'] }],
 };
 
 export const MAPS: Record<MapId, GameMap> = {

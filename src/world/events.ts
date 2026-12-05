@@ -203,7 +203,7 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
         `……よくぞ きた、${PLAYER_NAME}。`,
         'わたしは エンペラーりょう。\nくろたけだんを うらで\nうごかして いた ものだ。',
         'クロマルは ただの こま……\nわたしが たけのこの いしを\nあつめさせて いたのだよ。',
-        'たけキング・たけクイーン・たけジャック。\nたけの おうけの ちからを\nしる ものを まって いた。',
+        'たけキング・たけクイーン・たけジャック、\nそして RTドラゴン。\nその ちからを しる ものを\nまって いた。',
         'おまえを たおし その ちからごと\nこの ちくりんを わたしの\nものに する！',
       ],
       speaker,
@@ -748,10 +748,10 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
 
 /** マップに はいった ときの イベント */
 export const ENTER_SCRIPTS: Partial<Record<MapId, (ctx: EventContext) => Promise<void>>> = {
-  /** キング・クイーン・ジャックと たたかった あと：しんの くろまくが あらわれる */
+  /** キング・クイーン・ジャック・RTドラゴンと たたかった あと：しんの くろまくが あらわれる */
   async grove(ctx) {
     if (gameState.has('emperorAppeared')) return;
-    if (!(['metTakeKing', 'metTakeQueen', 'metTakeJack'] as const).every((f) => gameState.has(f))) return;
+    if (!(['metTakeKing', 'metTakeQueen', 'metTakeJack', 'metRTDragon'] as const).every((f) => gameState.has(f))) return;
     gameState.set('emperorAppeared');
     ctx.showNpc('emperor');
     ctx.save();
