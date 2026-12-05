@@ -116,7 +116,7 @@ export const TILES: Record<string, TileDef> = {
   // こおりの ほこらの いりぐち（ふさがって いる あいだは ワープの requires で とめる）
   '?': { texture: 'tile-snowrock', blocking: false },
   // かくし通路：たけやぶに 見えるが とおれる（7ばんどうろ → タケマウンテン）
-  '"': { texture: 'tile-bamboo', blocking: false },
+  '"': { texture: 'tile-bamboo-hidden', blocking: false },
 };
 
 /** 野生の タケモンが 出る マスか */

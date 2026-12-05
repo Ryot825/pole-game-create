@@ -128,6 +128,8 @@ describe('タケマウンテン（7ばんどうろの かくれみちの さき�
     const hidden = r7.rows.flatMap((r, y) => [...r].flatMap((c, x) => (c === '"' ? [`${x},${y}`] : [])));
     expect(hidden.length).toBeGreaterThanOrEqual(12);
     expect(hidden).toContain(`${w.x},${w.y}`);
-    expect(TILES['"'].texture).toBe(TILES.T.texture);
+    // よく みると すこしだけ いろが ちがう たけやぶ
+    expect(TILES['"'].texture).toBe('tile-bamboo-hidden');
+    expect(TILES['"'].blocking).toBe(false);
   });
 });

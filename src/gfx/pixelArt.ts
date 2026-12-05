@@ -166,6 +166,28 @@ export const SPRITES: Record<string, PixelArt> = {
       'GGGGGGGGGGGGGGGG',
     ],
   },
+  // 7ばんどうろの かくしつうろ：ふつうの たけやぶより ほんの すこし あかるい
+  'tile-bamboo-hidden': {
+    palette: { G: '#7cc95a', K: '#1f4a1a', B: '#5cba46', L: '#b4ec8c', J: '#45962f' },
+    rows: [
+      'GKBLKGGGGKBLKGGG',
+      'GKBLKGGGGKBLKGGG',
+      'GKJJKGGGGKBLKGGG',
+      'GKBLKGGGGKJJKGGG',
+      'GKBLKGKBLKBLKGGG',
+      'GKBLKGKBLKBLKGGG',
+      'GKBLKGKBLKBLKGGG',
+      'GKJJKGKJJKBLKGGG',
+      'GKBLKGKBLKBLKGGG',
+      'GKBLKGKBLKJJKGGG',
+      'GKBLKGKBLKBLKGGG',
+      'GKBLKGKBLKBLKGGG',
+      'GKJJKGKBLKBLKGGG',
+      'GKBLKGKJJKBLKGGG',
+      'GKBLKGKBLKBLKGGG',
+      'GGGGGGGGGGGGGGGG',
+    ],
+  },
   'tile-flower': {
     palette: { G: '#7cc95a', R: '#ff6f8a', Y: '#ffe066', W: '#ffffff' },
     rows: [
