@@ -4,6 +4,7 @@ import { MAPS, MapId } from '../src/world/maps';
 import { passable, pushBoulder } from '../src/world/movement';
 import { TILES } from '../src/world/tiles';
 import { ENCOUNTERS } from '../src/world/encounters';
+import { TRAINERS } from '../src/data/trainers';
 
 /** いわおし パズルを ぜんぶ さがす（じょうたい = じぶんの ばしょ + いわの ばしょ） */
 const DIRS: Direction[] = ['up', 'down', 'left', 'right'];
@@ -120,6 +121,12 @@ describe('タケマウンテン（7ばんどうろの かくれみちの さき�
   });
   it('でんせつの RTドラゴンは どこの マップでも やせいで でない（どうくつの シンボルだけ）', () => {
     for (const [id, list] of Object.entries(ENCOUNTERS)) expect((list ?? []).map((e) => e.species), id).not.toContain('rtdragon');
+  });
+  it('でんせつの RTドラゴンは トレーナーも つかわない', () => {
+    for (const t of Object.values(TRAINERS)) {
+      const all = [t.team, ...Object.values(t.teamVs ?? {})].flat();
+      expect(all.map((s) => s.species), t.id).not.toContain('rtdragon');
+    }
   });
   it('いわの へやの でぐちには いわを おしこめない', () => {
     expect(pushBoulder(MAPS.takemountain, [{ x: 6, y: 4 }], 6, 4, 'up', none, () => false)).toBeNull();
