@@ -246,6 +246,15 @@ const list: SpeciesDef[] = [
     ],
     description: 'りつきーこんぐが さいごに しんかした すがた。\nみずいろの マフラーを なびかせ\nなみの うえを はしって たすけに いく。',
   },
+  {
+    id: 'queenhito', no: 29, name: 'クイーンひと', type: 'normal',
+    base: { hp: 76, atk: 80, def: 74, spd: 90 }, catchRate: 3, baseExp: 240,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'quick-attack' }, { level: 20, move: 'takenoko-attack' },
+      { level: 34, move: 'queen-strike' },
+    ],
+    description: 'いかずちじょうの じょおう。\nとしおの もう ひとりの あいぼうで\nおうかんを かかげて たたかう。',
+  },
 ];
 
 export const SPECIES: Record<string, SpeciesDef> = Object.fromEntries(list.map((s) => [s.id, s]));

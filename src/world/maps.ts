@@ -278,12 +278,14 @@ function makeCenter(id: MapId, town: MapId, doorX: number, doorY: number): GameM
       'wPffxxxffPw',
       'wfffffffffw',
       'wfcccccccfw',
-      'wfffffffffw',
+      'wffffffff@w',
       'wfffffffffw',
       'wfffffffffw',
       'wwwwwmwwwww',
     ],
     warps: [{ x: 5, y: 7, to: town, tx: doorX, ty: doorY + 1, facing: 'down' }],
+    // タケモンを あずける ボックス
+    inspects: [{ x: 9, y: 4, script: 'box-pc' }],
     npcs: [
       {
         id: `${id}-nurse`,

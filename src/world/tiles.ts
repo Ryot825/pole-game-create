@@ -46,6 +46,8 @@ export const TILES: Record<string, TileDef> = {
   k: { texture: 'tile-shelf', blocking: true },
   t: { texture: 'tile-table', blocking: true },
   x: { texture: 'tile-machine', blocking: true },
+  // タケモンを あずける ボックス（パソコン）
+  '@': { texture: 'tile-pc', blocking: true },
   P: { texture: 'tile-plant', blocking: true },
   // うみべ・どうくつ
   s: { texture: 'tile-sand', blocking: false },

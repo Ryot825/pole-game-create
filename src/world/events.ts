@@ -91,6 +91,26 @@ async function giveBoat(speaker: string): Promise<void> {
   await say([`${PLAYER_NAME}は ふねを もらった！`, '（しおさいタウンの みなみの\nさんばしから うみへ でられる！）']);
 }
 
+/** ながい いちらんから 1 つ えらぶ（4 こずつ ページを めくる）。やめたら -1 */
+async function pickFromList(question: string, labels: string[]): Promise<number> {
+  const PER = 4;
+  let page = 0;
+  for (;;) {
+    const start = page * PER;
+    const shown = labels.slice(start, start + PER);
+    const more = labels.length > PER;
+    const choices = [...shown, ...(more ? ['つぎへ'] : []), 'やめる'];
+    const pageNote = more ? `（${page + 1}/${Math.ceil(labels.length / PER)}）` : '';
+    const c = await ask([question + pageNote], choices);
+    if (c < shown.length) return start + c;
+    if (more && c === shown.length) {
+      page = (page + 1) % Math.ceil(labels.length / PER);
+      continue;
+    }
+    return -1;
+  }
+}
+
 export const NPC_SCRIPTS: Record<string, NpcScript> = {
   'shop1-clerk': (_ctx, speaker) => shop(['takeball', 'potion'], speaker),
   'shop2-clerk': (_ctx, speaker) => shop(['takeball', 'potion', 'super-potion'], speaker),
@@ -356,6 +376,42 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
   },
 
   /** いかずちじょうの とびらの よこの かべ */
+  async 'box-pc'(ctx) {
+    await say(['タケモンを あずける\nボックスの パソコンだ。']);
+    const label = (t: { species: string; level: number; hp: number }) => `${SPECIES[t.species].name} Lv${t.level}${t.hp <= 0 ? '（ひんし）' : ''}`;
+    for (;;) {
+      const cmd = await ask([`てもち ${gameState.party.length}/6　ボックス ${gameState.box.length}\nなにを しますか？`], ['あずける', 'ひきだす', 'やめる']);
+      if (cmd === 0) {
+        const i = await pickFromList('どの タケモンを\nあずけますか？', gameState.party.map(label));
+        if (i < 0) continue;
+        const name = SPECIES[gameState.party[i].species].name;
+        if (!gameState.deposit(i)) {
+          await say([gameState.party.length <= 1 ? 'てもちが いなく なって しまう！' : 'げんきな タケモンが\nいなく なって しまう！']);
+          continue;
+        }
+        sfx('select');
+        await say([`${name}を ボックスに あずけた。`]);
+        ctx.save();
+      } else if (cmd === 1) {
+        if (gameState.box.length === 0) {
+          await say(['ボックスには タケモンが いない。']);
+          continue;
+        }
+        if (gameState.party.length >= 6) {
+          await say(['てもちが いっぱいだ！', '（さきに タケモンを\nあずけよう。）']);
+          continue;
+        }
+        const i = await pickFromList('どの タケモンを\nひきだしますか？', gameState.box.map(label));
+        if (i < 0) continue;
+        const name = SPECIES[gameState.box[i].species].name;
+        gameState.withdraw(i);
+        sfx('select');
+        await say([`${name}を てもちに くわえた！`]);
+        ctx.save();
+      } else return;
+    }
+  },
+
   async 'sea-lighthouse'(ctx) {
     const low = gameState.has('lowTide');
     await say(['ふるい とうだいだ。', 'とびらの よこに おおきな\nレバーが ついて いる。', low ? '（レバーは したに\nさがって いる。）' : '（レバーは うえに\nあがって いる。）']);

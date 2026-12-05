@@ -93,6 +93,26 @@ export class GameState {
   }
 
   /** 手持ちに加える。いっぱいならボックスへ送り、送り先を返す */
+  /** ボックスに あずけられるか（てもちが 1 たいだけ・げんきな タケモンが いなくなる ときは だめ） */
+  canDeposit(i: number): boolean {
+    if (!this.party[i] || this.party.length <= 1) return false;
+    return this.party.some((t, k) => k !== i && t.hp > 0);
+  }
+
+  /** てもちの i ばんめを ボックスに あずける */
+  deposit(i: number): boolean {
+    if (!this.canDeposit(i)) return false;
+    this.box.push(...this.party.splice(i, 1));
+    return true;
+  }
+
+  /** ボックスの i ばんめを てもちに ひきだす（てもちが いっぱいなら だめ） */
+  withdraw(i: number): boolean {
+    if (!this.box[i] || this.party.length >= PARTY_MAX) return false;
+    this.party.push(...this.box.splice(i, 1));
+    return true;
+  }
+
   addTakemon(t: TakemonInstance): 'party' | 'box' {
     if (this.party.length < PARTY_MAX) {
       this.party.push(t);

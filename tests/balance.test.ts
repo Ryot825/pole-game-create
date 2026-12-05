@@ -176,26 +176,22 @@ describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s
     expect(pct(() => fight([C(evo, 34)], team('islandgym-leader', st)))).toBeLessThan(10);
   });
 
-  it('いかずちジム（5 つめ）：さいきょうの としおは かえんりょう いりの Lv40 の 3 体で 7〜9 わり', () => {
+  it('いかずちジム（5 つめ）：としおは ぱんまん・かえんりょう いりの Lv40 の 3 体で 7〜8 わり', () => {
     for (const id of ['gym4-trainer1', 'gym4-trainer2']) expect(pct(() => fight([C(evo, 37), C(helper, 36)], team(id, st))), id).toBeGreaterThan(85);
-    const U = (lv: number) => [C(evo, lv), C('kaenryou', lv - 1), C('rtdragon', lv - 1)];
-    const w = pct(() => fight(U(40), team('gym4-leader', st)));
+    const third = st === 'rikumon' ? 'rikupanman' : 'ritsupanman';
+    const w = pct(() => fight([C(third, 40), C('kaenryou', 39), C('rtdragon', 39)], team('gym4-leader', st)));
     expect(w).toBeGreaterThanOrEqual(70);
-    expect(w).toBeLessThanOrEqual(90);
-    // かえんりょう なしでも かてるが、すこし きびしい
-    const w2 = pct(() => fight(P(40), team('gym4-leader', st)));
-    expect(w2).toBeGreaterThanOrEqual(50);
-    expect(w2).toBeLessThan(w);
-    expect(pct(() => fight(P(37), team('gym4-leader', st)))).toBeLessThan(40);
-    expect(pct(() => fight([C(evo, 40)], team('gym4-leader', st)))).toBeLessThan(10);
+    expect(w).toBeLessThanOrEqual(85);
+    // かえんりょう なしや、しんか まえだと もっと きびしい
+    expect(pct(() => fight([C(third, 40), C(helper, 39), C('rtdragon', 39)], team('gym4-leader', st)))).toBeLessThan(w);
+    expect(pct(() => fight(P(40), team('gym4-leader', st)))).toBeLessThan(w);
+    // レベルを あげれば かてる
+    expect(pct(() => fight([C(third, 42), C('kaenryou', 41), C('rtdragon', 41)], team('gym4-leader', st)))).toBeGreaterThan(90);
+    expect(pct(() => fight([C(third, 40)], team('gym4-leader', st)))).toBeLessThan(10);
   });
 
-  it('3 だんかいめ（ぱんまん）に しんか しても としおは Lv40 の 3 体で 7〜9 わり', () => {
-    const third = st === 'rikumon' ? 'rikupanman' : 'ritsupanman';
-    const w = pct(() => fight([C(third, 40), C(helper, 39), C('rtdragon', 39)], team('gym4-leader', st)));
-    expect(w).toBeGreaterThanOrEqual(70);
-    expect(w).toBeLessThanOrEqual(90);
-    expect(pct(() => fight([C(third, 40)], team('gym4-leader', st)))).toBeLessThan(10);
+  it('としおの チームには クイーンひとが いる', () => {
+    expect(team('gym4-leader', st).map((t) => t.species)).toContain('queenhito');
   });
 
   it('としおの さいごは さいきょうの タケモン としぶーで、ゲームで いちばん レベルが たかい', () => {
