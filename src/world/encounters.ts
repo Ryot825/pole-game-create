@@ -62,10 +62,10 @@ export const ENCOUNTERS: Partial<Record<MapId, EncounterSlot[]>> = {
     { species: 'raimei', weight: 25, minLevel: 69, maxLevel: 72 },
   ],
   grove: [
-    { species: 'kurotake', weight: 25, minLevel: 51, maxLevel: 54 },
-    { species: 'oohappane', weight: 25, minLevel: 51, maxLevel: 54 },
-    { species: 'goroiwa', weight: 25, minLevel: 52, maxLevel: 54 },
-    { species: 'tsuraratake', weight: 25, minLevel: 52, maxLevel: 54 },
+    { species: 'kurotake', weight: 25, minLevel: 56, maxLevel: 59 },
+    { species: 'oohappane', weight: 25, minLevel: 56, maxLevel: 59 },
+    { species: 'goroiwa', weight: 25, minLevel: 57, maxLevel: 59 },
+    { species: 'tsuraratake', weight: 25, minLevel: 57, maxLevel: 59 },
     // めずらしい：エンペラーりょうの -10 くらい（レベルあげ よう）
     { species: 'ootake', weight: 12, minLevel: 71, maxLevel: 73 },
     { species: 'kurotake', weight: 8, minLevel: 70, maxLevel: 72 },
