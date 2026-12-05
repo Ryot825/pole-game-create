@@ -31,6 +31,8 @@ export interface SaveData {
   starter?: 'rikumon' | 'ritsumon';
   /** スプレーの のこり 歩数 */
   sprayLeft?: number;
+  /** いったことの ある まち */
+  visited?: MapId[];
 }
 
 /** 保存先（テストでは差し替える） */
@@ -63,6 +65,7 @@ export function toSaveData(state: GameState, position: SavePosition, now = Date.
     badges: [...state.badges],
     ...(state.starter ? { starter: state.starter } : {}),
     ...(state.sprayLeft > 0 ? { sprayLeft: state.sprayLeft } : {}),
+    ...(state.visited.length ? { visited: [...state.visited] } : {}),
   };
 }
 
@@ -121,6 +124,7 @@ export function fromSaveData(raw: unknown): { state: GameState; position: SavePo
   s.money = Number.isFinite(d.money) ? Math.max(0, Math.floor(d.money)) : 0;
   s.sprayLeft = Number.isFinite(d.sprayLeft) ? Math.max(0, Math.min(999, Math.floor(d.sprayLeft!))) : 0;
   if (validPos(d.respawn)) s.respawn = safePosition(d.respawn);
+  if (Array.isArray(d.visited)) for (const id of d.visited) if (typeof id === 'string' && id in MAPS) s.visit(id as MapId);
   if (d.starter === 'rikumon' || d.starter === 'ritsumon') s.starter = d.starter;
   s.badges = Array.isArray(d.badges) ? d.badges.filter((b) => typeof b === 'string') : [];
   // ジムリーダーに かったのに バッジが ない セーブ（バッジを もらう まえに セーブされて いた）を なおす

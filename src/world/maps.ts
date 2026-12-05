@@ -71,7 +71,8 @@ export type MapId =
   | 'leaguehall'
   | 'islet'
   | 'queenroom'
-  | 'champhouse';
+  | 'champhouse'
+  | 'champhouse2';
 
 /** このマスに乗ると別のマップへ移動する */
 export interface Warp {
@@ -2472,9 +2473,9 @@ const leagueyard: GameMap = {
     'T........=..........T',
     'T.rrrrr..=...hhhhh..T',
     'T.rrrrr..=...hhhhh..T',
-    'T.WODOW..=...WOWOW..T',
-    'T...=....=.S.....*..T',
-    'T*..===========.....T',
+    'T.WODOW..=...WODOW..T',
+    'T...=....=.S...=.*..T',
+    'T*..============....T',
     'T........=.........*T',
     'RRRRRRRRR=RRRRRRRRRRR',
     'RRRRRRRRRHRRRRRRRRRRR',
@@ -2483,9 +2484,39 @@ const leagueyard: GameMap = {
     { x: 9, y: 15, to: 'vroad2', tx: 7, ty: 1, facing: 'down' },
     { x: 9, y: 6, to: 'leaguetower', tx: 8, ty: 6, facing: 'up' },
     { x: 4, y: 10, to: 'champhouse', tx: 4, ty: 6, facing: 'up' },
+    { x: 15, y: 10, to: 'champhouse2', tx: 4, ty: 6, facing: 'up' },
   ],
   npcs: [],
   signs: [{ x: 11, y: 11, lines: ['チャンピオンタウン\nえらばれし トレーナーが あつまる まち', 'きた： タケモンリーグ タワー'] }],
+};
+
+/** チャンピオンタウンの みぎの いえ（ワープのはねを くれる） */
+const champhouse2: GameMap = {
+  id: 'champhouse2',
+  name: 'チャンピオンタウンの いえ',
+  rows: [
+    'wwwwwwwwww',
+    'wPfffffkkw',
+    'wffffffffw',
+    'wffffttffw',
+    'wffffttffw',
+    'wffffffffw',
+    'wffffffffw',
+    'wwwwmwwwww',
+  ],
+  warps: [{ x: 4, y: 7, to: 'leagueyard', tx: 15, ty: 11, facing: 'down' }],
+  npcs: [
+    {
+      id: 'champhouse2-man',
+      x: 3,
+      y: 3,
+      facing: 'right',
+      sprite: 'oldman',
+      name: 'たびの おじいさん',
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
+    },
+  ],
+  signs: [],
 };
 
 /** チャンピオンタウンの いえ（ふるい オルゴールが ある） */
@@ -3119,6 +3150,7 @@ export const MAPS: Record<MapId, GameMap> = {
   islet,
   queenroom,
   champhouse,
+  champhouse2,
 };
 
 /** ゲーム開始地点：自分の家 */

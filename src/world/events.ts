@@ -57,15 +57,15 @@ async function nurse(mapId: MapId, speaker: string, at: { x: number; y: number }
 /** フレンドリィショップ */
 /** ショップごとの しなもの */
 export const SHOP_STOCK: Record<string, string[]> = {
-  shop1: ['takeball', 'potion', 'spray-100', 'spray-150'],
-  shop2: ['takeball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
-  shop3: ['takeball', 'good-ball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
-  shop4: ['takeball', 'good-ball', 'potion', 'super-potion', 'revive', 'spray-100', 'spray-150'],
-  shop5: ['takeball', 'good-ball', 'super-ball', 'potion', 'super-potion', 'revive', 'spray-100', 'spray-150'],
-  shop6: ['good-ball', 'super-ball', 'super-potion', 'hyper-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150'],
-  shop7: ['good-ball', 'super-ball', 'hyper-ball', 'super-potion', 'hyper-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150'],
-  shop8: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150'],
-  tower: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'max-revive', 'pp-restore', 'spray-100', 'spray-150'],
+  shop1: ['takeball', 'potion', 'spray-100', 'spray-150', 'teleport'],
+  shop2: ['takeball', 'potion', 'super-potion', 'spray-100', 'spray-150', 'teleport'],
+  shop3: ['takeball', 'good-ball', 'potion', 'super-potion', 'spray-100', 'spray-150', 'teleport'],
+  shop4: ['takeball', 'good-ball', 'potion', 'super-potion', 'revive', 'spray-100', 'spray-150', 'teleport'],
+  shop5: ['takeball', 'good-ball', 'super-ball', 'potion', 'super-potion', 'revive', 'spray-100', 'spray-150', 'teleport'],
+  shop6: ['good-ball', 'super-ball', 'super-potion', 'hyper-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
+  shop7: ['good-ball', 'super-ball', 'hyper-ball', 'super-potion', 'hyper-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
+  shop8: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
+  tower: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'max-revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
 };
 
 export const SHOP_COUNTS = [1, 5, 10];
@@ -78,7 +78,7 @@ async function shop(stock: string[], speaker: string): Promise<boolean> {
   for (;;) {
     const greet = first ? 'いらっしゃいませ！\nなにを おもとめですか？' : 'ほかにも なにか いかがですか？';
     first = false;
-    const i = await pickFromList(`${greet}\n（おかね ${gameState.money}えん）`, stock.map((id) => `${ITEMS[id].name}　${ITEMS[id].price}えん`), speaker, SHOP_PER_PAGE);
+    const i = await pickFromList(`${greet}\n（おかね ${gameState.money}えん）`, (stock = stock.filter((id) => !ITEMS[id].shopFlag || gameState.has(ITEMS[id].shopFlag!))).map((id) => `${ITEMS[id].name}　${ITEMS[id].price}えん`), speaker, SHOP_PER_PAGE);
     if (i < 0) break;
     const item = ITEMS[stock[i]];
     const n = await ask(
@@ -310,11 +310,24 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       speaker,
     );
   },
+  async 'champhouse2-man'(_ctx, speaker) {
+    if (gameState.has('gotTeleport')) {
+      await say(['ワープのはねは おみせでも\nかえるように なったぞ。', 'いったことの ある まちなら\nひとっとびじゃ！'], speaker);
+      return;
+    }
+    await say(['おお、リーグに いどむ トレーナーか！', 'わしは むかし タケモンと\nいろんな まちを たびした ものじゃ。', 'これを もって いきなさい。'], speaker);
+    gameState.addItem('teleport', 3);
+    gameState.set('gotTeleport');
+    sfx('heal');
+    await say([`${PLAYER_NAME}は ワープのはねを 3こ もらった！`]);
+    await say(['バッグから つかうと\nいったことの ある まちの\nかいふくセンターへ とべるぞ。', 'これからは どこの おみせでも\nかえるように して おこう。'], speaker);
+  },
   async 'house-musicbox'() {
     await say(['ふるい オルゴールが おいて ある。']);
     if ((await ask(['ねじを まいて みますか？'], ['はい', 'いいえ'])) !== 0) return;
     playNotes(QUEEN_SONG.map((i) => CRYSTAL_NOTES[i].pitch), 0.45);
     await say([`♪ ${QUEEN_SONG.map((i) => CRYSTAL_NOTES[i].name).join(' ')}`, '「じょおうの うた」と\nかかれて いる……']);
+    await say(['ふたの うらにも もじが ほって ある……', '「チャンピオンロードの\nかべの なかの みち。\nみぎから ふたつめで きたを むけ」']);
   },
   'queen-crystal-1': (ctx) => queenCrystal(ctx, 1),
   'queen-crystal-2': (ctx) => queenCrystal(ctx, 2),

@@ -113,7 +113,8 @@ export type StoryFlag =
   | 'beatChampion' // チャンピオンに いちども かった ことが ある（でんどういり）
   | 'hallPending'
   | 'queenAwake' // じょおうの へやで うたを かなでて クイーンひとが めざめた
-  | 'metQueen'; // でんどういりの へやで エンディングを みせる // ゴーストたけ（たおすか つかまえた）  // しんの くろまく エンペラーりょうに かった（しんの エンディング） // でんせつの ちくりんの たけキング（たおすか つかまえた・クリア 2） // しずんだ ふねの、えらばなかった あいぼう（たおすか つかまえた） // かざんじまの かえんりょう（たおすか つかまえた。ふるい なまえの まま）
+  | 'metQueen'
+  | 'gotTeleport'; // チャンピオンタウンの みぎの いえで ワープのはねを もらった（おみせでも かえる） // でんどういりの へやで エンディングを みせる // ゴーストたけ（たおすか つかまえた）  // しんの くろまく エンペラーりょうに かった（しんの エンディング） // でんせつの ちくりんの たけキング（たおすか つかまえた・クリア 2） // しずんだ ふねの、えらばなかった あいぼう（たおすか つかまえた） // かざんじまの かえんりょう（たおすか つかまえた。ふるい なまえの まま）
 
 export const PARTY_MAX = 6;
 
@@ -141,6 +142,12 @@ export class GameState {
   money = 3000;
   /** 全滅したときに戻る場所（最後に使った回復センター） */
   respawn: { mapId: MapId; x: number; y: number; facing: Direction } = { mapId: 'center1', x: 5, y: 4, facing: 'up' };
+  /** いったことの ある まち（ワープのはねで とべる） */
+  visited: MapId[] = [];
+
+  visit(id: MapId): void {
+    if (!this.visited.includes(id)) this.visited.push(id);
+  }
 
   has(flag: StoryFlag): boolean {
     return this.flags.has(flag);

@@ -269,13 +269,13 @@ describe('ストーリーのイベント', () => {
   });
 
   it('お店で たけボールを 買える', async () => {
-    gameState.money = 1000;
+    gameState.money = 2000;
     // たけボール → 1こ、たけボール → 5こ（たりない）、たけボール → 1こ、やめる
     picks.push(0, 0, 0, 1, 0, 0, 4);
     await NPC_SCRIPTS['shop1-clerk'](ctxOf(), 'てんいん');
     expect(picks).toHaveLength(0);
     expect(gameState.bag.takeball).toBe(2);
-    expect(gameState.money).toBe(600);
+    expect(gameState.money).toBe(1200);
     expect(seen.some((p) => p.includes('たりない'))).toBe(true);
   });
 

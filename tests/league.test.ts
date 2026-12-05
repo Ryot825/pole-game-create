@@ -10,6 +10,9 @@ import { gameState, GYM_BADGES, newGame } from '../src/state/gameState';
 import { dialog } from '../src/ui/dialog';
 import { SPECIES } from '../src/data/takemon';
 import { TRAINERS } from '../src/data/trainers';
+import { ITEMS } from '../src/data/items';
+import { NO_TELEPORT, TELEPORT_SPOTS, teleportSpots } from '../src/world/teleport';
+import { fromSaveData, toSaveData } from '../src/state/save';
 
 /** だい 3 しょう：8ばんどうろ・チャンピオンロード・リーグタワー */
 const DIRS: Direction[] = ['up', 'down', 'left', 'right'];
@@ -394,11 +397,11 @@ describe('チャンピオンタウン と じょおうの へや（クイーン�
   const queen = room.npcs.find((n) => n.id === 'queenhito')!;
   const near = (seen: Set<string>, p: P) => DIRS.some((d) => seen.has(k({ x: p.x + DIR_VECTORS[d].x, y: p.y + DIR_VECTORS[d].y })));
 
-  it('チャンピオンタウン：リーグタワー と いえが 2 けん（はいれるのは 1 けん。オルゴールが ある）', () => {
+  it('チャンピオンタウン：リーグタワー と いえが 2 けん（ひだりは オルゴール・みぎは ワープのはね）', () => {
     const town = MAPS.leagueyard;
     expect(town.name).toBe('チャンピオンタウン');
-    expect(town.warps.map((w) => w.to).sort()).toEqual(['champhouse', 'leaguetower', 'vroad2']);
-    expect(town.rows.join('').split('D')).toHaveLength(2);
+    expect(town.warps.map((w) => w.to).sort()).toEqual(['champhouse', 'champhouse2', 'leaguetower', 'vroad2']);
+    expect(MAPS.champhouse2.npcs.map((n) => n.id)).toEqual(['champhouse2-man']);
     expect(MAPS.champhouse.inspects).toEqual([{ x: 5, y: 1, script: 'house-musicbox' }]);
     expect(walk('champhouse', { x: 4, y: 6 }).has('5,2')).toBe(true);
     expect(MAPS.leaguetower.inspects!.some((i) => i.script.includes('musicbox'))).toBe(false);
@@ -475,10 +478,59 @@ describe('じょおうの うた（イベント）', () => {
     expect(gameState.has('queenAwake')).toBe(false);
   });
 
-  it('オルゴールは じょおうの うただけ（いりぐちの ヒントは ない）', async () => {
+  it('オルゴールは じょおうの うた と いりぐちの ヒント', async () => {
     await NPC_SCRIPTS['house-musicbox'](ctxOf(), '');
     expect(pages.some((p) => p.includes('ソ ミ ラ ソ レ ド'))).toBe(true);
     expect(pages.some((p) => p.includes('じょおうの うた'))).toBe(true);
-    expect(pages.some((p) => p.includes('かべ') || p.includes('ふたつめ'))).toBe(false);
+    expect(pages.some((p) => p.includes('みぎから ふたつめで きたを むけ'))).toBe(true);
+  });
+});
+
+describe('ワープのはね', () => {
+  beforeEach(() => {
+    newGame();
+    pages.length = 0;
+    picks.length = 0;
+  });
+
+  it('みぎの いえの おじいさんが 3 こ くれる（1 かいだけ）', async () => {
+    await NPC_SCRIPTS['champhouse2-man'](ctxOf(), 'おじいさん');
+    expect(gameState.bag.teleport).toBe(3);
+    expect(gameState.has('gotTeleport')).toBe(true);
+    await NPC_SCRIPTS['champhouse2-man'](ctxOf(), 'おじいさん');
+    expect(gameState.bag.teleport).toBe(3);
+  });
+
+  it('もらう まえは おみせに ならばない。もらった あとは どこの おみせでも かえる', async () => {
+    for (const stock of Object.values(SHOP_STOCK)) expect(stock).toContain('teleport');
+    expect(ITEMS.teleport).toMatchObject({ teleport: true, shopFlag: 'gotTeleport' });
+    gameState.money = 99999;
+    picks.push(-1);
+    await NPC_SCRIPTS['shop1-clerk'](ctxOf(), 'てんいん');
+    expect(pages.some((p) => p.includes('ワープのはね'))).toBe(false);
+  });
+
+  it('いった まちの かいふくセンターへ とべる（まえの セーブは バッジの かずで）', () => {
+    expect(teleportSpots(gameState).map((s) => s.town)).toEqual(['town1']);
+    gameState.visit('town3');
+    gameState.visit('leagueyard');
+    expect(teleportSpots(gameState).map((s) => s.town)).toEqual(['town1', 'town3', 'leagueyard']);
+    for (const s of TELEPORT_SPOTS) {
+      expect(passable(MAPS[s.to.mapId], s.to.x, s.to.y, none), s.town).toBe(true);
+      expect(MAPS[s.to.mapId].warps.some((w) => w.to === s.town || s.town === 'leagueyard')).toBe(true);
+    }
+    expect(NO_TELEPORT).toContain('champroom');
+  });
+
+  it('いった まちは セーブに のこる', () => {
+    gameState.visit('town5');
+    const loaded = fromSaveData(JSON.parse(JSON.stringify(toSaveData(gameState, { mapId: 'town1', x: 5, y: 5, facing: 'down' }))))!;
+    expect(loaded.state.visited).toEqual(['town5']);
+  });
+
+  it('ショップの ねだんは ぜんぶ 2 ばい', () => {
+    expect(ITEMS.takeball.price).toBe(400);
+    expect(ITEMS.potion.price).toBe(600);
+    expect(ITEMS['max-revive'].price).toBe(8000);
   });
 });
