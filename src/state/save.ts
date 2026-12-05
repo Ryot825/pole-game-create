@@ -33,6 +33,9 @@ export interface SaveData {
   sprayLeft?: number;
   /** いったことの ある まち */
   visited?: MapId[];
+  /** ずかん */
+  seen?: string[];
+  caught?: string[];
 }
 
 /** 保存先（テストでは差し替える） */
@@ -66,6 +69,8 @@ export function toSaveData(state: GameState, position: SavePosition, now = Date.
     ...(state.starter ? { starter: state.starter } : {}),
     ...(state.sprayLeft > 0 ? { sprayLeft: state.sprayLeft } : {}),
     ...(state.visited.length ? { visited: [...state.visited] } : {}),
+    seen: [...state.seen],
+    caught: [...state.caught],
   };
 }
 
@@ -124,6 +129,13 @@ export function fromSaveData(raw: unknown): { state: GameState; position: SavePo
   s.money = Number.isFinite(d.money) ? Math.max(0, Math.floor(d.money)) : 0;
   s.sprayLeft = Number.isFinite(d.sprayLeft) ? Math.max(0, Math.min(999, Math.floor(d.sprayLeft!))) : 0;
   if (validPos(d.respawn)) s.respawn = safePosition(d.respawn);
+  // ずかん（まえの セーブは てもち・ボックス と たおした シンボルから うめる）
+  if (Array.isArray(d.caught)) for (const id of d.caught) if (typeof id === 'string' && id in SPECIES) s.markCaught(id);
+  if (Array.isArray(d.seen)) for (const id of d.seen) if (typeof id === 'string' && id in SPECIES) s.markSeen(id);
+  if (!Array.isArray(d.caught)) {
+    for (const t of [...s.party, ...s.box]) s.markCaught(t.species);
+    for (const m of Object.values(MAPS)) for (const n of m.npcs) if (n.symbol && s.has(n.symbol.flag) && !n.symbol.otherStarter) s.markSeen(n.symbol.species);
+  }
   if (Array.isArray(d.visited)) for (const id of d.visited) if (typeof id === 'string' && id in MAPS) s.visit(id as MapId);
   if (d.starter === 'rikumon' || d.starter === 'ritsumon') s.starter = d.starter;
   s.badges = Array.isArray(d.badges) ? d.badges.filter((b) => typeof b === 'string') : [];

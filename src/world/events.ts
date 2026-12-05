@@ -2,6 +2,7 @@ import { SPECIES } from '../data/takemon';
 import { gameState, GYM_BADGES, PLAYER_NAME } from '../state/gameState';
 import { ask, pickFromList, say } from '../ui/dialog';
 import { ITEMS } from '../data/items';
+import { commonComplete, dexCount, masterComplete } from '../state/dex';
 import { playNotes, sfx } from '../audio/sound';
 import type { MapId } from './maps';
 import type { Direction } from '../input/direction';
@@ -165,6 +166,33 @@ let fanTalks = 0;
 export const TOWER_REVEAL_COUNT = 3;
 export function resetTowerFan(): void {
   fanTalks = 0;
+}
+
+/** はかせが ずかんを みて くれる（いっぱん ぜんぶ・タケモンマスターで ごほうび） */
+export async function profDex(speaker: string): Promise<void> {
+  const c = dexCount(gameState, 'common');
+  const sub = dexCount(gameState, 'sub');
+  const leg = dexCount(gameState, 'legend');
+  if (commonComplete(gameState) && !gameState.has('dexCommonReward')) {
+    await say(['おお！ ずかんを みせて おくれ……', `なんと！ いっぱんの タケモンを\n${c.total}しゅるい ぜんぶ\nつかまえたのか！`, 'これは すばらしい！\nわしから しょうじょうを おくろう！'], speaker);
+    sfx('evolve');
+    gameState.set('dexCommonReward');
+    gameState.addItem('hyper-ball', 10);
+    await say([`${PLAYER_NAME}は\n「いっぱん ずかん かんせい」の\nしょうじょうを もらった！`, `${PLAYER_NAME}は ハイパーたけボールを\n10こ もらった！`]);
+    await say(['のこるは じゅんでんせつと でんせつ……\nどこかに ひそんで いるはずじゃ！'], speaker);
+  }
+  if (masterComplete(gameState) && !gameState.has('takemonMaster')) {
+    await say(['……！！ じゅんでんせつも でんせつも\nすべて つかまえたと いうのか！', `${PLAYER_NAME}こそ\nほんものの タケモンマスターじゃ！`], speaker);
+    sfx('evolve');
+    gameState.set('takemonMaster');
+    await say([`${PLAYER_NAME}は\n「タケモンマスター」の\nしょうじょうを もらった！`, '（タイトル がめんに ★が つくように なった！）']);
+    return;
+  }
+  if (!gameState.has('dexCommonReward')) {
+    await say([`ずかんは どうじゃ？\nいっぱんの タケモンは\n${c.caught} / ${c.total} しゅるいじゃな。`, 'ぜんぶ つかまえたら\nわしに みせに くるのじゃぞ！'], speaker);
+  } else if (!gameState.has('takemonMaster')) {
+    await say([`じゅんでんせつ ${sub.caught} / ${sub.total}\nでんせつ ${leg.caught} / ${leg.total}\nまだまだ これからじゃ！`], speaker);
+  }
 }
 
 /** チャンピオンロードの バッジの もん（n = 1〜8） */
@@ -531,6 +559,7 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
 
   async prof(ctx, speaker) {
     if (gameState.has('gotStarter')) {
+      await profDex(speaker);
       await say(
         [
           `${PLAYER_NAME}、${starterName()}とは\nなかよく やっとるかね？`,

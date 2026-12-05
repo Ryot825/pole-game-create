@@ -8,6 +8,7 @@ import { StarterScene } from './scenes/StarterScene';
 import { BattleScene } from './scenes/BattleScene';
 import { EndingScene } from './scenes/EndingScene';
 import { MenuScene } from './scenes/MenuScene';
+import { DexScene } from './scenes/DexScene';
 import { PvpScene } from './scenes/PvpScene';
 import { UIScene } from './scenes/UIScene';
 import { gameState } from './state/gameState';
@@ -33,7 +34,7 @@ const game = new Phaser.Game({
   // 音は src/audio で 自前で 鳴らす
   audio: { noAudio: true },
   // UIScene は最後に置き、常にいちばん手前に描画する
-  scene: [BootScene, TitleScene, WorldScene, StarterScene, BattleScene, MenuScene, PvpScene, EndingScene, UIScene],
+  scene: [BootScene, TitleScene, WorldScene, StarterScene, BattleScene, MenuScene, PvpScene, DexScene, EndingScene, UIScene],
 });
 
 // 動作確認（自動テスト）用に参照できるようにしておく

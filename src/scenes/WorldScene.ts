@@ -454,6 +454,7 @@ export class WorldScene extends Phaser.Scene {
     const result = await this.battle([createTakemon(species, sym.level)], 'wild', undefined, sym.ending ? 'lastbattle' : 'trainer');
     if (result === 'win' || result === 'caught') {
       gameState.set(sym.flag);
+      gameState.markSeen(species);
       n.sprite.destroy();
       this.npcs = this.npcs.filter((o) => o !== n);
       if (sym.thenShow) {

@@ -1,3 +1,4 @@
+import { SPECIES } from '../data/takemon';
 import { MOVES } from '../data/moves';
 import { calcStats, createTakemon, fullHeal, TakemonInstance } from './takemon';
 import { ITEMS } from '../data/items';
@@ -114,7 +115,9 @@ export type StoryFlag =
   | 'hallPending'
   | 'queenAwake' // じょおうの へやで うたを かなでて クイーンひとが めざめた
   | 'metQueen'
-  | 'gotTeleport'; // チャンピオンタウンの みぎの いえで ワープのはねを もらった（おみせでも かえる） // でんどういりの へやで エンディングを みせる // ゴーストたけ（たおすか つかまえた）  // しんの くろまく エンペラーりょうに かった（しんの エンディング） // でんせつの ちくりんの たけキング（たおすか つかまえた・クリア 2） // しずんだ ふねの、えらばなかった あいぼう（たおすか つかまえた） // かざんじまの かえんりょう（たおすか つかまえた。ふるい なまえの まま）
+  | 'gotTeleport'
+  | 'dexCommonReward' // いっぱんの タケモンを ぜんぶ つかまえて はかせから ごほうび
+  | 'takemonMaster'; // いっぱん・じゅんでんせつ・でんせつを ぜんぶ つかまえた // チャンピオンタウンの みぎの いえで ワープのはねを もらった（おみせでも かえる） // でんどういりの へやで エンディングを みせる // ゴーストたけ（たおすか つかまえた）  // しんの くろまく エンペラーりょうに かった（しんの エンディング） // でんせつの ちくりんの たけキング（たおすか つかまえた・クリア 2） // しずんだ ふねの、えらばなかった あいぼう（たおすか つかまえた） // かざんじまの かえんりょう（たおすか つかまえた。ふるい なまえの まま）
 
 export const PARTY_MAX = 6;
 
@@ -182,7 +185,27 @@ export class GameState {
     return true;
   }
 
+  /** ずかん：みた タケモン・つかまえた タケモン */
+  seen = new Set<string>();
+  caught = new Set<string>();
+
+  markSeen(id: string): void {
+    this.seen.add(id);
+  }
+
+  markCaught(id: string): void {
+    this.seen.add(id);
+    this.caught.add(id);
+  }
+
+  /** バトルで であった。じゅんでんせつ・でんせつは つかまえるか シンボルを たおす まで ？？？ のまま */
+  meetInBattle(id: string): void {
+    const c = SPECIES[id]?.category;
+    if (c === 'common' || c === 'rare') this.markSeen(id);
+  }
+
   addTakemon(t: TakemonInstance): 'party' | 'box' {
+    this.markCaught(t.species);
     if (this.party.length < PARTY_MAX) {
       this.party.push(t);
       return 'party';

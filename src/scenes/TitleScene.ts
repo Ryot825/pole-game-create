@@ -48,6 +48,13 @@ export class TitleScene extends Phaser.Scene {
       .setResolution(2);
 
     this.add.image(width / 2, viewH * 0.52, 'trainer-down').setScale(10);
+    // タケモンマスター（ずかんを ぜんぶ うめた）の ★
+    if (peekSave()?.flags.includes('takemonMaster')) {
+      this.add
+        .text(width / 2, viewH * 0.635, '★ タケモンマスター ★', { fontFamily: FONT_FAMILY, fontSize: '34px', fontStyle: 'bold', color: '#ffe066', stroke: '#2f6e25', strokeThickness: 8 })
+        .setOrigin(0.5)
+        .setResolution(2);
+    }
 
     const prompt = (this.prompt = this.add
       .text(width / 2, viewH * 0.7, 'タップ または Aボタンで スタート', {
