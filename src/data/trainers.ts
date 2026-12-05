@@ -485,10 +485,10 @@ const list: TrainerDef[] = [
     name: 'ジムリーダー としお',
     sprite: 'leader',
     music: 'lastbattle',
-    team: [{ species: 'kingryou', level: 37 }, { species: 'takitake', level: 37 }, { species: 'queenhito', level: 37 }, { species: 'toshibu', level: 43 }],
+    team: [{ species: 'kingryou', level: 37 }, { species: 'takitake', level: 37 }, { species: 'queenhito', level: 37 }, { species: 'toshibu', level: 44 }],
     teamVs: {
-      rikumon: [{ species: 'kingryou', level: 37 }, { species: 'takitake', level: 37 }, { species: 'queenhito', level: 37 }, { species: 'toshibu', level: 43 }],
-      ritsumon: [{ species: 'sumigon', level: 37 }, { species: 'takitake', level: 37 }, { species: 'queenhito', level: 37 }, { species: 'toshibu', level: 42 }],
+      rikumon: [{ species: 'kingryou', level: 37 }, { species: 'takitake', level: 37 }, { species: 'queenhito', level: 37 }, { species: 'toshibu', level: 44 }],
+      ritsumon: [{ species: 'sumigon', level: 37 }, { species: 'takitake', level: 37 }, { species: 'queenhito', level: 37 }, { species: 'toshibu', level: 43 }],
     },
     reward: 9999,
     flag: 'beatGym4Leader',

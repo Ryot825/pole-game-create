@@ -176,7 +176,7 @@ describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s
     expect(pct(() => fight([C(evo, 34)], team('islandgym-leader', st)))).toBeLessThan(10);
   });
 
-  it('いかずちジム（5 つめ）：としおの のこり 3 たいは へいきん Lv37、ぱんまん・かえんりょう いりの Lv42 で 9 わり いじょう', () => {
+  it('いかずちジム（5 つめ）：としおの のこり 3 たいは へいきん Lv37、ぱんまん・かえんりょう いりの Lv42 で 8 わり、Lv44 で ほぼ かてる', () => {
     const rest = team('gym4-leader', st).slice(0, -1);
     expect(rest.reduce((n, t) => n + t.level, 0) / rest.length).toBe(37);
     for (const id of ['gym4-trainer1', 'gym4-trainer2']) expect(pct(() => fight([C(evo, 37), C(helper, 36)], team(id, st))), id).toBeGreaterThan(85);
@@ -188,7 +188,8 @@ describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s
     expect(pct(() => fight([C(third, 40), C(helper, 39), C('rtdragon', 39)], team('gym4-leader', st)))).toBeLessThan(w);
     expect(pct(() => fight(P(40), team('gym4-leader', st)))).toBeLessThan(w);
     // レベルを あげれば かてる
-    expect(pct(() => fight([C(third, 42), C('kaenryou', 41), C('rtdragon', 41)], team('gym4-leader', st)))).toBeGreaterThan(90);
+    expect(pct(() => fight([C(third, 42), C('kaenryou', 41), C('rtdragon', 41)], team('gym4-leader', st)))).toBeGreaterThan(75);
+    expect(pct(() => fight([C(third, 44), C('kaenryou', 43), C('rtdragon', 43)], team('gym4-leader', st)))).toBeGreaterThan(95);
     expect(pct(() => fight([C(third, 40)], team('gym4-leader', st)))).toBeLessThan(10);
   });
 
