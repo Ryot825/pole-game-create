@@ -44,9 +44,8 @@ export const ENCOUNTERS: Partial<Record<MapId, EncounterSlot[]>> = {
   grove: [
     { species: 'kurotake', weight: 25, minLevel: 56, maxLevel: 59 },
     { species: 'oohappane', weight: 25, minLevel: 56, maxLevel: 59 },
-    { species: 'goroiwa', weight: 20, minLevel: 57, maxLevel: 59 },
-    { species: 'tsuraratake', weight: 20, minLevel: 57, maxLevel: 59 },
-    { species: 'rtdragon', weight: 10, minLevel: 58, maxLevel: 60 },
+    { species: 'goroiwa', weight: 25, minLevel: 57, maxLevel: 59 },
+    { species: 'tsuraratake', weight: 25, minLevel: 57, maxLevel: 59 },
   ],
   cave2: [
     { species: 'goroishi', weight: 35, minLevel: 43, maxLevel: 46 },
