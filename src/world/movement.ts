@@ -1,0 +1,77 @@
+import type { Direction } from '../input/direction';
+import { DIR_VECTORS } from '../input/direction';
+import type { StoryFlag } from '../state/gameState';
+import { GameMap, tileAt } from './maps';
+import { TILES, TileDef } from './tiles';
+
+type Has = (flag: StoryFlag) => boolean;
+
+/**
+ * いまの ストーリーで その マスが なにか（しおの みちひき・ひらいた とびら など）。
+ * もとの マップの もじが alt や tileSwaps で かわる。
+ */
+export function effectiveChar(map: GameMap, x: number, y: number, has: Has): string | undefined {
+  let ch = tileAt(map, x, y);
+  if (ch === undefined) return undefined;
+  for (const sw of map.tileSwaps ?? []) if (sw.x === x && sw.y === y && sw.tile && has(sw.flag)) ch = sw.tile;
+  const alt = TILES[ch].alt;
+  if (alt && has(alt.flag)) ch = alt.tile;
+  return ch;
+}
+
+export function effectiveTile(map: GameMap, x: number, y: number, has: Has): TileDef | undefined {
+  const ch = effectiveChar(map, x, y, has);
+  return ch === undefined ? undefined : TILES[ch];
+}
+
+/** その マスの 絵 */
+export function tileTexture(map: GameMap, x: number, y: number, has: Has): string {
+  for (const sw of map.tileSwaps ?? []) if (sw.x === x && sw.y === y && sw.texture && has(sw.flag)) return sw.texture;
+  return effectiveTile(map, x, y, has)!.texture;
+}
+
+/** マスとして とおれるか（ひとは べつに しらべる） */
+export function passable(map: GameMap, x: number, y: number, has: Has): boolean {
+  const t = effectiveTile(map, x, y, has);
+  return t !== undefined && !t.blocking;
+}
+
+/** うみの ながれの うえなら その むき */
+export function currentAt(map: GameMap, x: number, y: number, has: Has): Direction | undefined {
+  return effectiveTile(map, x, y, has)?.current;
+}
+
+/**
+ * ながれに のったら どこまで ながされるか（とちゅうの マスも ふくむ）。
+ * ながれの マスに いる あいだ すすみ、とおれない マスに ぶつかるか、ながれの ない マスに ついたら とまる。
+ * blocked は ひとが いる マスなど。warpAt が true の マスに ついたら そこで とまる。
+ */
+export function driftPath(
+  map: GameMap,
+  x: number,
+  y: number,
+  has: Has,
+  blocked: (x: number, y: number) => boolean = () => false,
+  warpAt: (x: number, y: number) => boolean = () => false,
+): { x: number; y: number; dir: Direction }[] {
+  const path: { x: number; y: number; dir: Direction }[] = [];
+  const seen = new Set<string>();
+  let cx = x;
+  let cy = y;
+  for (;;) {
+    const dir = currentAt(map, cx, cy, has);
+    if (!dir) break;
+    const v = DIR_VECTORS[dir];
+    const nx = cx + v.x;
+    const ny = cy + v.y;
+    if (!passable(map, nx, ny, has) || blocked(nx, ny)) break;
+    const k = `${nx},${ny}`;
+    if (seen.has(k)) break; // ぐるぐる まわる ながれ でも とまる
+    seen.add(k);
+    path.push({ x: nx, y: ny, dir });
+    cx = nx;
+    cy = ny;
+    if (warpAt(nx, ny)) break;
+  }
+  return path;
+}

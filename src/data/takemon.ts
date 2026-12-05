@@ -215,6 +215,15 @@ const list: SpeciesDef[] = [
     ],
     description: 'さいきょうと よばれる まぼろしの\nタケモン。 としおの あいぼうで\nその ちからは はかりしれない。',
   },
+  {
+    id: 'uzuryu', no: 26, name: 'うずしおりゅう', type: 'grass',
+    base: { hp: 85, atk: 84, def: 80, spd: 86 }, catchRate: 45, baseExp: 260,
+    learnset: [
+      { level: 1, move: 'leaf-cutter' }, { level: 1, move: 'quick-attack' }, { level: 20, move: 'bamboo-spear' },
+      { level: 27, move: 'whirl-leaf' }, { level: 34, move: 'bamboo-storm' },
+    ],
+    description: 'うずしおの うみの ぬし。\nうみくさを まとい おおきな うずを\nまいて ふねを のみこむと いう。',
+  },
 ];
 
 export const SPECIES: Record<string, SpeciesDef> = Object.fromEntries(list.map((s) => [s.id, s]));

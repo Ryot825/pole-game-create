@@ -46,8 +46,14 @@ export type StoryFlag =
   | 'beatIslandLeader' // うずしおじまの あらいそに 勝った（うずしおバッジ・4 つめ）
   | 'beatGym4Trainer1'
   | 'beatGym4Trainer2'
-  | 'beatGym4Leader'
-  | 'openedCastle'; // いかずちじょうの としおに 勝った（いかずちバッジ・5 つめ・ゲームクリア）
+  | 'beatGym4Leader' // いかずちじょうの としおに 勝った（いかずちバッジ・5 つめ・ゲームクリア）
+  | 'openedCastle' // いかずちじょうの かべに バッジを 4 つ はめた
+  | 'lowTide' // うずしおの うみの とうだいの レバーで しおが ひいて いる
+  | 'beatWreckTrainer1'
+  | 'beatWreckTrainer2'
+  | 'openedWreckChest1'
+  | 'openedWreckChest2'
+  | 'metUzuryu'; // うずのこじまの うずしおりゅう（たおすか つかまえた）
 
 export const PARTY_MAX = 6;
 
@@ -55,6 +61,15 @@ export const PARTY_MAX = 6;
 export const PLAYER_NAME = 'たけお';
 
 /** 進行状況・手持ち・持ち物（M9 で端末に保存する） */
+/** ジムリーダーに かった しるしと、もらえる バッジ（もらう じゅんばん） */
+export const GYM_BADGES: readonly { flag: StoryFlag; badge: string }[] = [
+  { flag: 'beatGymLeader1', badge: 'たけのこバッジ' },
+  { flag: 'beatGym2Leader', badge: 'すみびバッジ' },
+  { flag: 'beatGym3Leader', badge: 'しおさいバッジ' },
+  { flag: 'beatIslandLeader', badge: 'うずしおバッジ' },
+  { flag: 'beatGym4Leader', badge: 'いかずちバッジ' },
+];
+
 export class GameState {
   flags = new Set<StoryFlag>();
   party: TakemonInstance[] = [];
@@ -70,6 +85,10 @@ export class GameState {
 
   set(flag: StoryFlag): void {
     this.flags.add(flag);
+  }
+
+  unset(flag: StoryFlag): void {
+    this.flags.delete(flag);
   }
 
   /** 手持ちに加える。いっぱいならボックスへ送り、送り先を返す */
@@ -146,6 +165,18 @@ export class GameState {
 
   /** 持っているバッジ */
   badges: string[] = [];
+
+  /** バッジを もらう（もう もって いれば なにも しない） */
+  giveBadge(badge: string): void {
+    if (!this.badges.includes(badge)) this.badges.push(badge);
+  }
+
+  /** ジムリーダーに かって いるのに バッジが ない ときは わたし、もらう じゅんに ならべる */
+  syncBadges(): void {
+    for (const { flag, badge } of GYM_BADGES) if (this.has(flag)) this.giveBadge(badge);
+    const order = GYM_BADGES.map((g) => g.badge);
+    this.badges = [...new Set(this.badges)].sort((a, b) => (order.indexOf(a) + 99) % 99 - (order.indexOf(b) + 99) % 99);
+  }
 
   /** あいぼうを受け取る（Lv5 で、たけボール 5 こ つき） */
   receiveStarter(speciesId: string): TakemonInstance {

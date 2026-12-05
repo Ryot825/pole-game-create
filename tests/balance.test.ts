@@ -172,11 +172,16 @@ describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s
     expect(pct(() => fight([C(evo, 34)], team('islandgym-leader', st)))).toBeLessThan(10);
   });
 
-  it('いかずちジム（5 つめ）：トレーナーは なかまと、さいきょうの としおは Lv40 の 3 体で 7〜9 わり', () => {
+  it('いかずちジム（5 つめ）：さいきょうの としおは うずしおりゅう いりの Lv40 の 3 体で 7〜9 わり', () => {
     for (const id of ['gym4-trainer1', 'gym4-trainer2']) expect(pct(() => fight([C(evo, 37), C(helper, 36)], team(id, st))), id).toBeGreaterThan(85);
-    const w = pct(() => fight(P(40), team('gym4-leader', st)));
+    const U = (lv: number) => [C(evo, lv), C('uzuryu', lv - 1), C('rtdragon', lv - 1)];
+    const w = pct(() => fight(U(40), team('gym4-leader', st)));
     expect(w).toBeGreaterThanOrEqual(70);
     expect(w).toBeLessThanOrEqual(90);
+    // うずしおりゅう なしでも かてるが、すこし きびしい
+    const w2 = pct(() => fight(P(40), team('gym4-leader', st)));
+    expect(w2).toBeGreaterThanOrEqual(50);
+    expect(w2).toBeLessThan(w);
     expect(pct(() => fight(P(37), team('gym4-leader', st)))).toBeLessThan(40);
     expect(pct(() => fight([C(evo, 40)], team('gym4-leader', st)))).toBeLessThan(10);
   });
@@ -186,6 +191,11 @@ describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s
     expect(t.at(-1)!.species).toBe('toshibu');
     const maxOther = Math.max(...Object.keys(TRAINERS).filter((id) => id !== 'gym4-leader').flatMap((id) => team(id, st).map((m) => m.level)));
     expect(t.at(-1)!.level).toBeGreaterThan(maxOther);
+  });
+
+  it('うずしおりゅう（Lv27）は どちらの あいぼうでも つかまえられる', () => {
+    const best = Math.max(pct(() => catchSym('uzuryu', 27, evo, 28)), pct(() => catchSym('uzuryu', 27, st === 'rikumon' ? 'kotarou' : 'homuran', 29)));
+    expect(best).toBeGreaterThan(40);
   });
 
   it('あらなみの チームには あいぼうの にがてな タケモンが まざる', () => {

@@ -36,6 +36,16 @@ describe('セーブ・ロード', () => {
     expect(gameState.bag.takeball).toBe(5);
   });
 
+  it('v1.11 の うずしおりゅうの わざ（なまえが かわった）が あっても よみこめる', () => {
+    gameState.receiveStarter('rikumon');
+    gameState.addTakemon(createTakemon('uzuryu', 33));
+    const d = JSON.parse(JSON.stringify(toSaveData(gameState, POS, 0)));
+    d.party[1].moves[0].id = 'whirlpool-strike';
+    const r = fromSaveData(d);
+    expect(r).not.toBeNull();
+    expect(r!.state.party[1].moves[0].id).toBe('whirl-leaf');
+  });
+
   it('保存した あとの 変更は 保存データに 影響しない', () => {
     gameState.receiveStarter('rikumon');
     const st = memory();
@@ -164,5 +174,24 @@ describe('v1.4 からの ひきつぎ', () => {
     gameState.set('returnedUmitake');
     const r = fromSaveData(JSON.parse(JSON.stringify(toSaveData(gameState, { mapId: 'town4', x: 5, y: 10, facing: 'down' }))))!;
     expect(r.state.has('gotBoat')).toBe(true);
+  });
+});
+
+describe('バッジの なおし', () => {
+  beforeEach(() => newGame());
+
+  it('あらごんに かったのに すみびバッジが ない セーブは、よみこむと バッジが もどる', () => {
+    gameState.receiveStarter('rikumon');
+    ['beatGymLeader1', 'beatGym2Leader', 'beatGym3Leader'].forEach((f) => gameState.set(f as never));
+    gameState.badges.push('しおさいバッジ', 'たけのこバッジ');
+    const r = fromSaveData(JSON.parse(JSON.stringify(toSaveData(gameState, POS, 0))))!;
+    expect(r.state.badges).toEqual(['たけのこバッジ', 'すみびバッジ', 'しおさいバッジ']);
+  });
+
+  it('おなじ バッジは ふえない', () => {
+    gameState.set('beatGymLeader1');
+    gameState.badges.push('たけのこバッジ', 'たけのこバッジ');
+    gameState.syncBadges();
+    expect(gameState.badges).toEqual(['たけのこバッジ']);
   });
 });

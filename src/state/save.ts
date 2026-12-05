@@ -70,6 +70,18 @@ function validPos(p: unknown): p is SavePosition {
   return !!q && typeof q === 'object' && q.mapId in MAPS && Number.isInteger(q.x) && Number.isInteger(q.y) && DIRS.includes(q.facing);
 }
 
+/** なまえが かわった わざ（ふるい セーブを よめる ように） */
+const RENAMED_MOVES: Record<string, string> = { 'whirlpool-strike': 'whirl-leaf' };
+
+function renameMoves(list: unknown): void {
+  if (!Array.isArray(list)) return;
+  for (const t of list) {
+    const moves = (t as { moves?: unknown })?.moves;
+    if (!Array.isArray(moves)) continue;
+    for (const mv of moves) if (mv && typeof mv === 'object' && (mv as { id?: string }).id! in RENAMED_MOVES) (mv as { id: string }).id = RENAMED_MOVES[(mv as { id: string }).id];
+  }
+}
+
 function validMon(m: unknown): m is TakemonInstance {
   const t = m as TakemonInstance;
   return (
@@ -88,6 +100,8 @@ function validMon(m: unknown): m is TakemonInstance {
 export function fromSaveData(raw: unknown): { state: GameState; position: SavePosition } | null {
   const d = raw as SaveData;
   if (!d || typeof d !== 'object' || d.version !== VERSION || !validPos(d.position)) return null;
+  renameMoves(d.party);
+  renameMoves(d.box);
   if (!Array.isArray(d.party) || !d.party.every(validMon)) return null;
   const s = new GameState();
   s.flags = new Set(Array.isArray(d.flags) ? d.flags : []);
@@ -99,8 +113,8 @@ export function fromSaveData(raw: unknown): { state: GameState; position: SavePo
   if (validPos(d.respawn)) s.respawn = safePosition(d.respawn);
   if (d.starter === 'rikumon' || d.starter === 'ritsumon') s.starter = d.starter;
   s.badges = Array.isArray(d.badges) ? d.badges.filter((b) => typeof b === 'string') : [];
-  // ライゾウを 2 回 たおす 時代の セーブ：1 回 かっていれば たけのこバッジを わたす
-  if (s.has('beatGymLeader1') && !s.badges.includes('たけのこバッジ')) s.badges.push('たけのこバッジ');
+  // ジムリーダーに かったのに バッジが ない セーブ（バッジを もらう まえに セーブされて いた）を なおす
+  s.syncBadges();
   // v1.4 で うみたけを かえした 人には ふねを わたす
   if (s.has('returnedUmitake')) s.set('gotBoat');
   // まえの バージョンで もう としおに かっていれば、しろの とびらは ひらいている

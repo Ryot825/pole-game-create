@@ -32,6 +32,7 @@ const list: MoveDef[] = [
   // くさ
   { id: 'leaf-cutter', name: 'はっぱカッター', type: 'grass', power: 45, accuracy: 100, pp: 25, description: 'するどい はっぱを とばして きりつける。' },
   { id: 'bamboo-spear', name: 'たけやり', type: 'grass', power: 70, accuracy: 95, pp: 15, description: 'とがった たけで ちからいっぱい つく。' },
+  { id: 'whirl-leaf', name: 'うずまきリーフ', type: 'grass', power: 95, accuracy: 90, pp: 8, description: 'うみくさの はを うずに まいて たたきつける。' },
   { id: 'bamboo-storm', name: 'ささあらし', type: 'grass', power: 90, accuracy: 95, pp: 10, description: 'するどい ささの はを あらしの ように ふきつける。' },
   // みず
   { id: 'water-gun', name: 'みずでっぽう', type: 'water', power: 40, accuracy: 100, pp: 25, description: 'みずを いきおいよく ふきかける。' },

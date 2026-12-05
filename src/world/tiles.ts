@@ -1,3 +1,6 @@
+import type { Direction } from '../input/direction';
+import type { StoryFlag } from '../state/gameState';
+
 /** マップの 1 文字が何のタイルかを表す */
 export interface TileDef {
   texture: string;
@@ -9,6 +12,10 @@ export interface TileDef {
   encounter?: boolean;
   /** カウンター：向こう側の人と話せる */
   counter?: boolean;
+  /** うみの ながれ：のると この むきへ ながされる */
+  current?: Direction;
+  /** この フラグが たつと べつの マス（tile）に かわる（しおが ひくと あらわれる いわ など） */
+  alt?: { flag: StoryFlag; tile: string };
 }
 
 export const TILES: Record<string, TileDef> = {
@@ -50,6 +57,8 @@ export const TILES: Record<string, TileDef> = {
   // ふねで すすむ うみ（野生の タケモンが 出る）
   q: { texture: 'tile-water', blocking: false, encounter: true },
   d: { texture: 'tile-dock', blocking: false },
+  // しずかな うみ（野生の タケモンは 出ない）
+  $: { texture: 'tile-water', blocking: false },
   // いかずちじょう（としおの しろ）
   Q: { texture: 'tile-castle-battlement', blocking: true },
   K: { texture: 'tile-castle-wall', blocking: true },
@@ -65,6 +74,25 @@ export const TILES: Record<string, TileDef> = {
   E: { texture: 'tile-throne', blocking: true },
   N: { texture: 'tile-banner', blocking: true },
   A: { texture: 'tile-torch', blocking: true },
+  // うずしおの うみの しかけ
+  '>': { texture: 'tile-current-right', blocking: false, current: 'right' },
+  '<': { texture: 'tile-current-left', blocking: false, current: 'left' },
+  '^': { texture: 'tile-current-up', blocking: false, current: 'up' },
+  _: { texture: 'tile-current-down', blocking: false, current: 'down' },
+  z: { texture: 'tile-whirlpool', blocking: false },
+  // かくれた うず：しおが ひくと うずが あらわれる
+  y: { texture: 'tile-water', blocking: false, encounter: true, alt: { flag: 'lowTide', tile: 'z' } },
+  // あさせ：しおが ひくと いわに なって とおれない
+  l: { texture: 'tile-shoal', blocking: false, alt: { flag: 'lowTide', tile: 'R' } },
+  // しずんだ ふね：しおが みちて いると かげだけ（うえを とおれる）、ひくと ふねが あらわれる
+  M: { texture: 'tile-wreck-shadow', blocking: false, alt: { flag: 'lowTide', tile: 'B' } },
+  i: { texture: 'tile-wreck-shadow', blocking: false, alt: { flag: 'lowTide', tile: 'j' } },
+  B: { texture: 'tile-wreck-hull', blocking: true },
+  j: { texture: 'tile-wreck-hatch', blocking: false },
+  n: { texture: 'tile-lighthouse', blocking: true },
+  // しずんだ ふねの なか
+  e: { texture: 'tile-wreck-floor', blocking: false },
+  a: { texture: 'tile-chest', blocking: true },
   // かくし通路：かべに 見えるが とおれる
   Y: { texture: 'tile-cavewall', blocking: false },
 };

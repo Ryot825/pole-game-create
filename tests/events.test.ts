@@ -14,6 +14,7 @@ function ctxOf(over: Partial<EventContext> = {}): EventContext {
     hideNpc: () => {},
     moveNpc: async () => {},
     refreshTiles: () => {},
+    save: () => {},
     ...over,
   };
 }
@@ -329,5 +330,16 @@ describe('ストーリーのイベント', () => {
       });
       expect(around).toBe(true);
     }
+  });
+
+  it('ジムリーダーに かったら バッジを もらって すぐ セーブする', async () => {
+    gameState.receiveStarter('rikumon');
+    gameState.set('beatGymLeader1');
+    gameState.badges.push('たけのこバッジ');
+    let saves = 0;
+    let badgesAtSave: string[] = [];
+    await NPC_SCRIPTS['gym2-leader'](ctxOf({ save: () => { saves++; badgesAtSave = [...gameState.badges]; } }), 'あらごん');
+    expect(saves).toBe(1);
+    expect(badgesAtSave).toContain('すみびバッジ');
   });
 });
