@@ -211,9 +211,10 @@ describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s
   it('くろたけだんの クロマル と たけのみやこジム（8 つめ・むずかしめ）', () => {
     const third = st === 'rikumon' ? 'rikupanman' : 'ritsupanman';
     const P = (lv: number) => [C(third, lv), C('kaenryou', lv - 1), C('rtdragon', lv - 1), C('goroiwa', lv - 2), C('tsuraratake', lv - 2)];
-    expect(pct(() => fight(P(62), team('kuromaru2', st)))).toBeGreaterThan(90);
-    expect(pct(() => fight(P(58), team('gym8-leader', st)))).toBeLessThan(30);
-    expect(pct(() => fight(P(66), team('gym8-leader', st)))).toBeGreaterThan(55);
+    expect(pct(() => fight(P(62), team('kuromaru2', st)))).toBeLessThan(80);
+    expect(pct(() => fight(P(66), team('kuromaru2', st)))).toBeGreaterThan(90);
+    expect(pct(() => fight(P(62), team('gym8-leader', st)))).toBeLessThan(20);
+    expect(pct(() => fight(P(70), team('gym8-leader', st)))).toBeGreaterThan(60);
     const t = team('gym8-leader', st);
     expect(t).toHaveLength(6);
     expect(t.at(-1)!.species).toBe('toshibu');
