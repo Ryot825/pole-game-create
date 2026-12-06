@@ -923,15 +923,6 @@ const cave: GameMap = {
       trainer: 'cave-trainer1',
     },
     {
-      id: 'cave-maniac',
-      x: 25,
-      y: 10,
-      facing: 'left',
-      sprite: 'boy',
-      name: 'どうくつマニア',
-      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
-    },
-    {
       id: 'cave-rtdragon',
       x: 24,
       y: 19,
@@ -999,6 +990,15 @@ const town4: GameMap = {
       lines: ['へっへっへ……'],
       showIf: 'beatGym3Leader',
       hideIf: 'beatThief1',
+    },
+    {
+      id: 'town4-maniac',
+      x: 3,
+      y: 10,
+      facing: 'down',
+      sprite: 'boy',
+      name: 'どうくつマニア',
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
     },
     {
       id: 'town4-fisher',
