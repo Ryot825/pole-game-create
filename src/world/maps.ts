@@ -69,7 +69,10 @@ export type MapId =
   | 'league4'
   | 'champroom'
   | 'leaguehall'
-  | 'islet';
+  | 'islet'
+  | 'queenroom'
+  | 'champhouse'
+  | 'champhouse2';
 
 /** このマスに乗ると別のマップへ移動する */
 export interface Warp {
@@ -1266,6 +1269,15 @@ const town5: GameMap = {
   ],
   npcs: [
     {
+      id: 'town5-maniac',
+      x: 13,
+      y: 7,
+      facing: 'down',
+      sprite: 'boy',
+      name: 'どうくつマニア',
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
+    },
+    {
       id: 'town5-boy',
       x: 8,
       y: 12,
@@ -2407,7 +2419,7 @@ const vroad2: GameMap = {
     'UU/U//////////U',
     'U/////////U///U',
     'U////////U//UUU',
-    'UUUUUUUuUUUUUUU',
+    'UUUUUUUuUUUUYUU',
     'UUUUUUUYYYYYYYU',
     'UvvvvvvUUUUUUvU',
     'UvvvvvvvvvvvvvU',
@@ -2416,7 +2428,9 @@ const vroad2: GameMap = {
   ],
   warps: [
     { x: 7, y: 16, to: 'vroad1', tx: 7, ty: 1, facing: 'down' },
-    { x: 7, y: 0, to: 'leagueyard', tx: 8, ty: 10, facing: 'up' },
+    { x: 7, y: 0, to: 'leagueyard', tx: 9, ty: 14, facing: 'up' },
+    // かくしつうろの なかで もう いちど きたへ：じょおうの へや
+    { x: 12, y: 11, to: 'queenroom', tx: 5, ty: 7, facing: 'up' },
   ],
   npcs: [
     {
@@ -2456,30 +2470,128 @@ const vroad2: GameMap = {
 /** タケモンリーグの まえ。おおきな タワーが たつ */
 const leagueyard: GameMap = {
   id: 'leagueyard',
-  name: 'タケモンリーグ',
+  name: 'チャンピオンタウン',
   rows: [
-    'TTTTTTTTTTTTTTTTT',
-    'TTTTTTLQQQLTTTTTT',
-    'TTTTTTKVKVKTTTTTT',
-    'TTTTTTKKVKKTTTTTT',
-    'T*.LQQKVKVKQQL.*T',
-    'T..KVKKKKKKKVK..T',
-    'T..KKKKKGKKKKK..T',
-    'T.......=.......T',
-    'T..S....=....*..T',
-    'T*......=......*T',
-    'RRRRRRRR=RRRRRRRR',
-    'RRRRRRRRHRRRRRRRR',
+    'TTTTTTTTTTTTTTTTTTTTT',
+    'TTTTTTTLQQQLTTTTTTTTT',
+    'TTTTTTTKVKVKTTTTTTTTT',
+    'TTTTTTTKKVKKTTTTTTTTT',
+    'T...LQQKVKVKQQL.....T',
+    'T...KVKKKKKKKVK.....T',
+    'T...KKKKKGKKKKK.....T',
+    'T...................T',
+    'T.rrrrr......hhhhh..T',
+    'T.rrrrr......hhhhh..T',
+    'T.WODOW......WODOW..T',
+    'T..........S........T',
+    'T...................T',
+    'T...................T',
+    'RRRRRRRRR.RRRRRRRRRRR',
+    'RRRRRRRRRHRRRRRRRRRRR',
   ],
   warps: [
-    { x: 8, y: 11, to: 'vroad2', tx: 7, ty: 1, facing: 'down' },
-    { x: 8, y: 6, to: 'leaguetower', tx: 8, ty: 6, facing: 'up' },
+    { x: 9, y: 15, to: 'vroad2', tx: 7, ty: 1, facing: 'down' },
+    { x: 9, y: 6, to: 'leaguetower', tx: 8, ty: 6, facing: 'up' },
+    { x: 4, y: 10, to: 'champhouse', tx: 4, ty: 6, facing: 'up' },
+    { x: 15, y: 10, to: 'champhouse2', tx: 4, ty: 6, facing: 'up' },
   ],
   npcs: [],
-  signs: [{ x: 3, y: 8, lines: ['タケモンリーグ タワー\n「えらばれし トレーナーよ\nうえへ のぼれ」'] }],
+  signs: [{ x: 11, y: 11, lines: ['チャンピオンタウン\nえらばれし トレーナーが あつまる まち', 'きた： タケモンリーグ タワー'] }],
+};
+
+/** チャンピオンタウンの みぎの いえ（ワープのはねを くれる） */
+const champhouse2: GameMap = {
+  id: 'champhouse2',
+  name: 'チャンピオンタウンの いえ',
+  rows: [
+    'wwwwwwwwww',
+    'wPfffffkkw',
+    'wffffffffw',
+    'wffffttffw',
+    'wffffttffw',
+    'wffffffffw',
+    'wffffffffw',
+    'wwwwmwwwww',
+  ],
+  warps: [{ x: 4, y: 7, to: 'leagueyard', tx: 15, ty: 11, facing: 'down' }],
+  npcs: [
+    {
+      id: 'champhouse2-man',
+      x: 3,
+      y: 3,
+      facing: 'right',
+      sprite: 'oldman',
+      name: 'たびの おじいさん',
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
+    },
+  ],
+  signs: [],
+};
+
+/** チャンピオンタウンの いえ（ふるい オルゴールが ある） */
+const champhouse: GameMap = {
+  id: 'champhouse',
+  name: 'チャンピオンタウンの いえ',
+  rows: [
+    'wwwwwwwwww',
+    'wkkff7fffw',
+    'wffffffffw',
+    'wffttffffw',
+    'wffttffffw',
+    'wffffffPfw',
+    'wffffffffw',
+    'wwwwmwwwww',
+  ],
+  warps: [{ x: 4, y: 7, to: 'leagueyard', tx: 4, ty: 11, facing: 'down' }],
+  npcs: [],
+  signs: [],
+  inspects: [{ x: 5, y: 1, script: 'house-musicbox' }],
 };
 
 /** リーグタワー 1F：かいふくセンター と ショップ。まんなかの かいだんで してんのうへ */
+/**
+ * じょおうの へや（チャンピオンロード 2F の かくしつうろの おく）。
+ * 5 つの おとの でる いしを じょおうの うた（チャンピオンタウンの オルゴール）の じゅんに しらべると
+ * クイーンひと（Lv70）が めざめる。
+ */
+const queenroom: GameMap = {
+  id: 'queenroom',
+  name: 'じょおうの へや',
+  rows: [
+    'UUUUUUUUUUU',
+    'UuuuuuuuuuU',
+    'Uuu1uuu2uuU',
+    'UuuuuuuuuuU',
+    'Uu5uuuuu3uU',
+    'UuuuuuuuuuU',
+    'Uuuuu4uuuuU',
+    'UuuuuuuuuuU',
+    'UUUUUuUUUUU',
+  ],
+  warps: [{ x: 5, y: 8, to: 'vroad2', tx: 12, ty: 12, facing: 'down' }],
+  npcs: [
+    {
+      id: 'queenhito',
+      x: 5,
+      y: 1,
+      facing: 'down',
+      sprite: 'takemon-queenhito',
+      name: 'クイーンひと',
+      lines: ['ラ～～♪'],
+      showIf: 'queenAwake',
+      symbol: { species: 'queenhito', level: 70, flag: 'metQueen' },
+    },
+  ],
+  signs: [],
+  inspects: [
+    { x: 3, y: 2, script: 'queen-crystal-1' },
+    { x: 7, y: 2, script: 'queen-crystal-2' },
+    { x: 8, y: 4, script: 'queen-crystal-3' },
+    { x: 5, y: 6, script: 'queen-crystal-4' },
+    { x: 2, y: 4, script: 'queen-crystal-5' },
+  ],
+};
+
 const leaguetower: GameMap = {
   id: 'leaguetower',
   name: 'リーグタワー 1F',
@@ -2494,7 +2606,7 @@ const leaguetower: GameMap = {
     'wwwwwwwwmwwwwwwww',
   ],
   warps: [
-    { x: 8, y: 7, to: 'leagueyard', tx: 8, ty: 7, facing: 'down' },
+    { x: 8, y: 7, to: 'leagueyard', tx: 9, ty: 7, facing: 'down' },
     { x: 8, y: 1, to: 'league1', tx: 5, ty: 8, facing: 'up' },
   ],
   inspects: [{ x: 5, y: 4, script: 'box-pc' }],
@@ -3045,6 +3157,9 @@ export const MAPS: Record<MapId, GameMap> = {
   champroom: makeLeagueRoom('champroom', 'チャンピオンの へや', 'champion', 'champion', 'チャンピオン Maxたけ', 'beatChampionRun', 'leaguehall'),
   leaguehall,
   islet,
+  queenroom,
+  champhouse,
+  champhouse2,
 };
 
 /** ゲーム開始地点：自分の家 */

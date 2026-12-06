@@ -31,7 +31,10 @@ describe('セーブ・ロード', () => {
     expect(gameState.party).toHaveLength(0);
     const pos = loadGame(st);
     expect(pos).toEqual(POS);
-    expect(toSaveData(gameState, POS, 0)).toEqual(before);
+    // ずかんの「みた」は かった ジムリーダーの タケモンで ふえる ことが ある
+    const after = toSaveData(gameState, POS, 0);
+    expect({ ...after, seen: [] }).toEqual({ ...before, seen: [] });
+    expect(after.seen).toEqual(expect.arrayContaining(before.seen!));
     expect(gameState.has('beatGymLeader1')).toBe(true);
     expect(gameState.bag.takeball).toBe(5);
   });
@@ -120,10 +123,10 @@ describe('マップでの 道具・買い物・ならびかえ', () => {
   });
 
   it('おかねが たりれば 買える', () => {
-    gameState.money = 1000;
+    gameState.money = 2000;
     expect(gameState.buy('takeball', 6)).toBe(false);
     expect(gameState.buy('takeball', 3)).toBe(true);
-    expect(gameState.money).toBe(400);
+    expect(gameState.money).toBe(800);
     expect(gameState.bag.takeball).toBe(3);
   });
 

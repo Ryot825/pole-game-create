@@ -2,7 +2,8 @@ import { SPECIES } from '../data/takemon';
 import { gameState, GYM_BADGES, PLAYER_NAME } from '../state/gameState';
 import { ask, pickFromList, say } from '../ui/dialog';
 import { ITEMS } from '../data/items';
-import { sfx } from '../audio/sound';
+import { commonComplete, dexCount, masterComplete } from '../state/dex';
+import { playNotes, sfx } from '../audio/sound';
 import type { MapId } from './maps';
 import type { Direction } from '../input/direction';
 import type { StoryFlag } from '../state/gameState';
@@ -57,15 +58,15 @@ async function nurse(mapId: MapId, speaker: string, at: { x: number; y: number }
 /** フレンドリィショップ */
 /** ショップごとの しなもの */
 export const SHOP_STOCK: Record<string, string[]> = {
-  shop1: ['takeball', 'potion', 'spray-100', 'spray-150'],
-  shop2: ['takeball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
-  shop3: ['takeball', 'good-ball', 'potion', 'super-potion', 'spray-100', 'spray-150'],
-  shop4: ['takeball', 'good-ball', 'potion', 'super-potion', 'revive', 'spray-100', 'spray-150'],
-  shop5: ['takeball', 'good-ball', 'super-ball', 'potion', 'super-potion', 'revive', 'spray-100', 'spray-150'],
-  shop6: ['good-ball', 'super-ball', 'super-potion', 'hyper-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150'],
-  shop7: ['good-ball', 'super-ball', 'hyper-ball', 'super-potion', 'hyper-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150'],
-  shop8: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150'],
-  tower: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'max-revive', 'pp-restore', 'spray-100', 'spray-150'],
+  shop1: ['takeball', 'potion', 'spray-100', 'spray-150', 'teleport'],
+  shop2: ['takeball', 'potion', 'super-potion', 'spray-100', 'spray-150', 'teleport'],
+  shop3: ['takeball', 'good-ball', 'potion', 'super-potion', 'spray-100', 'spray-150', 'teleport'],
+  shop4: ['takeball', 'good-ball', 'potion', 'super-potion', 'revive', 'spray-100', 'spray-150', 'teleport'],
+  shop5: ['takeball', 'good-ball', 'super-ball', 'potion', 'super-potion', 'revive', 'spray-100', 'spray-150', 'teleport'],
+  shop6: ['good-ball', 'super-ball', 'super-potion', 'hyper-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
+  shop7: ['good-ball', 'super-ball', 'hyper-ball', 'super-potion', 'hyper-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
+  shop8: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
+  tower: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'max-revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
 };
 
 export const SHOP_COUNTS = [1, 5, 10];
@@ -78,7 +79,7 @@ async function shop(stock: string[], speaker: string): Promise<boolean> {
   for (;;) {
     const greet = first ? 'いらっしゃいませ！\nなにを おもとめですか？' : 'ほかにも なにか いかがですか？';
     first = false;
-    const i = await pickFromList(`${greet}\n（おかね ${gameState.money}えん）`, stock.map((id) => `${ITEMS[id].name}　${ITEMS[id].price}えん`), speaker, SHOP_PER_PAGE);
+    const i = await pickFromList(`${greet}\n（おかね ${gameState.money}えん）`, (stock = stock.filter((id) => !ITEMS[id].shopFlag || gameState.has(ITEMS[id].shopFlag!))).map((id) => `${ITEMS[id].name}　${ITEMS[id].price}えん`), speaker, SHOP_PER_PAGE);
     if (i < 0) break;
     const item = ITEMS[stock[i]];
     const n = await ask(
@@ -110,10 +111,88 @@ async function giveBoat(speaker: string): Promise<void> {
 
 
 /** リーグタワーの ちょうせんしゃの しょうねん（じつは ゴーストたけ）に つづけて はなしかけた かいすう。タワーに はいると 0 */
+// ---- じょおうの うた（クイーンひと） ----
+/** クリスタルの おと（1 ド・2 レ・3 ミ・4 ソ・5 ラ） */
+export const CRYSTAL_NOTES: Record<number, { name: string; pitch: string }> = {
+  1: { name: 'ド', pitch: 'C5' },
+  2: { name: 'レ', pitch: 'D5' },
+  3: { name: 'ミ', pitch: 'E5' },
+  4: { name: 'ソ', pitch: 'G5' },
+  5: { name: 'ラ', pitch: 'A5' },
+};
+/** チャンピオンタウンの いえの オルゴールが ならす じょおうの うた */
+export const QUEEN_SONG = [4, 3, 5, 4, 2, 1];
+/** じょおうの へやでは うたの とおりに いしを ならす */
+export const QUEEN_ORDER = [...QUEEN_SONG];
+let queenStep = 0;
+export function resetQueenSong(): void {
+  queenStep = 0;
+}
+
+async function queenCrystal(ctx: EventContext, n: number): Promise<void> {
+  const note = CRYSTAL_NOTES[n];
+  playNotes([note.pitch], 0.5);
+  if (gameState.has('queenAwake') || gameState.has('metQueen')) {
+    await say([`${note.name}の おとが しずかに ひびいた……`]);
+    return;
+  }
+  if (QUEEN_ORDER[queenStep] !== n) {
+    const wasPlaying = queenStep > 0;
+    queenStep = 0;
+    await say(
+      wasPlaying
+        ? [`${note.name}の おとが ひびいた……`, 'ひびきが どうくつの おくへ\nきえて いった……', '（うたが とぎれて しまった。\nはじめから かなでなおそう）']
+        : [`いしを たたくと\n${note.name}の おとが ひびいた……`],
+    );
+    return;
+  }
+  queenStep++;
+  if (queenStep < QUEEN_ORDER.length) {
+    await say([`${note.name}の おとが ひびいた……`, 'いしが かすかに ひかって いる。']);
+    return;
+  }
+  queenStep = 0;
+  await say([`${note.name}の おとが ひびいた……`]);
+  playNotes(QUEEN_SONG.map((i) => CRYSTAL_NOTES[i].pitch), 0.45);
+  await say(['5 つの いしが\nいっせいに かがやきだした！', 'どこからか うたごえが\nきこえて くる……']);
+  gameState.set('queenAwake');
+  ctx.showNpc('queenhito');
+  sfx('evolve');
+  await say(['おくの だいざに\nだれかが あらわれた！']);
+  ctx.save();
+}
+
 let fanTalks = 0;
 export const TOWER_REVEAL_COUNT = 3;
 export function resetTowerFan(): void {
   fanTalks = 0;
+}
+
+/** はかせが ずかんを みて くれる（いっぱん ぜんぶ・タケモンマスターで ごほうび） */
+export async function profDex(speaker: string): Promise<void> {
+  const c = dexCount(gameState, 'common');
+  const sub = dexCount(gameState, 'sub');
+  const leg = dexCount(gameState, 'legend');
+  if (commonComplete(gameState) && !gameState.has('dexCommonReward')) {
+    await say(['おお！ ずかんを みせて おくれ……', `なんと！ いっぱんの タケモンを\n${c.total}しゅるい ぜんぶ\nつかまえたのか！`, 'これは すばらしい！\nわしから しょうじょうを おくろう！'], speaker);
+    sfx('evolve');
+    gameState.set('dexCommonReward');
+    gameState.addItem('hyper-ball', 10);
+    await say([`${PLAYER_NAME}は\n「いっぱん ずかん かんせい」の\nしょうじょうを もらった！`, `${PLAYER_NAME}は ハイパーたけボールを\n10こ もらった！`]);
+    await say(['のこるは じゅんでんせつと でんせつ……\nどこかに ひそんで いるはずじゃ！'], speaker);
+  }
+  if (masterComplete(gameState) && !gameState.has('takemonMaster')) {
+    await say(['……！！ じゅんでんせつも でんせつも\nすべて つかまえたと いうのか！', `${PLAYER_NAME}こそ\nほんものの タケモンマスターじゃ！`], speaker);
+    sfx('evolve');
+    gameState.set('takemonMaster');
+    await say([`${PLAYER_NAME}は\n「タケモンマスター」の\nしょうじょうを もらった！`, '（タイトル がめんに ★が つくように なった！）']);
+    return;
+  }
+  if (!gameState.has('dexCommonReward')) {
+    await say([`ずかんは どうじゃ？\nいっぱんの タケモンは\n${c.caught} / ${c.total} しゅるいじゃな。`, 'ぜんぶ つかまえたら\nわしに みせに くるのじゃぞ！'], speaker);
+  } else if (!gameState.has('takemonMaster')) {
+    await say([`じゅんでんせつ ${sub.caught} / ${sub.total}\nでんせつ ${leg.caught} / ${leg.total}\nまだまだ これからじゃ！`], speaker);
+  }
 }
 
 /** チャンピオンロードの バッジの もん（n = 1〜8） */
@@ -259,6 +338,30 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       speaker,
     );
   },
+  async 'champhouse2-man'(_ctx, speaker) {
+    if (gameState.has('gotTeleport')) {
+      await say(['ワープのはねは おみせでも\nかえるように なったぞ。', 'いったことの ある まちなら\nひとっとびじゃ！'], speaker);
+      return;
+    }
+    await say(['おお、リーグに いどむ トレーナーか！', 'わしは むかし タケモンと\nいろんな まちを たびした ものじゃ。', 'これを もって いきなさい。'], speaker);
+    gameState.addItem('teleport', 3);
+    gameState.set('gotTeleport');
+    sfx('heal');
+    await say([`${PLAYER_NAME}は ワープのはねを 3こ もらった！`]);
+    await say(['バッグから つかうと\nいったことの ある まちの\nかいふくセンターへ とべるぞ。', 'これからは どこの おみせでも\nかえるように して おこう。'], speaker);
+  },
+  async 'house-musicbox'() {
+    await say(['ふるい オルゴールが おいて ある。']);
+    if ((await ask(['ねじを まいて みますか？'], ['はい', 'いいえ'])) !== 0) return;
+    playNotes(QUEEN_SONG.map((i) => CRYSTAL_NOTES[i].pitch), 0.45);
+    await say([`♪ ${QUEEN_SONG.map((i) => CRYSTAL_NOTES[i].name).join(' ')}`, '「じょおうの うた」と\nかかれて いる……']);
+    await say(['ふたの うらにも もじが ほって ある……', '「チャンピオンロードの\nかべの なかの みち。\nみぎから ふたつめで きたを むけ」']);
+  },
+  'queen-crystal-1': (ctx) => queenCrystal(ctx, 1),
+  'queen-crystal-2': (ctx) => queenCrystal(ctx, 2),
+  'queen-crystal-3': (ctx) => queenCrystal(ctx, 3),
+  'queen-crystal-4': (ctx) => queenCrystal(ctx, 4),
+  'queen-crystal-5': (ctx) => queenCrystal(ctx, 5),
   async 'hall-machine'() {
     await say(['でんどういりの きかいだ。', 'チャンピオンに なった トレーナーと\nタケモンの なまえが\nきざまれて いる……']);
   },
@@ -456,6 +559,7 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
 
   async prof(ctx, speaker) {
     if (gameState.has('gotStarter')) {
+      await profDex(speaker);
       await say(
         [
           `${PLAYER_NAME}、${starterName()}とは\nなかよく やっとるかね？`,
@@ -618,6 +722,15 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
   },
 
 
+
+  /** いかずちシティ：RTドラゴンの ヒント */
+  async 'town5-maniac'(_ctx, speaker) {
+    if (gameState.has('metRTDragon')) {
+      await say(['え！？ ドラゴンに あえたの！？', 'いいなあ……\nぼくも いつか あいたいなあ。'], speaker);
+      return;
+    }
+    await say(['ぼく どうくつが だいすきなんだ。', 'しおかぜどうくつで ときどき\nグルルル……って こえが きこえるんだ。\nきのせいかな？'], speaker);
+  },
 
   async 'town4-fisher'(_ctx, speaker) {
     if (!gameState.has('beatThief1')) {
@@ -893,6 +1006,10 @@ export const ENTER_SCRIPTS: Partial<Record<MapId, (ctx: EventContext) => Promise
     fanTalks = 0;
     for (const f of LEAGUE_RUN_FLAGS) gameState.unset(f);
     gameState.respawn = { mapId: 'leaguetower', x: 3, y: 4, facing: 'up' };
+  },
+  /** じょおうの へや：うたは はいる たびに はじめから */
+  async queenroom() {
+    resetQueenSong();
   },
   /** チャンピオンに かった あと：でんどういり → だい 3 しょうの エンディング */
   async leaguehall(ctx) {

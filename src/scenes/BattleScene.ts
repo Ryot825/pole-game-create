@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { FONT_FAMILY, PAD_AREA_HEIGHT } from '../config/layout';
 import { Battle, BattleEvent, BattleResult, PlayerAction, Side } from '../battle/engine';
 import { SPECIES } from '../data/takemon';
-import { MOVES } from '../data/moves';
+import { CHAPTER_MOVES, MOVES } from '../data/moves';
 import { ITEMS } from '../data/items';
 import { TYPE_COLORS, TYPE_NAMES } from '../data/types';
 import { gameState, PLAYER_NAME } from '../state/gameState';
@@ -129,6 +129,7 @@ export class BattleScene extends Phaser.Scene {
       await say([`${tr.name}は\n${SPECIES[b.enemy.mon.species].name}を くりだした！`]);
       await this.enemyOut();
     } else {
+      gameState.meetInBattle(b.enemy.mon.species);
       await say([`あっ！ ${b.name('enemy')}が\nとびだして きた！`]);
     }
     await this.sendOut();
@@ -242,6 +243,7 @@ export class BattleScene extends Phaser.Scene {
       const give = await ask([`それでは……\n${move}を おぼえるのを\nあきらめますか？`], ['はい', 'いいえ']);
       if (give === 0) {
         await say([`${name}は ${move}を\nおぼえずに おわった！`]);
+        if (CHAPTER_MOVES.has(moveId)) (mon.skippedMoves ??= []).push(moveId);
         return;
       }
     }
@@ -266,6 +268,7 @@ export class BattleScene extends Phaser.Scene {
         s.setTexture(`takemon-${i % 2 === 0 ? to : mon.species}`);
       }
       evolve(mon, to);
+      gameState.markCaught(to);
       s.setTexture(`takemon-${to}`).clearTint();
       if (mon === this.battle.player.mon) {
         this.battle.player.stats = calcStats(mon.species, mon.level);
@@ -387,6 +390,7 @@ export class BattleScene extends Phaser.Scene {
     const s = this.sprites.enemy;
     const h = this.homes.enemy;
     s.setTexture(`takemon-${this.battle.enemy.mon.species}`);
+    gameState.meetInBattle(this.battle.enemy.mon.species);
     this.refreshInfo('enemy', true);
     this.info.enemy.name.parentContainer?.setVisible(true);
     s.setPosition(h.x, h.y).setAlpha(1).setVisible(true).setScale(0);

@@ -14,6 +14,8 @@ export interface TakemonInstance {
   exp: number;
   hp: number;
   moves: MoveSlot[];
+  /** おぼえるのを あきらめた だい 2・3 しょうの わざ（もう いちど きかない） */
+  skippedMoves?: string[];
 }
 
 export const MAX_LEVEL = 100;

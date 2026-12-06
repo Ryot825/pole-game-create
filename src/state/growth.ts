@@ -1,5 +1,5 @@
 import { SPECIES, BaseStats } from '../data/takemon';
-import { MOVES } from '../data/moves';
+import { CHAPTER_MOVES, MOVES } from '../data/moves';
 import { calcStats, expForLevel, MAX_LEVEL, TakemonInstance } from './takemon';
 
 export interface LevelUp {
@@ -26,15 +26,27 @@ export function addExp(mon: TakemonInstance, amount: number): LevelUp[] {
   const ups: LevelUp[] = [];
   if (mon.level >= MAX_LEVEL) return ups;
   mon.exp = Math.min(mon.exp + amount, expForLevel(MAX_LEVEL));
+  const offered = new Set<string>();
   while (mon.level < MAX_LEVEL && mon.exp >= expForLevel(mon.level + 1)) {
     const before = calcStats(mon.species, mon.level);
     mon.level++;
     const after = calcStats(mon.species, mon.level);
     mon.hp = Math.min(after.hp, mon.hp + (after.hp - before.hp));
     const newMoves = SPECIES[mon.species].learnset.filter((l) => l.level === mon.level).map((l) => l.move);
+    // だい 2・3 しょうの わざを おぼえる レベルを もう こえて いたら、いま おぼえる
+    for (const m of missedChapterMoves(mon)) if (!newMoves.includes(m) && !offered.has(m)) newMoves.unshift(m);
+    for (const m of newMoves) offered.add(m);
     ups.push({ level: mon.level, before, after, newMoves });
   }
   return ups;
+}
+
+/** レベルを こえて いるのに まだ おぼえて いない だい 2・3 しょうの わざ（あきらめた わざは のぞく） */
+export function missedChapterMoves(mon: TakemonInstance): string[] {
+  return SPECIES[mon.species].learnset
+    .filter((l) => CHAPTER_MOVES.has(l.move) && l.level < mon.level)
+    .map((l) => l.move)
+    .filter((m) => !mon.moves.some((x) => x.id === m) && !(mon.skippedMoves ?? []).includes(m));
 }
 
 /** 次のレベルまでの進み具合（0〜1） */
@@ -56,6 +68,8 @@ export function tryLearn(mon: TakemonInstance, moveId: string): 'learned' | 'ful
 export function replaceMove(mon: TakemonInstance, index: number, moveId: string): string {
   const old = mon.moves[index].id;
   mon.moves[index] = { id: moveId, pp: MOVES[moveId].pp };
+  // わすれた だい 2・3 しょうの わざは もう いちど きかない
+  if (CHAPTER_MOVES.has(old)) (mon.skippedMoves ??= []).push(old);
   return old;
 }
 

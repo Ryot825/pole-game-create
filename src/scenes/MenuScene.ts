@@ -10,11 +10,14 @@ import { saveGame, SavePosition } from '../state/save';
 import { ask, pickFromList, say } from '../ui/dialog';
 import { isMuted, setMuted, sfx } from '../audio/sound';
 import type { PvpSceneData } from './PvpScene';
+import type { DexSceneData } from './DexScene';
 import { MAPS } from '../world/maps';
+import { NO_TELEPORT, teleportSpots } from '../world/teleport';
 
 export interface MenuSceneData {
   position: SavePosition;
-  onDone: () => void;
+  /** ワープのはねを つかった ときは とびさきが はいる */
+  onDone: (teleport?: SavePosition) => void;
 }
 
 /** B ボタンで開くメニュー（タケモン・バッグ・レポート） */
@@ -22,6 +25,7 @@ export class MenuScene extends Phaser.Scene {
   private data_!: MenuSceneData;
   private panel?: Phaser.GameObjects.Container;
   private viewH = 0;
+  private teleportTo?: SavePosition;
 
   constructor() {
     super('MenuScene');
@@ -29,6 +33,7 @@ export class MenuScene extends Phaser.Scene {
 
   init(data: MenuSceneData): void {
     this.data_ = data;
+    this.teleportTo = undefined;
   }
 
   create(): void {
@@ -38,7 +43,7 @@ export class MenuScene extends Phaser.Scene {
     sfx('menu');
     this.run().then(() => {
       this.scene.stop();
-      this.data_.onDone();
+      this.data_.onDone(this.teleportTo);
     });
   }
 
@@ -49,16 +54,27 @@ export class MenuScene extends Phaser.Scene {
   private async run(): Promise<void> {
     for (;;) {
       this.drawParty();
-      const c = await ask(['なにを する？'], ['タケモン', 'バッグ', 'レポート', 'つうしん', isMuted() ? 'おと：オフ' : 'おと：オン', 'とじる']);
+      const c = await ask(['なにを する？'], ['タケモン', 'バッグ', 'ずかん', 'レポート', 'つうしん', isMuted() ? 'おと：オフ' : 'おと：オン', 'とじる']);
       if (c === 0) await this.partyMenu();
-      else if (c === 1) await this.bagMenu();
-      else if (c === 2) await this.report();
-      else if (c === 3) await this.linkBattle();
-      else if (c === 4) {
+      else if (c === 1) {
+        await this.bagMenu();
+        if (this.teleportTo) return;
+      } else if (c === 2) await this.openDex();
+      else if (c === 3) await this.report();
+      else if (c === 4) await this.linkBattle();
+      else if (c === 5) {
         setMuted(!isMuted());
         sfx('select');
       } else return;
     }
+  }
+
+  /** タケモンずかん（べつの がめん） */
+  private openDex(): Promise<void> {
+    return new Promise((resolve) => {
+      const data: DexSceneData = { onDone: resolve };
+      this.scene.launch('DexScene', data);
+    });
   }
 
   /** つうしん（たいせん・ともだちの きろく。べつの がめんで おこなう） */
@@ -222,6 +238,21 @@ export class MenuScene extends Phaser.Scene {
         sfx('heal');
         await say([`${item.name}を つかった！`, `${item.spraySteps}ぽ あるく あいだ\nやせいの タケモンに あわなく なる。`]);
         continue;
+      }
+      if (item.teleport) {
+        if (NO_TELEPORT.includes(this.data_.position.mapId)) {
+          await say(['ここでは つかえない！']);
+          continue;
+        }
+        const spots = teleportSpots(gameState);
+        const j = await pickFromList('どこへ とびますか？', spots.map((s) => s.name), undefined, 5);
+        if (j < 0) continue;
+        gameState.bag[item.id]--;
+        if (gameState.bag[item.id] <= 0) delete gameState.bag[item.id];
+        sfx('evolve');
+        await say([`${item.name}を つかった！`, `${spots[j].name}へ とんで いく……！`]);
+        this.teleportTo = { ...spots[j].to };
+        return;
       }
       if (!item.heal && !item.revive && !item.ppRestore) {
         await say([item.description, 'ここでは つかえない！']);

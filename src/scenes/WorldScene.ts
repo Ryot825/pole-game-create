@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { controls } from '../input/Controls';
 import { DIR_VECTORS, Direction } from '../input/direction';
 import { PAD_AREA_HEIGHT, TILE_SIZE, WORLD_ZOOM } from '../config/layout';
+import { TELEPORT_SPOTS } from '../world/teleport';
 import { GameMap, MAPS, MapId, NpcDef, npcPresent, START_POSITION, symbolSpecies, tileAt } from '../world/maps';
 import { currentAt, effectiveChar, isIce, passable, pushBoulder, tileTexture } from '../world/movement';
 import { isEncounterTile, TILES } from '../world/tiles';
@@ -93,6 +94,9 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   champroom: 'castle',
   leaguehall: 'castle',
   islet: 'cave',
+  queenroom: 'cave',
+  champhouse: 'town3',
+  champhouse2: 'town3',
 };
 const HAS = (f: StoryFlag) => gameState.has(f);
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
@@ -201,6 +205,9 @@ export class WorldScene extends Phaser.Scene {
 
     this.game.events.emit('ui:mapname', map.name);
     playMusic(MAP_MUSIC[map.id]);
+    // いった まちを おぼえる（ワープのはねで とべる）
+    const spot = TELEPORT_SPOTS.find((t) => t.town === map.id || t.to.mapId === map.id);
+    if (spot) gameState.visit(spot.town);
     // マップに入るたびに 自動で 記録する（アプリを とじても つづきから あそべる）
     this.autoSave();
 
@@ -406,10 +413,25 @@ export class WorldScene extends Phaser.Scene {
     this.runEvent(
       () =>
         new Promise<void>((resolve) => {
-          const data: MenuSceneData = { position: this.position(), onDone: resolve };
+          const data: MenuSceneData = {
+            position: this.position(),
+            onDone: (to) => {
+              resolve();
+              if (to) this.teleport(to);
+            },
+          };
           this.scene.launch('MenuScene', data);
         }),
     );
+  }
+
+  /** ワープのはね：かいふくセンターへ とぶ */
+  private teleport(to: WorldSceneData): void {
+    this.warping = true;
+    this.cameras.main.fadeOut(400, 255, 255, 255);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.scene.restart({ mapId: to.mapId, x: to.x, y: to.y, facing: to.facing } as WorldSceneData);
+    });
   }
 
   /** マップに いる 野生の タケモン（キングりょう・コタロー・RTドラゴン）を しらべた */
@@ -432,6 +454,7 @@ export class WorldScene extends Phaser.Scene {
     const result = await this.battle([createTakemon(species, sym.level)], 'wild', undefined, sym.ending ? 'lastbattle' : 'trainer');
     if (result === 'win' || result === 'caught') {
       gameState.set(sym.flag);
+      gameState.markSeen(species);
       n.sprite.destroy();
       this.npcs = this.npcs.filter((o) => o !== n);
       if (sym.thenShow) {
