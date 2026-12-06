@@ -723,6 +723,23 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
 
 
 
+  /** しおかぜどうくつ：RTドラゴンの ヒント（かくしつうろの まえに いる） */
+  async 'cave-maniac'(_ctx, speaker) {
+    if (gameState.has('metRTDragon')) {
+      await say(['RTドラゴンに あえたんだね！', 'ぼくの いった とおり だったでしょ？\nいにしえの ドラゴン……\nいつか ぼくも あいたいなあ。'], speaker);
+      return;
+    }
+    await say(
+      [
+        'しーっ！ きこえる？\nグルルル……って こえ。',
+        'ぼくは この どうくつに すむ\nなぞの ドラゴンを さがして いるんだ。',
+        'ここは いきどまり だけど……\nこの いきどまりの まんなか、\nみなみの かべから かぜが ふいて くる。',
+        'あの かべ、ほんとうは\nかべじゃ ないのかも……！\nぼくは こわくて いけないけどね。',
+      ],
+      speaker,
+    );
+  },
+
   async 'town4-fisher'(_ctx, speaker) {
     if (!gameState.has('beatThief1')) {
       await say(['しおかぜどうくつの おくには\nなぞの ドラゴンが すんで おると\nいう うわさじゃ。', 'わしは みた ことが ないがの。\nどうくつの どこかの かべは\nすりぬけられると きいたぞ。'], speaker);

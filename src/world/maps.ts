@@ -923,6 +923,15 @@ const cave: GameMap = {
       trainer: 'cave-trainer1',
     },
     {
+      id: 'cave-maniac',
+      x: 25,
+      y: 10,
+      facing: 'left',
+      sprite: 'boy',
+      name: 'どうくつマニア',
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
+    },
+    {
       id: 'cave-rtdragon',
       x: 24,
       y: 19,
