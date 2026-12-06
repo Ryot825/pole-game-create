@@ -992,15 +992,6 @@ const town4: GameMap = {
       hideIf: 'beatThief1',
     },
     {
-      id: 'town4-maniac',
-      x: 3,
-      y: 10,
-      facing: 'down',
-      sprite: 'boy',
-      name: 'どうくつマニア',
-      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
-    },
-    {
       id: 'town4-fisher',
       x: 9,
       y: 13,
@@ -1277,6 +1268,15 @@ const town5: GameMap = {
     { x: 17, y: 9, to: 'shop5', tx: 4, ty: 5, facing: 'up' },
   ],
   npcs: [
+    {
+      id: 'town5-maniac',
+      x: 13,
+      y: 7,
+      facing: 'down',
+      sprite: 'boy',
+      name: 'どうくつマニア',
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
+    },
     {
       id: 'town5-boy',
       x: 8,

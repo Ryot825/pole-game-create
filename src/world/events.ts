@@ -723,20 +723,13 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
 
 
 
-  /** しおさいタウン：RTドラゴンの ヒント（どうくつの でぐちの そば） */
-  async 'town4-maniac'(_ctx, speaker) {
+  /** いかずちシティ：RTドラゴンの ヒント */
+  async 'town5-maniac'(_ctx, speaker) {
     if (gameState.has('metRTDragon')) {
       await say(['え！？ ドラゴンに あえたの！？', 'いいなあ……\nぼくも いつか あいたいなあ。'], speaker);
       return;
     }
-    await say(
-      [
-        'ぼく どうくつが だいすきなんだ。',
-        'しおかぜどうくつで ときどき\nグルルル……って こえが きこえるんだ。',
-        'それに どこかの いきどまりで\nふしぎな かぜを かんじたよ。\nこわくて にげて きちゃったけどね。',
-      ],
-      speaker,
-    );
+    await say(['ぼく どうくつが だいすきなんだ。', 'しおかぜどうくつで ときどき\nグルルル……って こえが きこえるんだ。\nきのせいかな？'], speaker);
   },
 
   async 'town4-fisher'(_ctx, speaker) {
