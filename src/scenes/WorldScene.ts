@@ -122,6 +122,10 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   bamboomiyako: 'town3',
   center14: 'center',
   shop13: 'town3',
+  route13: 'route2',
+  riecastle1: 'castle',
+  riecastle2: 'castle',
+  riecastle3: 'castle',
 };
 const HAS = (f: StoryFlag) => gameState.has(f);
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };

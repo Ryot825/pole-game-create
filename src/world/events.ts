@@ -2,7 +2,7 @@ import { SPECIES } from '../data/takemon';
 import { gameState, GYM_BADGES, PLAYER_NAME } from '../state/gameState';
 import { ask, pickFromList, say } from '../ui/dialog';
 import { ITEMS } from '../data/items';
-import { commonComplete, dexCount, masterComplete } from '../state/dex';
+import { commonComplete, dexCount, masterComplete, trueMasterComplete } from '../state/dex';
 import { playNotes, sfx } from '../audio/sound';
 import type { MapId } from './maps';
 import type { Direction } from '../input/direction';
@@ -191,6 +191,13 @@ export async function profDex(speaker: string): Promise<void> {
     sfx('evolve');
     gameState.set('takemonMaster');
     await say([`${PLAYER_NAME}は\n「タケモンマスター」の\nしょうじょうを もらった！`, '（タイトル がめんに ★が つくように なった！）']);
+    return;
+  }
+  if (gameState.has('takemonMaster') && trueMasterComplete(gameState) && !gameState.has('trueMaster')) {
+    await say(['な、なんと……！\nとしぶー・エンペラードラゴン・\nMaxドラゴンまで……！', 'この せかいの タケモンを\nほんとうに ぜんぶ つかまえたのか！', `${PLAYER_NAME}こそ\nしんの タケモンマスターじゃ！`], speaker);
+    sfx('evolve');
+    gameState.set('trueMaster');
+    await say([`${PLAYER_NAME}は\n「しんの タケモンマスター」の\nしょうじょうを もらった！`, '（タイトル がめんの ★が\n2 つに なった！）']);
     return;
   }
   if (!gameState.has('dexCommonReward')) {
@@ -409,6 +416,38 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
     );
     ctx.hideNpc('icelake-aide3');
     await say(['アクアは しずかに\nさって いった……']);
+  },
+  async rie(ctx, speaker) {
+    if (gameState.has('beatRie')) {
+      await say(['……タケモンは もの では なく\nなかま。', 'あなたと タケモンたちを みて\nやっと おもいだしたわ。', 'エスパーあだも あなたを\nみとめて いる みたい。\nしろの どこかで まって いるわ。'], speaker);
+      return;
+    }
+    await say(
+      [
+        'よく ここまで きましたね。',
+        'わたくしが バンブーちほうの\nじょおう りえ。',
+        'つよい タケモンは うつくしい……\nだから ぜんぶ わたくしの\nものに したいの。',
+        'チャンピオンの あなたの タケモンも\nいただくわ！',
+        'さあ…… わたくしの エスパーあだの\nちからを みなさい！',
+      ],
+      speaker,
+    );
+    if ((await ctx.battleTrainer('rie')) !== 'win') return;
+    gameState.set('beatRie');
+    ctx.save();
+    await say(
+      [
+        '……まけ、ました。',
+        'あなたの タケモンは あなたを\nしんじて たたかって いた……',
+        'わたくしは タケモンを\nあつめる ことばかり かんがえて\nいたのね。',
+        'タケモンは もの では なく\nなかま…… むかしは わたくしも\nそう おもって いたのに。',
+        'とりあげた タケモンたちは\nみんな まちへ かえします。\n……ほんとうに ごめんなさい。',
+      ],
+      speaker,
+    );
+    sfx('evolve');
+    await say(['バンブーちほうに\nへいわが もどった！']);
+    await ctx.ending(5);
   },
   async 'champhouse2-man'(_ctx, speaker) {
     if (gameState.has('gotTeleport')) {

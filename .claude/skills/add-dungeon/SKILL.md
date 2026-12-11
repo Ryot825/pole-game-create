@@ -22,6 +22,8 @@ description: ダンジョン（どうくつ・いせき・しろ・めいろ・�
 | しおの みちひ | TileDef の `alt: { flag, tile }` | sea・wreck |
 | フラグで ひらく とびら | `tileSwaps: [{ x, y, flag, tile }]` か warp の `requires` | gym4・leaguetower |
 | おとの でる いし など しらべる しかけ | `inspects` と events.ts の NPC_SCRIPTS | queenroom |
+| あつい ゆか | `}`（TileDef.hot）と GameMap の `hotReturn`。ふむと いりぐちへ もどされる | kazancave |
+| いわを のせる スイッチ | `(` に いわが のると GameMap の `switchFlag` が たつ。とびら `)` は `tileSwaps` で ひらく | icelake・riecastle1〜2 |
 | まけたら やりなおし | ENTER_SCRIPTS で フラグを けす | leaguetower |
 - あたらしい しかけ（あつい ゆか・スイッチ など）は src/world/tiles.ts の TileDef に フィールドを たし、src/world/movement.ts と WorldScene の あるく しょりに かく。え は src/gfx/pixelArt.ts の tile-xxx
 

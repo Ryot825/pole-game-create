@@ -23,9 +23,14 @@ export function commonComplete(state: GameState): boolean {
   return dexEntries('common').every((s) => state.caught.has(s.id));
 }
 
-/** いっぱん・じゅんでんせつ・でんせつを ぜんぶ つかまえた（レアは いまは てに はいらないので のぞく） */
+/** いっぱん・じゅんでんせつ・でんせつを ぜんぶ つかまえた（レアは のぞく） */
 export function masterComplete(state: GameState): boolean {
   return SPECIES_LIST.filter((s) => s.category !== 'rare').every((s) => state.caught.has(s.id));
+}
+
+/** レアも ふくめて ぜんぶ つかまえた（しんの タケモンマスター） */
+export function trueMasterComplete(state: GameState): boolean {
+  return SPECIES_LIST.every((s) => state.caught.has(s.id));
 }
 
 /** しんかの ながれ（まえ → あと） */

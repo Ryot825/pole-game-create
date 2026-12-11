@@ -79,6 +79,13 @@ export const ENCOUNTERS: Partial<Record<MapId, EncounterSlot[]>> = {
     { species: 'hyouzantake', weight: 15, minLevel: 110, maxLevel: 110 },
     { species: 'tsunamitake', weight: 10, minLevel: 103, maxLevel: 106 },
   ],
+  route13: [
+    { species: 'kyodaitake', weight: 25, minLevel: 106, maxLevel: 109 },
+    { species: 'taijuhappane', weight: 20, minLevel: 106, maxLevel: 109 },
+    { species: 'yamitake', weight: 20, minLevel: 106, maxLevel: 109 },
+    { species: 'gorogorumon', weight: 20, minLevel: 106, maxLevel: 109 },
+    { species: 'raijinmon', weight: 15, minLevel: 107, maxLevel: 110 },
+  ],
   // ---- だい 2 しょう ----
   route5: [
     { species: 'goroishi', weight: 30, minLevel: 36, maxLevel: 39 },

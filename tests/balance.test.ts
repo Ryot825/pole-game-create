@@ -298,6 +298,15 @@ describe('エピソード 4：りえの ぶか', () => {
     expect(pct(() => fight(P(100).slice(1), team('rieaide2', 'rikumon'), 5))).toBeLessThan(60);
     expect(pct(() => fight(P(105).slice(1), team('rieaide2', 'rikumon'), 5))).toBeGreaterThan(55);
   });
+  it('じょおう りえ：エースは エスパーあだ（さいごに でる・いちばん レベルが たかい）。Lv110 では ほぼ まけ、Lv120 なら かちこせる', () => {
+    const t = team('rie', 'rikumon');
+    expect(t).toHaveLength(6);
+    expect(t.at(-1)!.species).toBe('esperada');
+    expect(Math.max(...t.map((m) => m.level))).toBe(t.at(-1)!.level);
+    expect(pct(() => fight(P(110), team('rie', 'rikumon'), 5))).toBeLessThan(20);
+    expect(pct(() => fight(P(115), team('rie', 'rikumon'), 5))).toBeLessThan(50);
+    expect(pct(() => fight(P(120), team('rie', 'rikumon'), 5))).toBeGreaterThan(55);
+  });
   it('ぶか 3（アクア）：Lv103 では かちにくく、Lv110 なら かちこせる', () => {
     expect(pct(() => fight(P(100), team('rieaide3', 'rikumon'), 5))).toBeLessThan(45);
     expect(pct(() => fight(P(103), team('rieaide3', 'rikumon'), 5))).toBeLessThan(70);

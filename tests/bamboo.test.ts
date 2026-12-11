@@ -11,6 +11,8 @@ import { dialog } from '../src/ui/dialog';
 import { TRAINERS } from '../src/data/trainers';
 import { ENCOUNTERS } from '../src/world/encounters';
 import { TELEPORT_SPOTS } from '../src/world/teleport';
+import { SPECIES } from '../src/data/takemon';
+import { habitat } from '../src/state/dex';
 
 /** エピソード 4：バンブーちほう */
 const DIRS: Direction[] = ['up', 'down', 'left', 'right'];
@@ -337,3 +339,100 @@ function pushBoulderOk(id: MapId, at: P, dir: Direction): boolean {
   const map = MAPS[id];
   return pushBoulder(map, [at], at.x, at.y, dir, () => false) !== null;
 }
+
+/** いわを スイッチ（(）まで おせるか */
+function boulderToSwitch(id: MapId, start: P): boolean {
+  const map = MAPS[id];
+  const sw = map.rows.flatMap((r, y) => [...r].map((c, x) => (c === '(' ? { x, y } : null)).filter(Boolean)) as P[];
+  const ok = (p: P) => passable(map, p.x, p.y, () => false);
+  const warps = new Set(map.warps.map(k));
+  const b0 = map.boulders![0];
+  const seen = new Set([`${k(start)}|${k(b0)}`]);
+  const q: [P, P][] = [[start, b0]];
+  while (q.length) {
+    const [p, b] = q.shift()!;
+    if (sw.some((s) => s.x === b.x && s.y === b.y)) return true;
+    for (const d of DIRS) {
+      const v = DIR_VECTORS[d];
+      const n = { x: p.x + v.x, y: p.y + v.y };
+      if (!ok(n) || (warps.has(k(n)) && k(n) !== k(start))) continue;
+      let nb = b;
+      if (n.x === b.x && n.y === b.y) {
+        const m = { x: b.x + v.x, y: b.y + v.y };
+        if (!ok(m) || warps.has(k(m))) continue;
+        nb = m;
+      }
+      const s = `${k(n)}|${k(nb)}`;
+      if (seen.has(s)) continue;
+      seen.add(s);
+      q.push([n, nb]);
+    }
+  }
+  return false;
+}
+
+describe('りえの しろ（v4.4）', () => {
+  beforeEach(() => {
+    newGame();
+    pages.length = 0;
+  });
+
+  it('バンブーみやこ → 13ばんどうろ（たけやぶの めいきゅう）→ しろ', () => {
+    allExitsBothWays('bamboomiyako');
+    allExitsBothWays('route13', ['beatBambooTrainer10', 'beatBambooTrainer11', 'beatBambooTrainer12']);
+    // トレーナーは いきどまりに いて みちを ふさがない
+    allExitsBothWays('route13');
+  });
+
+  it('しろ 1F・2F：いわを スイッチに のせると かいだんの とびらが ひらく', () => {
+    for (const [id, flag, start] of [['riecastle1', 'castleSwitch1', { x: 9, y: 9 }], ['riecastle2', 'castleSwitch2', { x: 9, y: 9 }]] as const) {
+      expect(MAPS[id].switchFlag).toBe(flag);
+      const up = MAPS[id].warps.find((w) => w.ty !== undefined && w.y === 1)!;
+      expect(reach(id, start).has(k(up)), id).toBe(false);
+      expect(reach(id, start, [flag]).has(k(up)), id).toBe(true);
+      expect(boulderToSwitch(id, start), id).toBe(true);
+    }
+    allExitsBothWays('riecastle3');
+  });
+
+  it('じょおう りえ：まけたら そのまま、かつと エンディング（だい 4 しょう）→ エスパーあだ（Lv130）が あらわれる', async () => {
+    await NPC_SCRIPTS.rie(ctxOf({ battleTrainer: async () => 'lose' }), 'りえ');
+    expect(gameState.has('beatRie')).toBe(false);
+    let chapter = 0;
+    let fought = '';
+    await NPC_SCRIPTS.rie(ctxOf({ battleTrainer: async (id) => ((fought = id), 'win'), ending: async (ch) => void (chapter = ch ?? 0) }), 'りえ');
+    expect(fought).toBe('rie');
+    expect(gameState.has('beatRie')).toBe(true);
+    expect(chapter).toBe(5);
+    const esp = MAPS.riecastle3.npcs.find((n) => n.id === 'riecastle-esperada')!;
+    expect(esp.symbol).toMatchObject({ species: 'esperada', level: 130 });
+    expect(npcPresent(esp, (f) => gameState.has(f))).toBe(true);
+    expect(besideOf(reach('riecastle3', { x: 9, y: 8 }, ['beatRie']), esp)).toBe(true);
+  });
+
+  it('Maxドラゴンは チャンピオンの さいせんに かつと バンブーみやこに あらわれる', () => {
+    const md = MAPS.bamboomiyako.npcs.find((n) => n.id === 'bamboomiyako-maxdragon')!;
+    expect(md.symbol).toMatchObject({ species: 'maxdragon', level: 110 });
+    expect(npcPresent(md, () => false)).toBe(false);
+    expect(npcPresent(md, (f) => f === 'beatChampionRematch')).toBe(true);
+    expect(besideOf(reach('bamboomiyako', { x: 14, y: 11 }, ['beatChampionRematch']), md)).toBe(true);
+  });
+
+  it('レア 3 たいも ぜんぶ つかまえると はかせから しんの タケモンマスター', async () => {
+    gameState.receiveStarter('rikumon');
+    for (const s of Object.keys(SPECIES)) if (SPECIES[s].category !== 'rare') gameState.markCaught(s);
+    await NPC_SCRIPTS.prof(ctxOf(), 'はかせ');
+    await NPC_SCRIPTS.prof(ctxOf(), 'はかせ');
+    expect(gameState.has('takemonMaster')).toBe(true);
+    expect(gameState.has('trueMaster')).toBe(false);
+    for (const s of ['toshibu', 'emperordragon', 'maxdragon']) gameState.markCaught(s);
+    pages.length = 0;
+    await NPC_SCRIPTS.prof(ctxOf(), 'はかせ');
+    expect(gameState.has('trueMaster')).toBe(true);
+    expect(pages.join('')).toContain('しんの タケモンマスター');
+  });
+
+  it('レアは ずかんで すんでいる ところが わからない', () => {
+    for (const s of ['toshibu', 'emperordragon', 'maxdragon']) expect(habitat(s)).toEqual(['？？？']);
+  });
+});

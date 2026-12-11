@@ -97,7 +97,11 @@ export type MapId =
   | 'icelake'
   | 'bamboomiyako'
   | 'center14'
-  | 'shop13';
+  | 'shop13'
+  | 'route13'
+  | 'riecastle1'
+  | 'riecastle2'
+  | 'riecastle3';
 
 /** このマスに乗ると別のマップへ移動する */
 export interface Warp {
@@ -3711,7 +3715,7 @@ const bamboomiyako: GameMap = {
   id: 'bamboomiyako',
   name: 'バンブーみやこ',
   rows: [
-    'TTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'TTTTTTTTTTTT=TTTTTTTTTTTTT',
     'T...........=............T',
     'T.rrrrr.....=.....bbbbb..T',
     'T.rrrrr.....=.....bbbbb..T',
@@ -3727,6 +3731,7 @@ const bamboomiyako: GameMap = {
   ],
   warps: [
     { x: 14, y: 12, to: 'icelake', tx: 13, ty: 2, facing: 'down' },
+    { x: 12, y: 0, to: 'route13', tx: 12, ty: 15, facing: 'up' },
     { x: 4, y: 4, to: 'center14', tx: 5, ty: 6, facing: 'up' },
     { x: 20, y: 4, to: 'shop13', tx: 4, ty: 5, facing: 'up' },
   ],
@@ -3749,8 +3754,153 @@ const bamboomiyako: GameMap = {
       name: 'おんなのこ',
       lines: ['りえさまの エースは\nエスパーあだ って いう\nタケモンなんだって。', 'いろんな タイプの わざを\nつかうから きを つけてね。'],
     },
+    {
+      id: 'bamboomiyako-maxdragon',
+      x: 24,
+      y: 11,
+      facing: 'left',
+      sprite: 'takemon-maxdragon',
+      name: 'Maxドラゴン',
+      lines: ['ギャオオオ……！'],
+      symbol: { species: 'maxdragon', level: 110, flag: 'metMaxDragon' },
+      showIf: 'beatChampionRematch',
+    },
   ],
   signs: [{ x: 15, y: 7, lines: ['バンブーみやこ\nたけの くにの みやこ', 'きた： 13ばんどうろ・りえの しろ'] }],
+};
+
+
+/** たけやぶの めいきゅう（りえの しろへ） */
+const route13: GameMap = {
+  id: 'route13',
+  name: '13ばんどうろ',
+  rows: [
+    'TTTTTTTTTTTTTTTTTTTTTT=TT',
+    'TT,.,T.,,.,....T,.,T,,,TT',
+    'TT.T.T.T,TT,T.,T.T.T.TTTT',
+    'TT,T.T.T.T..,,.T.T,T...TT',
+    'TT.TTT,T.TTT.TTT,T.TTT,TT',
+    'TT.....T,,.T.,...T,,,T,TT',
+    'TT,TTTTTTT.TT.TTTTTT.T.TT',
+    'TT,T.,..,T.T,,.T,,.,.T.TT',
+    'TT.T.,TT,T,T,T.TTTTT.T.TT',
+    'TT.T..,T,T,T.T....,T.T,TT',
+    'TT.TTTTT,T.T.TT.TT.T,T.TT',
+    'TT.,...T,T,..T,..T.T.T.TT',
+    'TTTTTT.T,TTTTT,T.T,T.T.TT',
+    'TT.T,..T,..T..,T,T.T.T.TT',
+    'TT,T.TTT.T.T.TTT.T,T,T.TT',
+    'TT.......T.T,T.,...T,,.TT',
+    'TTTTTTTTTTTT=TTTTTTTTTTTT',
+  ],
+  warps: [
+    { x: 12, y: 16, to: 'bamboomiyako', tx: 12, ty: 1, facing: 'down' },
+    { x: 22, y: 0, to: 'riecastle1', tx: 9, ty: 9, facing: 'up' },
+  ],
+  npcs: [
+    { id: 'bamboo-trainer10', x: 6, y: 9, facing: 'left', sprite: 'girl', name: 'エリートトレーナー カグヤ', lines: ['（trainers.ts のセリフを使う）'], trainer: 'bamboo-trainer10' },
+    { id: 'bamboo-trainer11', x: 10, y: 15, facing: 'up', sprite: 'oldman', name: 'たけやぶの せんにん', lines: ['（trainers.ts のセリフを使う）'], trainer: 'bamboo-trainer11' },
+    { id: 'bamboo-trainer12', x: 2, y: 13, facing: 'down', sprite: 'boy', name: 'エリートトレーナー タケル', lines: ['（trainers.ts のセリフを使う）'], trainer: 'bamboo-trainer12' },
+  ],
+  signs: [],
+};
+
+/** りえの しろ 1F（いわを スイッチに のせると かいだんの とびらが ひらく） */
+const riecastle1: GameMap = {
+  id: 'riecastle1',
+  name: 'りえの しろ 1F',
+  rows: [
+    'ZZZZZZZZZZZZZZZZZZZ',
+    'ZX(XXXXZZ[ZZXXXXXXZ',
+    'ZXXXXXXZZ)ZZXXXXXXZ',
+    'ZXXXXXXXXCXXXXXXXXZ',
+    'ZXXIXXXXXCXXXXXIXXZ',
+    'ZXXXXXXXXCXXXXXXXXZ',
+    'ZXXXXXXXXCXXXXXXXXZ',
+    'ZXXIXXXXXCXXXXXIXXZ',
+    'ZXXXXXXXXCXXXXXXXXZ',
+    'ZNXXXXXXXCXXXXXXXNZ',
+    'ZZZZZZZZZGZZZZZZZZZ',
+  ],
+  warps: [
+    { x: 9, y: 10, to: 'route13', tx: 22, ty: 1, facing: 'down' },
+    { x: 9, y: 1, to: 'riecastle2', tx: 9, ty: 9, facing: 'up' },
+  ],
+  boulders: [{ x: 4, y: 5 }],
+  switchFlag: 'castleSwitch1',
+  tileSwaps: [{ x: 9, y: 2, flag: 'castleSwitch1', tile: 'X' }],
+  npcs: [],
+  signs: [],
+};
+
+/** りえの しろ 2F */
+const riecastle2: GameMap = {
+  id: 'riecastle2',
+  name: 'りえの しろ 2F',
+  rows: [
+    'ZZZZZZZZZZZZZZZZZZZ',
+    'ZXXXXXXXZ[ZXXXXXXXZ',
+    'ZXXXXXXXZ)ZXXXXXXXZ',
+    'ZXXXXXXXXCXXXXXX(XZ',
+    'ZXXIXXXXXCXXXXIXXXZ',
+    'ZXXXXXXXXCXXXXXXXXZ',
+    'ZXXXXXXXXCXXXXXXXXZ',
+    'ZXXIXXXXXCXXXXIXXXZ',
+    'ZXXXXXXXXCXXXXXXXXZ',
+    'ZXXXXXXXXCXXXXXXXXZ',
+    'ZZZZZZZZZ[ZZZZZZZZZ',
+  ],
+  warps: [
+    { x: 9, y: 10, to: 'riecastle1', tx: 9, ty: 2, facing: 'down' },
+    { x: 9, y: 1, to: 'riecastle3', tx: 9, ty: 8, facing: 'up' },
+  ],
+  boulders: [{ x: 12, y: 6 }],
+  switchFlag: 'castleSwitch2',
+  tileSwaps: [{ x: 9, y: 2, flag: 'castleSwitch2', tile: 'X' }],
+  npcs: [],
+  signs: [],
+};
+
+/** りえの しろ 3F（ぎょくざの ま） */
+const riecastle3: GameMap = {
+  id: 'riecastle3',
+  name: 'りえの しろ ぎょくざの ま',
+  rows: [
+    'ZZZZZZZZZZZZZZZZZZZ',
+    'ZNXXAXXXXXXXXXAXXNZ',
+    'ZXXXXXXXXEXXXXXXXXZ',
+    'ZXXXXXXXXCXXXXXXXXZ',
+    'ZXXIXXXXXCXXXXXIXXZ',
+    'ZXXXXXXXXCXXXXXXXXZ',
+    'ZXXIXXXXXCXXXXXIXXZ',
+    'ZXXXXXXXXCXXXXXXXXZ',
+    'ZXXXXXXXXCXXXXXXXXZ',
+    'ZZZZZZZZZ[ZZZZZZZZZ',
+  ],
+  warps: [{ x: 9, y: 9, to: 'riecastle2', tx: 9, ty: 2, facing: 'down' }],
+  npcs: [
+    {
+      id: 'rie',
+      x: 9,
+      y: 3,
+      facing: 'down',
+      sprite: 'rie',
+      name: 'じょおう りえ',
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
+    },
+    {
+      id: 'riecastle-esperada',
+      x: 5,
+      y: 2,
+      facing: 'down',
+      sprite: 'takemon-esperada',
+      name: 'エスパーあだ',
+      lines: ['…………！'],
+      symbol: { species: 'esperada', level: 130, flag: 'metEsperAda' },
+      showIf: 'beatRie',
+    },
+  ],
+  signs: [],
 };
 
 export const MAPS: Record<MapId, GameMap> = {
@@ -3850,6 +4000,10 @@ export const MAPS: Record<MapId, GameMap> = {
   bamboomiyako,
   center14: makeCenter('center14', 'bamboomiyako', 4, 4),
   shop13: makeShop('shop13', 'bamboomiyako', 20, 4),
+  route13,
+  riecastle1,
+  riecastle2,
+  riecastle3,
 };
 
 /** ゲーム開始地点：自分の家 */
