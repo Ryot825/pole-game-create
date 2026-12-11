@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { FONT_FAMILY, PAD_AREA_HEIGHT } from '../config/layout';
 import { PvpAction, PvpEvent, PvpSide, PvpResult } from '../battle/pvp';
 import { SPECIES } from '../data/takemon';
-import { MOVES } from '../data/moves';
+import { MOVES, moveSub } from '../data/moves';
 import { TYPE_COLORS, TYPE_NAMES } from '../data/types';
 import { gameState } from '../state/gameState';
 import { calcStats } from '../state/takemon';
@@ -347,7 +347,7 @@ export class PvpScene extends Phaser.Scene {
     if (cmd === 0) {
       const items: GridItem[] = mon.moves.map((m) => {
         const def = MOVES[m.id];
-        return { label: def.name, sub: `${TYPE_NAMES[def.type]}　PP ${m.pp}/${def.pp}`, color: TYPE_COLORS[def.type], disabled: m.pp <= 0 && mon.moves.some((x) => x.pp > 0) };
+        return { label: def.name, sub: moveSub(def, m.pp, TYPE_NAMES[def.type]), color: TYPE_COLORS[def.type], disabled: m.pp <= 0 && mon.moves.some((x) => x.pp > 0) };
       });
       const i = await this.openMenu(items, true, 'どの わざを つかう？');
       return i < 0 ? null : { type: 'move', index: i };

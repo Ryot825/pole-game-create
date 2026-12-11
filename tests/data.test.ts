@@ -151,3 +151,17 @@ describe('だい 2・3 しょうの わざを おぼえる レベルを こえ�
     expect(upOnce(mon)[0].newMoves.every((m) => CHAPTER_MOVES.has(m) || SPECIES.ritsupanman.learnset.some((l) => l.level === 31 && l.move === m))).toBe(true);
   });
 });
+
+describe('v4.4.4 まんたんのくすり と わざの いりょく・めいちゅう', () => {
+  it('まんたんのくすりは 100 かいふく', async () => {
+    const { ITEMS } = await import('../src/data/items');
+    expect(ITEMS['max-potion'].heal).toBe(100);
+    expect(ITEMS['max-potion'].description).toContain('100');
+  });
+
+  it('わざの ボタンに いりょく と めいちゅうが でる', async () => {
+    const { MOVES, moveSub } = await import('../src/data/moves');
+    expect(moveSub(MOVES['tackle'], 30, 'ノーマル')).toBe('ノーマル　PP 30/35\nいりょく 40　めいちゅう 100');
+    expect(moveSub(MOVES['growl'], 40, 'ノーマル')).toContain('いりょく －');
+  });
+});

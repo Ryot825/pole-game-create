@@ -40,10 +40,11 @@ export class ButtonGrid {
       this.cells.push({ x, y, w, h });
       const bg = scene.add.graphics();
       this.bgs.push(bg);
+      const subLines = item.sub ? item.sub.split('\n').length : 0;
       const label = scene.add
-        .text(x + w / 2, y + h / 2 - (item.sub ? 12 : 0), item.label, {
+        .text(x + w / 2, y + h / 2 - (subLines > 1 ? 23 : subLines ? 12 : 0), item.label, {
           fontFamily: FONT_FAMILY,
-          fontSize: '34px',
+          fontSize: subLines > 1 ? '28px' : '34px',
           color: item.disabled ? '#9a9a9a' : '#222034',
         })
         .setOrigin(0.5)
@@ -52,8 +53,14 @@ export class ButtonGrid {
       if (item.sub) {
         this.container.add(
           scene.add
-            .text(x + w / 2, y + h / 2 + 22, item.sub, { fontFamily: FONT_FAMILY, fontSize: '22px', color: '#5a5a6a' })
-            .setOrigin(0.5)
+            .text(x + w / 2, subLines > 1 ? y + h / 2 - 7 : y + h / 2 + 22, item.sub, {
+              fontFamily: FONT_FAMILY,
+              fontSize: subLines > 1 ? '18px' : '22px',
+              color: '#5a5a6a',
+              align: 'center',
+              lineSpacing: -2,
+            })
+            .setOrigin(0.5, subLines > 1 ? 0 : 0.5)
             .setResolution(2),
         );
       }

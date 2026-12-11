@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { FONT_FAMILY, PAD_AREA_HEIGHT } from '../config/layout';
 import { Battle, BattleEvent, BattleResult, PlayerAction, Side } from '../battle/engine';
 import { SPECIES } from '../data/takemon';
-import { CHAPTER_MOVES, MOVES } from '../data/moves';
+import { CHAPTER_MOVES, MOVES, moveSub } from '../data/moves';
 import { ITEMS } from '../data/items';
 import { TYPE_COLORS, TYPE_NAMES } from '../data/types';
 import { gameState, PLAYER_NAME } from '../state/gameState';
@@ -297,7 +297,7 @@ export class BattleScene extends Phaser.Scene {
       const moves = b.player.mon.moves;
       const items: GridItem[] = moves.map((m) => {
         const def = MOVES[m.id];
-        return { label: def.name, sub: `${TYPE_NAMES[def.type]}　PP ${m.pp}/${def.pp}`, color: TYPE_COLORS[def.type], disabled: m.pp <= 0 };
+        return { label: def.name, sub: moveSub(def, m.pp, TYPE_NAMES[def.type]), color: TYPE_COLORS[def.type], disabled: m.pp <= 0 };
       });
       const i = await this.openMenu(items, true, 'どの わざを つかう？');
       return i < 0 ? null : { type: 'move', index: i };

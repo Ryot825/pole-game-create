@@ -92,3 +92,9 @@ export const CHAPTER_MOVES: ReadonlySet<string> = new Set([
 ]);
 
 export const MOVES: Record<string, MoveDef> = Object.fromEntries(list.map((m) => [m.id, m]));
+
+/** わざえらびの ボタンの したの もじ（タイプ・PP・いりょく・めいちゅう） */
+export function moveSub(def: MoveDef, pp: number, typeName: string): string {
+  const power = def.power > 0 ? String(def.power) : '－';
+  return `${typeName}　PP ${pp}/${def.pp}\nいりょく ${power}　めいちゅう ${def.accuracy}`;
+}
