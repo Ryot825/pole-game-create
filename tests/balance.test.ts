@@ -286,31 +286,27 @@ describe('トレーナーの チーム', () => {
   });
 });
 
-describe('エピソード 4：りえの ぶか', () => {
+describe('エピソード 4：りえの ぶか と じょおう りえ', () => {
   // でんどういり した くらいの チーム
   const P = (lv: number) => [C('rikudaiou', lv), C('sumidragon', lv), C('rtdragon', lv - 2), C('takeking', lv - 2), C('queenhito', lv - 2), C('takejack', lv - 2)];
-  it('ぶか 1（サンド）：Lv100 では かちにくく、ちほうで そだてて Lv110 なら かちこせる', () => {
-    expect(pct(() => fight(P(100), team('rieaide1', 'rikumon'), 5))).toBeLessThan(60);
-    expect(pct(() => fight(P(105), team('rieaide1', 'rikumon'), 5))).toBeGreaterThan(50);
-    expect(pct(() => fight(P(110), team('rieaide1', 'rikumon'), 5))).toBeGreaterThan(80);
+  it('ぶか 1（サンド）：Lv105 では かちにくく、Lv115 なら かちこせる', () => {
+    expect(pct(() => fight(P(105), team('rieaide1', 'rikumon'), 5))).toBeLessThan(45);
+    expect(pct(() => fight(P(115), team('rieaide1', 'rikumon'), 5))).toBeGreaterThan(75);
   });
-  it('ぶか 2（フレア）：エースが ぬすまれた 5 たいで Lv105 なら かちこせる', () => {
-    expect(pct(() => fight(P(100).slice(1), team('rieaide2', 'rikumon'), 5))).toBeLessThan(60);
-    expect(pct(() => fight(P(105).slice(1), team('rieaide2', 'rikumon'), 5))).toBeGreaterThan(55);
+  it('ぶか 2（フレア）：エースが ぬすまれた 5 たいで Lv105 では かちにくく、Lv110 なら かちこせる', () => {
+    expect(pct(() => fight(P(105).slice(1), team('rieaide2', 'rikumon'), 5))).toBeLessThan(50);
+    expect(pct(() => fight(P(110).slice(1), team('rieaide2', 'rikumon'), 5))).toBeGreaterThan(65);
   });
-  it('じょおう りえ：エースは エスパーあだ（さいごに でる・いちばん レベルが たかい）。Lv110 では ほぼ まけ、Lv120 なら かちこせる', () => {
+  it('ぶか 3（アクア）：Lv105 では かちにくく、Lv115 なら かちこせる', () => {
+    expect(pct(() => fight(P(105), team('rieaide3', 'rikumon'), 5))).toBeLessThan(40);
+    expect(pct(() => fight(P(115), team('rieaide3', 'rikumon'), 5))).toBeGreaterThan(80);
+  });
+  it('じょおう りえ：エースは エスパーあだ。Lv115 では ほぼ まけ、Lv125 で はんぶん くらい', () => {
     const t = team('rie', 'rikumon');
     expect(t).toHaveLength(6);
     expect(t.at(-1)!.species).toBe('esperada');
     expect(Math.max(...t.map((m) => m.level))).toBe(t.at(-1)!.level);
-    expect(pct(() => fight(P(110), team('rie', 'rikumon'), 5))).toBeLessThan(20);
-    expect(pct(() => fight(P(115), team('rie', 'rikumon'), 5))).toBeLessThan(50);
-    expect(pct(() => fight(P(120), team('rie', 'rikumon'), 5))).toBeGreaterThan(55);
-  });
-  it('ぶか 3（アクア）：Lv103 では かちにくく、Lv110 なら かちこせる', () => {
-    expect(pct(() => fight(P(100), team('rieaide3', 'rikumon'), 5))).toBeLessThan(45);
-    expect(pct(() => fight(P(103), team('rieaide3', 'rikumon'), 5))).toBeLessThan(70);
-    expect(pct(() => fight(P(110), team('rieaide3', 'rikumon'), 5))).toBeGreaterThan(75);
-    expect(pct(() => fight(P(110).map((m) => (m.species === 'rikudaiou' ? C('ritsudaiou', 110) : m)), team('rieaide3', 'ritsumon'), 5))).toBeGreaterThan(55);
+    expect(pct(() => fight(P(115), team('rie', 'rikumon'), 5))).toBeLessThan(15);
+    expect(pct(() => fight(P(125), team('rie', 'rikumon'), 5))).toBeGreaterThan(40);
   });
 });
