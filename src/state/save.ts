@@ -1,3 +1,4 @@
+import { isTestMode } from './testMode';
 import { GameState, gameState, replaceGameState, StoryFlag } from './gameState';
 import type { TakemonInstance } from './takemon';
 import { SPECIES } from '../data/takemon';
@@ -163,7 +164,7 @@ export function fromSaveData(raw: unknown): { state: GameState; position: SavePo
 
 /** いまの状態を端末に保存する（成功したら true） */
 export function saveGame(position: SavePosition, storage = defaultStorage()): boolean {
-  if (!storage) return false;
+  if (!storage || isTestMode()) return false;
   try {
     storage.setItem(SAVE_KEY, JSON.stringify(toSaveData(gameState, position)));
     return true;

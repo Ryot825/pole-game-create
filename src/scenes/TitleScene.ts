@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { controls } from '../input/Controls';
 import { newGame } from '../state/gameState';
 import { loadGame, peekSave, SavePosition } from '../state/save';
+import { startTestMode, testModeFromUrl, TEST_MODES } from '../state/testMode';
 import { playMusic, unlockAudio, sfx, stopMusic } from '../audio/sound';
 import { ButtonGrid } from '../ui/ButtonGrid';
 import { ask } from '../ui/dialog';
@@ -69,6 +70,20 @@ export class TitleScene extends Phaser.Scene {
       .setResolution(2));
     this.tweens.add({ targets: prompt, alpha: 0.2, duration: 700, yoyo: true, repeat: -1 });
 
+    // テストモード（?test=…）の とき
+    const test = testModeFromUrl();
+    if (test) {
+      this.add
+        .text(width / 2, viewH * 0.75, `テストモード：${TEST_MODES[test].label}（セーブ されません）`, {
+          fontFamily: FONT_FAMILY,
+          fontSize: '26px',
+          fontStyle: 'bold',
+          color: '#ffe066',
+        })
+        .setOrigin(0.5)
+        .setResolution(2);
+    }
+
     // バージョン（スタートの せつめいの した）
     this.add
       .text(width / 2, viewH * 0.8, `バージョン ${APP_VERSION}`, {
@@ -102,6 +117,11 @@ export class TitleScene extends Phaser.Scene {
     unlockAudio();
     playMusic('title');
     sfx('select');
+    const test = testModeFromUrl();
+    if (test) {
+      this.startGame(startTestMode(test));
+      return;
+    }
     const save = peekSave();
     if (!save) {
       this.startGame(null);

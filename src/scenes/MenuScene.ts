@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { isTestMode } from '../state/testMode';
 import { FONT_FAMILY, PAD_AREA_HEIGHT } from '../config/layout';
 import { SPECIES } from '../data/takemon';
 import { MOVES } from '../data/moves';
@@ -296,6 +297,10 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private async report(): Promise<void> {
+    if (isTestMode()) {
+      await say(['いまは テストモード なので\nレポートは かけません。']);
+      return;
+    }
     const yes = await ask(['いままでの ぼうけんを\nレポートに かきこみますか？'], ['はい', 'いいえ']);
     if (yes !== 0) return;
     if (saveGame(this.data_.position)) {
