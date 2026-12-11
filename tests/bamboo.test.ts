@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DIR_VECTORS, Direction } from '../src/input/direction';
 import { MAPS, MapId, npcPresent } from '../src/world/maps';
-import { driftPath, slideMove } from '../src/world/movement';
+import { driftPath, passable, slideMove } from '../src/world/movement';
+import { createTakemon } from '../src/state/takemon';
 import { ENTER_SCRIPTS, NPC_SCRIPTS } from '../src/world/events';
 import type { EventContext } from '../src/world/events';
 import { gameState, newGame } from '../src/state/gameState';
@@ -140,5 +141,136 @@ describe('エピソード 4 の はじまり（v4.1）', () => {
       expect(e.minLevel).toBeGreaterThanOrEqual(95);
       expect(e.maxLevel).toBeLessThanOrEqual(110);
     }
+  });
+});
+
+/** いわを おしながら ゴールの となりへ いけるか（いわは なんども おせる） */
+function solveBoulders(id: MapId, start: P, goal: P, flags: StoryFlag[] = []): boolean {
+  const map = MAPS[id];
+  const has = (f: StoryFlag) => flags.includes(f);
+  const people = new Set(map.npcs.filter((n) => npcPresent(n, has)).map(k));
+  const warps = new Set(map.warps.map(k));
+  const ok = (p: P) => passable(map, p.x, p.y, has) && !people.has(k(p));
+  const key = (p: P, b: P[]) => `${k(p)}|${b.map(k).sort().join(';')}`;
+  const b0 = map.boulders ?? [];
+  const seen = new Set([key(start, b0)]);
+  const q: [P, P[]][] = [[start, b0]];
+  while (q.length) {
+    const [p, b] = q.shift()!;
+    if (Math.abs(p.x - goal.x) + Math.abs(p.y - goal.y) <= 1) return true;
+    if (warps.has(k(p)) && k(p) !== k(start)) continue;
+    for (const d of DIRS) {
+      const v = DIR_VECTORS[d];
+      const n = { x: p.x + v.x, y: p.y + v.y };
+      if (!ok(n)) continue;
+      let nb = b;
+      const hit = b.findIndex((o) => o.x === n.x && o.y === n.y);
+      if (hit >= 0) {
+        const m = { x: n.x + v.x, y: n.y + v.y };
+        if (!ok(m) || warps.has(k(m)) || b.some((o) => o.x === m.x && o.y === m.y)) continue;
+        nb = b.map((o, i) => (i === hit ? m : o));
+      }
+      const s = key(n, nb);
+      if (seen.has(s)) continue;
+      seen.add(s);
+      q.push([n, nb]);
+    }
+  }
+  return false;
+}
+
+describe('さばくの いせき と かざん（v4.2）', () => {
+  beforeEach(() => {
+    newGame();
+    pages.length = 0;
+  });
+
+  it('すなかぜタウンの ひがしから 10ばんどうろ → いせき', () => {
+    allExitsBothWays('sunakaze');
+    allExitsBothWays('route10', ['beatBambooTrainer4', 'beatBambooTrainer5']);
+    expect(MAPS.route10.warps.some((w) => w.to === 'ruins1')).toBe(true);
+  });
+
+  it('いせき B1：いわを おさないと かいだんへ いけない・おせば いける（かえりも）', () => {
+    const stairs = MAPS.ruins1.warps.find((w) => w.to === 'ruins2')!;
+    const b = MAPS.ruins1.boulders![0];
+    expect(solveBoulders('ruins1', { x: 11, y: 13 }, stairs)).toBe(true);
+    expect(solveBoulders('ruins1', { x: 1, y: 12 }, { x: 11, y: 14 })).toBe(true);
+    // いわを かべと すると とどかない
+    const blockAt = new Set([k(b)]);
+    const s = new Set<string>([k({ x: 11, y: 13 })]);
+    const q = [{ x: 11, y: 13 }];
+    while (q.length) {
+      const c = q.shift()!;
+      for (const d of DIRS) {
+        const n = { x: c.x + DIR_VECTORS[d].x, y: c.y + DIR_VECTORS[d].y };
+        if (s.has(k(n)) || blockAt.has(k(n)) || !passable(MAPS.ruins1, n.x, n.y, () => false)) continue;
+        s.add(k(n));
+        q.push(n);
+      }
+    }
+    expect(s.has(k(stairs))).toBe(false);
+  });
+
+  it('いせき B2：すなりょう（Lv105）と ぶか 1 に いける。ぶか 1 に かつまで でぐちは ふさがれて いる', () => {
+    const suna = MAPS.ruins2.npcs.find((n) => n.id === 'ruins-sunaryou')!;
+    expect(suna.symbol).toMatchObject({ species: 'sunaryou', level: 105 });
+    expect(solveBoulders('ruins2', { x: 1, y: 2 }, suna)).toBe(true);
+    const aide = MAPS.ruins2.npcs.find((n) => n.id === 'ruins-aide1')!;
+    expect(solveBoulders('ruins2', { x: 1, y: 2 }, aide)).toBe(true);
+    const exit = MAPS.ruins2.warps.find((w) => w.to === 'kazantown')!;
+    expect(solveBoulders('ruins2', { x: 1, y: 2 }, { x: exit.x + 1, y: exit.y })).toBe(false);
+    expect(solveBoulders('ruins2', { x: 1, y: 2 }, { x: exit.x + 1, y: exit.y }, ['beatAide1'])).toBe(true);
+    expect(solveBoulders('ruins2', { x: 23, y: 7 }, { x: 1, y: 1 }, ['beatAide1'])).toBe(true);
+  });
+
+  it('ぶか 1 に かつと beatAide1・まけたら そのまま', async () => {
+    await NPC_SCRIPTS['ruins-aide1'](ctxOf({ battleTrainer: async () => 'lose' }), 'サンド');
+    expect(gameState.has('beatAide1')).toBe(false);
+    let fought = '';
+    await NPC_SCRIPTS['ruins-aide1'](ctxOf({ battleTrainer: async (id) => ((fought = id), 'win') }), 'サンド');
+    expect(fought).toBe('rieaide1');
+    expect(gameState.has('beatAide1')).toBe(true);
+  });
+
+  it('かざんの ふもと まち：いちばん レベルの たかい こが ぬすまれ、ぶか 2 に かつと もどる', async () => {
+    gameState.receiveStarter('rikumon');
+    gameState.party[0].level = 110;
+    gameState.addTakemon(createTakemon('namitake', 100));
+    gameState.set('beatAide1');
+    await ENTER_SCRIPTS.kazantown!(ctxOf());
+    expect(gameState.has('stoleMon')).toBe(true);
+    expect(gameState.party.map((m) => m.species)).toEqual(['namitake']);
+    expect(gameState.stolen?.species).toBe('rikumon');
+    // もう いちど はいっても なにも おきない
+    await ENTER_SCRIPTS.kazantown!(ctxOf());
+    expect(gameState.party.length).toBe(1);
+    await NPC_SCRIPTS['kazancave-aide2'](ctxOf({ battleTrainer: async () => 'lose' }), 'フレア');
+    expect(gameState.stolen).toBeDefined();
+    await NPC_SCRIPTS['kazancave-aide2'](ctxOf(), 'フレア');
+    expect(gameState.has('beatAide2')).toBe(true);
+    expect(gameState.stolen).toBeUndefined();
+    expect(gameState.party.map((m) => m.species)).toEqual(['namitake', 'rikumon']);
+    expect(pages.join('')).toContain('もどって きた');
+  });
+
+  it('てもちが 1 たいなら ぬすまない', async () => {
+    gameState.receiveStarter('rikumon');
+    gameState.set('beatAide1');
+    await ENTER_SCRIPTS.kazantown!(ctxOf());
+    expect(gameState.party.length).toBe(1);
+    expect(gameState.stolen).toBeUndefined();
+    expect(pages.join('')).toContain('よわそうな やつ');
+  });
+
+  it('かざんどうくつ：あつい ゆかを ふまずに ぶか 2 へ いける・ふむと いりぐちへ もどされる', () => {
+    const map = MAPS.kazancave;
+    expect(map.hotReturn).toEqual({ x: 11, y: 11, facing: 'up' });
+    const aide = map.npcs.find((n) => n.id === 'kazancave-aide2')!;
+    const s = reach('kazancave', { x: 11, y: 11 }, ['stoleMon'], '}');
+    expect(besideOf(s, aide)).toBe(true);
+    expect(map.rows.join('').split('}').length).toBeGreaterThan(40);
+    allExitsBothWays('route11', ['beatBambooTrainer6', 'beatBambooTrainer7']);
+    allExitsBothWays('kazantown', ['stoleMon']);
   });
 });

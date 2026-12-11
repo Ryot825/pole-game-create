@@ -33,6 +33,38 @@ export const ENCOUNTERS: Partial<Record<MapId, EncounterSlot[]>> = {
     { species: 'doriltake', weight: 15, minLevel: 98, maxLevel: 100 },
     { species: 'tsunamitake', weight: 10, minLevel: 100, maxLevel: 101 },
   ],
+  route10: [
+    { species: 'sunatake', weight: 35, minLevel: 98, maxLevel: 101 },
+    { species: 'gansekitake', weight: 20, minLevel: 98, maxLevel: 101 },
+    { species: 'doriltake', weight: 20, minLevel: 98, maxLevel: 101 },
+    { species: 'goroiwa', weight: 15, minLevel: 98, maxLevel: 100 },
+    { species: 'sakyuutake', weight: 10, minLevel: 102, maxLevel: 103 },
+  ],
+  ruins1: [
+    { species: 'sunatake', weight: 35, minLevel: 99, maxLevel: 102 },
+    { species: 'gorumon', weight: 25, minLevel: 99, maxLevel: 102 },
+    { species: 'yamitake', weight: 25, minLevel: 99, maxLevel: 102 },
+    { species: 'sakyuutake', weight: 15, minLevel: 102, maxLevel: 104 },
+  ],
+  ruins2: [
+    { species: 'sunatake', weight: 25, minLevel: 100, maxLevel: 103 },
+    { species: 'gorogorumon', weight: 25, minLevel: 105, maxLevel: 106 },
+    { species: 'yamitake', weight: 25, minLevel: 100, maxLevel: 103 },
+    { species: 'sakyuutake', weight: 25, minLevel: 102, maxLevel: 104 },
+  ],
+  route11: [
+    { species: 'goenjishi', weight: 30, minLevel: 101, maxLevel: 104 },
+    { species: 'raimeiou', weight: 30, minLevel: 101, maxLevel: 104 },
+    { species: 'sumigon', weight: 25, minLevel: 101, maxLevel: 104 },
+    { species: 'homuran', weight: 15, minLevel: 102, maxLevel: 104 },
+  ],
+  kazancave: [
+    { species: 'goenjishi', weight: 25, minLevel: 103, maxLevel: 106 },
+    { species: 'sumidragon', weight: 20, minLevel: 108, maxLevel: 108 },
+    { species: 'goukahomuran', weight: 20, minLevel: 107, maxLevel: 108 },
+    { species: 'raijinmon', weight: 15, minLevel: 107, maxLevel: 108 },
+    { species: 'sumigon', weight: 20, minLevel: 103, maxLevel: 106 },
+  ],
   // ---- だい 2 しょう ----
   route5: [
     { species: 'goroishi', weight: 30, minLevel: 36, maxLevel: 39 },

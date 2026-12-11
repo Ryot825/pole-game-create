@@ -4,7 +4,7 @@ import { DIR_VECTORS, Direction } from '../input/direction';
 import { PAD_AREA_HEIGHT, TILE_SIZE, WORLD_ZOOM } from '../config/layout';
 import { TELEPORT_SPOTS } from '../world/teleport';
 import { GameMap, MAPS, MapId, NpcDef, npcPresent, START_POSITION, symbolSpecies, tileAt } from '../world/maps';
-import { currentAt, effectiveChar, isIce, passable, pushBoulder, tileTexture } from '../world/movement';
+import { currentAt, effectiveChar, effectiveTile, isIce, passable, pushBoulder, tileTexture } from '../world/movement';
 import { isEncounterTile, TILES } from '../world/tiles';
 import { ask, dialog, say } from '../ui/dialog';
 import { SPECIES } from '../data/takemon';
@@ -106,6 +106,14 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   sunakaze: 'town3',
   center11: 'center',
   shop10: 'town3',
+  route10: 'route',
+  ruins1: 'hideout',
+  ruins2: 'hideout',
+  kazantown: 'town3',
+  center12: 'center',
+  shop11: 'town3',
+  route11: 'route2',
+  kazancave: 'cave',
 };
 const HAS = (f: StoryFlag) => gameState.has(f);
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
@@ -361,6 +369,21 @@ export class WorldScene extends Phaser.Scene {
       });
     }
     if (warp) return;
+
+    // あつい ゆか：ふむと いりぐちへ もどされる
+    const back = this.map.hotReturn;
+    if (back && effectiveTile(this.map, this.tileX, this.tileY, HAS)?.hot) {
+      this.runEvent(async () => {
+        sfx('hit');
+        await say(['あちちっ！', 'ゆかが あつくて\nいりぐちまで にげて きた……']);
+        this.warping = true;
+        this.cameras.main.fadeOut(200, 0, 0, 0);
+        this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+          this.scene.restart({ mapId: this.map.id, x: back.x, y: back.y, facing: back.facing } as WorldSceneData);
+        });
+      });
+      return;
+    }
 
     // こおりの うえでは とまれる ところまで すべる
     if (isIce(this.map, this.tileX, this.tileY, HAS)) {

@@ -67,6 +67,7 @@ export const SHOP_STOCK: Record<string, string[]> = {
   shop7: ['good-ball', 'super-ball', 'hyper-ball', 'super-potion', 'hyper-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
   shop8: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
   shop9: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'max-revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
+  shop11: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'max-revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
   shop10: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'max-revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
   tower: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'max-revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
 };
@@ -344,6 +345,44 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       speaker,
     );
   },
+  // ---- エピソード 4：りえの ぶか ----
+  async 'ruins-aide1'(ctx, speaker) {
+    await say(
+      [
+        'まて！ ここから さきへは\nいかせないよ！',
+        'あたしは じょおう りえさまの ぶか\nサンド！',
+        'この あたりの つよい タケモンは\nみんな りえさまへの\nみつぎもの なのさ！',
+      ],
+      speaker,
+    );
+    if ((await ctx.battleTrainer('rieaide1')) !== 'win') return;
+    gameState.set('beatAide1');
+    ctx.save();
+    await say(['くっ……！ おぼえて おいで！', 'でも つぎの ぶか フレアは\nあたしより ずっと いじわるだよ……！'], speaker);
+    ctx.hideNpc('ruins-aide1');
+    await say(['サンドは すなけむりを あげて\nにげて いった……']);
+  },
+  async 'kazancave-aide2'(ctx, speaker) {
+    const name = gameState.stolen ? SPECIES[gameState.stolen.species].name : '';
+    await say(
+      gameState.stolen
+        ? ['あら、 おいかけて きたの？', `この ${name}は りえさまへの\nみつぎものよ。`, 'かえして ほしければ\nわたしを たおして ごらんなさい！']
+        : ['あら、 おいかけて きたの？', 'よわい タケモンしか いない\nあなたに ようは ないわ。', 'でも じゃまを するなら\nもやして あげる！'],
+      speaker,
+    );
+    if ((await ctx.battleTrainer('rieaide2')) !== 'win') return;
+    gameState.set('beatAide2');
+    const back = gameState.returnStolen();
+    ctx.save();
+    await say(['……まけたわ。 かえせば\nいいんでしょ、 かえせば！'], speaker);
+    if (back) {
+      sfx('heal');
+      await say([`${SPECIES[back.mon.species].name}が もどって きた！`, ...(back.to === 'box' ? ['（てもちが いっぱい なので\nボックスに おくった）'] : [])]);
+    }
+    await say(['でも さいごの ぶか アクアと\nりえさまには かなわないわよ！'], speaker);
+    ctx.hideNpc('kazancave-aide2');
+    await say(['フレアは どうくつの おくへ\nきえて いった……']);
+  },
   async 'champhouse2-man'(_ctx, speaker) {
     if (gameState.has('gotTeleport')) {
       await say(['ワープのはねは おみせでも\nかえるように なったぞ。', 'いったことの ある まちなら\nひとっとびじゃ！'], speaker);
@@ -395,6 +434,8 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
   'center9-nurse': (_ctx, speaker) => nurse('center9', speaker),
   'center10-nurse': (_ctx, speaker) => nurse('center10', speaker),
   'center11-nurse': (_ctx, speaker) => nurse('center11', speaker),
+  'center12-nurse': (_ctx, speaker) => nurse('center12', speaker),
+  'shop11-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop11, speaker)),
   'shop9-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop9, speaker)),
   'shop10-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop10, speaker)),
   'shop8-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop8, speaker)),
@@ -1035,6 +1076,25 @@ export const ENTER_SCRIPTS: Partial<Record<MapId, (ctx: EventContext) => Promise
   town8: leagueCall,
   /** でんどういり の あと リーグタワーを でると：はかせから でんわ（エピソード 4） */
   leagueyard: rieCall,
+  /** かざんの ふもと まち：ぶか 2 が いちばん レベルの たかい タケモンを ぬすむ */
+  async kazantown(ctx) {
+    if (!gameState.has('beatAide1') || gameState.has('stoleMon')) return;
+    sfx('spotted');
+    await say(['ふふふ……まって いたわ。', 'わたしは じょおう りえさまの ぶか\nフレア。', 'サンドを たおした トレーナーって\nあなたね？'], 'りえの ぶか フレア');
+    const mon = gameState.stealStrongest();
+    if (mon) {
+      sfx('ball');
+      await say([`いちばん つよそうな この こ……\n${SPECIES[mon.species].name}は いただいて いくわ！`, 'りえさまへの みつぎものよ！\nおほほほ！'], 'りえの ぶか フレア');
+      await say([`${SPECIES[mon.species].name}が ぬすまれて しまった！`]);
+    } else {
+      await say(['……あら？\nよわそうな やつ しか いないわね。', 'つまらない。 かざんどうくつで\nまって いるわ！'], 'りえの ぶか フレア');
+    }
+    gameState.set('stoleMon');
+    await ctx.moveNpc('kazantown-aide2', ['right', 'right', 'right', 'right', 'right', 'right', 'right', 'right', 'right', 'right', 'right', 'right']);
+    ctx.hideNpc('kazantown-aide2');
+    ctx.save();
+    if (mon) await say(['（フレアは ひがしの\nかざんどうくつへ にげて いった！）', `（${SPECIES[mon.species].name}を とりかえそう！）`]);
+  },
   /** リーグタワー：してんのうは さいしょから。まけたら ここで ふっかつ */
   async leaguetower() {
     fanTalks = 0;

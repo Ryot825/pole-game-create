@@ -81,7 +81,15 @@ export type MapId =
   | 'shionari'
   | 'sunakaze'
   | 'center11'
-  | 'shop10';
+  | 'shop10'
+  | 'route10'
+  | 'ruins1'
+  | 'ruins2'
+  | 'kazantown'
+  | 'center12'
+  | 'shop11'
+  | 'route11'
+  | 'kazancave';
 
 /** このマスに乗ると別のマップへ移動する */
 export interface Warp {
@@ -167,6 +175,8 @@ export interface GameMap {
   tileSwaps?: { x: number; y: number; flag: StoryFlag; texture?: string; tile?: string }[];
   /** おして うごかせる いわ（マップに はいる たびに もとの ばしょに もどる） */
   boulders?: { x: number; y: number }[];
+  /** あつい ゆか（}）を ふんだ とき もどされる ばしょ */
+  hotReturn?: { x: number; y: number; facing: Direction };
 }
 
 // 記号の意味は tiles.ts を参照
@@ -3282,7 +3292,7 @@ const sunakaze: GameMap = {
     'Ts.WODOW....WODOW....s.T',
     'Tssss=ssssssss=sssssss.T',
     'Tssss==========S====sssT',
-    '=======sssss=ssssssssssT',
+    '=======sssss=ssssssssss=',
     'Tsssss.sssss=ssshhhhsssT',
     'Ts***s.sssss=ssshhhhsssT',
     'Ts***s.sssss=sssWOOWsssT',
@@ -3291,6 +3301,7 @@ const sunakaze: GameMap = {
   ],
   warps: [
     { x: 0, y: 7, to: 'shionari', tx: 24, ty: 1, facing: 'left' },
+    { x: 23, y: 7, to: 'route10', tx: 1, ty: 6, facing: 'right' },
     { x: 5, y: 4, to: 'center11', tx: 5, ty: 6, facing: 'up' },
     { x: 14, y: 4, to: 'shop10', tx: 4, ty: 5, facing: 'up' },
   ],
@@ -3311,10 +3322,237 @@ const sunakaze: GameMap = {
       facing: 'up',
       sprite: 'boy',
       name: 'おとこのこ',
-      lines: ['りえさまの ぶかが\nさばくの ほうへ あるいて いったよ。', 'でも いまは すなあらしで\nひがしの みちは とおれないんだ。'],
+      lines: ['りえさまの ぶかが\nさばくの ほうへ あるいて いったよ。', 'ひがしの さばくの いせきは\nめいろに なって いるんだって。'],
     },
   ],
   signs: [{ x: 15, y: 6, lines: ['すなかぜタウン\nすなと かぜの まち', 'ひがし： 10ばんどうろ'] }],
+};
+
+
+/** さばくの みち */
+const route10: GameMap = {
+  id: 'route10',
+  name: '10ばんどうろ',
+  rows: [
+    'TTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'Tss{{{{{sssss{{{{{ss00000T',
+    'Tss{{{{{sssss{{{{{ss00000T',
+    'Tsssssssssssssssssss00H00T',
+    'Ts{{{{sssRRsss{{{{sssssssT',
+    'Ts{{{{sssRRsss{{{{sssssssT',
+    '=ssssssssssss{{{{{{ssssssT',
+    'Tss{{{{{sssss{{{{{{ssssssT',
+    'Tss{{{{{sssssssssssssssssT',
+    'TTTTTTTTTTTTTTTTTTTTTTTTTT',
+  ],
+  warps: [
+    { x: 0, y: 6, to: 'sunakaze', tx: 22, ty: 7, facing: 'left' },
+    { x: 22, y: 3, to: 'ruins1', tx: 11, ty: 13, facing: 'up' },
+  ],
+  npcs: [
+    { id: 'bamboo-trainer4', x: 10, y: 6, facing: 'down', sprite: 'boy', name: 'たんけんか ジン', lines: ['（trainers.ts のセリフを使う）'], trainer: 'bamboo-trainer4' },
+    { id: 'bamboo-trainer5', x: 19, y: 2, facing: 'left', sprite: 'girl', name: 'エリートトレーナー サラ', lines: ['（trainers.ts のセリフを使う）'], trainer: 'bamboo-trainer5' },
+  ],
+  signs: [],
+};
+
+/** さばくの いせき B1（めいろ） */
+const ruins1: GameMap = {
+  id: 'ruins1',
+  name: 'さばくの いせき B1',
+  rows: [
+    '00000000000000000000000',
+    '09880889989988888988880',
+    '00080900000008080000000',
+    '09980888888888089998880',
+    '09000000000008000000080',
+    '08088888888988888988090',
+    '09080809000000080000080',
+    '09980898980988088998990',
+    '08000000000809090000080',
+    '09888808888808880899080',
+    '00000808000000000900080',
+    '08980809888888998809880',
+    '09080908000008000908000',
+    '0[098809989908890998880',
+    '00000000000H00000000000',
+  ],
+  warps: [
+    { x: 11, y: 14, to: 'route10', tx: 22, ty: 4, facing: 'down' },
+    { x: 1, y: 13, to: 'ruins2', tx: 1, ty: 2, facing: 'down' },
+  ],
+  boulders: [{ x: 10, y: 5 }],
+  npcs: [],
+  signs: [],
+};
+
+/** さばくの いせき B2（めいろの おくに すなりょう・でぐちに ぶか 1） */
+const ruins2: GameMap = {
+  id: 'ruins2',
+  name: 'さばくの いせき B2',
+  rows: [
+    '0000000000000000000000000',
+    '0[09899888890899998888990',
+    '0800080000080800000908080',
+    '0809890888980888088808090',
+    '0908000900000000090800090',
+    '0808980989898898890909880',
+    '0900090000000000000908090',
+    '088888998888088998980809H',
+    '0000000909000900000008000',
+    '0899880909998909898988880',
+    '0800090800000009000000080',
+    '0988080909999899880888080',
+    '0808000809000900000808080',
+    '0908888888098898889809880',
+    '0000000000000000000000000',
+  ],
+  warps: [
+    { x: 1, y: 1, to: 'ruins1', tx: 1, ty: 12, facing: 'up' },
+    { x: 24, y: 7, to: 'kazantown', tx: 1, ty: 6, facing: 'right' },
+  ],
+  npcs: [
+    {
+      id: 'ruins-sunaryou',
+      x: 15,
+      y: 3,
+      facing: 'down',
+      sprite: 'takemon-sunaryou',
+      name: 'すなりょう',
+      lines: ['ザザザザ……！'],
+      symbol: { species: 'sunaryou', level: 105, flag: 'metSunaryou' },
+    },
+    {
+      id: 'ruins-aide1',
+      x: 23,
+      y: 7,
+      facing: 'left',
+      sprite: 'aide',
+      name: 'りえの ぶか サンド',
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
+      hideIf: 'beatAide1',
+    },
+  ],
+  signs: [],
+};
+
+/** かざんの ふもとの まち（ぬすまれる イベント） */
+const kazantown: GameMap = {
+  id: 'kazantown',
+  name: 'かざんの ふもと まち',
+  rows: [
+    '######################',
+    '#%%%%%%%%%%%%%%%%%%%%#',
+    '#%.rrrrr....bbbbb...%#',
+    '#%.rrrrr....bbbbb...%#',
+    '#%.WODOW....WODOW...%#',
+    '#%...=........=.....%#',
+    '======================',
+    '#%........S.........%#',
+    '#%..hhhh......***...%#',
+    '#%..WOOW......***...%#',
+    '#%%%%%%%%%%%%%%%%%%%%#',
+    '######################',
+  ],
+  warps: [
+    { x: 0, y: 6, to: 'ruins2', tx: 23, ty: 7, facing: 'left' },
+    { x: 21, y: 6, to: 'route11', tx: 1, ty: 4, facing: 'right' },
+    { x: 5, y: 4, to: 'center12', tx: 5, ty: 6, facing: 'up' },
+    { x: 14, y: 4, to: 'shop11', tx: 4, ty: 5, facing: 'up' },
+  ],
+  npcs: [
+    {
+      id: 'kazantown-aide2',
+      x: 9,
+      y: 5,
+      facing: 'down',
+      sprite: 'aide',
+      name: 'りえの ぶか フレア',
+      lines: ['ふふふ……'],
+      showIf: 'beatAide1',
+      hideIf: 'stoleMon',
+    },
+    {
+      id: 'kazantown-woman',
+      x: 17,
+      y: 8,
+      facing: 'left',
+      sprite: 'girl',
+      name: 'おねえさん',
+      lines: ['ひがしの かざんどうくつは\nゆかが あかく ひかって いる\nところが あるの。', 'ふむと あつくて とびあがって\nいりぐちまで にげかえっちゃうのよ。'],
+    },
+    {
+      id: 'kazantown-oldman',
+      x: 3,
+      y: 7,
+      facing: 'right',
+      sprite: 'oldman',
+      name: 'おじいさん',
+      lines: ['この まちの タケモンも\nりえさまの ぶかに\nつれて いかれて しもうた……'],
+    },
+  ],
+  signs: [{ x: 10, y: 7, lines: ['かざんの ふもと まち\nゆけむりの たつ まち', 'ひがし： 11ばんどうろ・かざんどうくつ'] }],
+};
+
+const route11: GameMap = {
+  id: 'route11',
+  name: '11ばんどうろ',
+  rows: [
+    '########################',
+    '#%%%666%%%%%&&&%%%%%%%H#',
+    '#%%%666%%%%%&&&%%666%%%#',
+    '#%%%666%%%%%%%%%%666%%%#',
+    '%%%%%%%%&&&%%%%%%666%%%#',
+    '#%666%%%&&&%%%666%%%%%%#',
+    '#%666%%%%%%%%%666%%%%%%#',
+    '########################',
+  ],
+  warps: [
+    { x: 0, y: 4, to: 'kazantown', tx: 20, ty: 6, facing: 'left' },
+    { x: 22, y: 1, to: 'kazancave', tx: 11, ty: 11, facing: 'up' },
+  ],
+  npcs: [
+    { id: 'bamboo-trainer6', x: 9, y: 2, facing: 'down', sprite: 'boy', name: 'エリートトレーナー ホムラ', lines: ['（trainers.ts のセリフを使う）'], trainer: 'bamboo-trainer6' },
+    { id: 'bamboo-trainer7', x: 18, y: 5, facing: 'left', sprite: 'girl', name: 'エリートトレーナー ライカ', lines: ['（trainers.ts のセリフを使う）'], trainer: 'bamboo-trainer7' },
+  ],
+  signs: [],
+};
+
+/** あつい ゆかの めいろ。おくに ぶか 2 */
+const kazancave: GameMap = {
+  id: 'kazancave',
+  name: 'かざんどうくつ',
+  rows: [
+    '########################',
+    '#%%%%%%6%%%%6%6%%666%%##',
+    '#}}}}6}}}}}}}}}}}}}%}6##',
+    '#%66%6}6%%6%%%6%%%}%}6##',
+    '#%}6}}}6}}}}}}}}}6}%}%##',
+    '#6}%%%%%}%%%}6%6}%%6}%##',
+    '#%}}}}}}}%}6}}}6}}}}}6##',
+    '#%6%%%}%%%}%6%}%%6}%6%##',
+    '#%}}}%}%}}}}}%}%}%}%}}##',
+    '#666}%}%}66%}%}%6%}%%%##',
+    '#}}6}%}6}%}}}%}6}%}%}%##',
+    '#%6%}6%6%%}%%%}%}%%6%6##',
+    '###########H############',
+  ],
+  hotReturn: { x: 11, y: 11, facing: 'up' },
+  warps: [{ x: 11, y: 12, to: 'route11', tx: 22, ty: 2, facing: 'down' }],
+  npcs: [
+    {
+      id: 'kazancave-aide2',
+      x: 13,
+      y: 5,
+      facing: 'down',
+      sprite: 'aide',
+      name: 'りえの ぶか フレア',
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
+      showIf: 'stoleMon',
+      hideIf: 'beatAide2',
+    },
+  ],
+  signs: [],
 };
 
 export const MAPS: Record<MapId, GameMap> = {
@@ -3398,6 +3636,14 @@ export const MAPS: Record<MapId, GameMap> = {
   sunakaze,
   center11: makeCenter('center11', 'sunakaze', 5, 4),
   shop10: makeShop('shop10', 'sunakaze', 14, 4),
+  route10,
+  ruins1,
+  ruins2,
+  kazantown,
+  center12: makeCenter('center12', 'kazantown', 5, 4),
+  shop11: makeShop('shop11', 'kazantown', 14, 4),
+  route11,
+  kazancave,
 };
 
 /** ゲーム開始地点：自分の家 */

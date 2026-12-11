@@ -722,6 +722,9 @@ const PEOPLE: Record<string, Partial<typeof TRAINER_PALETTE>> = {
   elite3: { R: '#e84a2a', W: '#ffe040', H: '#e84a2a', B: '#f08a2a', N: '#3a1a10' },
   elite4: { R: '#7a3ab0', W: '#7a3ab0', H: '#2a1a3a', B: '#3a3a4a', N: '#7a3ab0' },
   champion: { R: '#ffffff', W: '#f0c020', H: '#f0c020', B: '#ffffff', N: '#2f9a3a' },
+  // じょおう りえ と ぶか（エピソード 4）
+  aide: { R: '#6a2a8a', W: '#f0c020', H: '#2a1a3a', B: '#6a2a8a', N: '#2a1a3a' },
+  rie: { R: '#f0c020', W: '#f0c020', H: '#e84aa0', B: '#c02a7a', N: '#5a1a4a' },
 };
 export const PERSON_KINDS = Object.keys(PEOPLE);
 for (const [kind, colors] of Object.entries(PEOPLE)) {
@@ -3695,3 +3698,17 @@ for (const [id, from] of [
   ['sakyuutake', 'sunatake'],
   ['hyououtake', 'yukidarutake'],
 ]) SPRITES[`takemon-${id}`] = deriveEvolvedArt(SPRITES[`takemon-${from}`], SPECIES[id].type, false);
+
+
+// ---- エピソード 4：バンブーちほうの タイル ----
+const reuse = (from: string, palette: Record<string, string>) => ({ palette, rows: SPRITES[from].rows });
+/** さばくの すなじ（やせいが でる） */
+SPRITES['tile-dune'] = reuse('tile-caverough', { F: '#f2dea4', P: '#d4b070', p: '#a8844a' });
+/** さばくの いせき */
+SPRITES['tile-ruins-wall'] = reuse('tile-cavewall', { W: '#b08a58', L: '#d0aa74', k: '#6a4e2e' });
+SPRITES['tile-ruins-floor'] = reuse('tile-cavefloor', { F: '#d8c8a0', f: '#c4b088' });
+SPRITES['tile-ruins-rough'] = reuse('tile-caverough', { F: '#cfbc94', P: '#ecdcb4', p: '#8a7450' });
+/** かざんの あつい ゆか（ふむと いりぐちへ もどされる） */
+SPRITES['tile-hotfloor'] = reuse('tile-volcano-ground', { G: '#7a3a26', g: '#ff7a20', R: '#ffd040' });
+/** かざんの ごつごつ（やせいが でる） */
+SPRITES['tile-volcano-rough'] = reuse('tile-caverough', { F: '#5a4440', P: '#7a5a50', p: '#3a2a28' });

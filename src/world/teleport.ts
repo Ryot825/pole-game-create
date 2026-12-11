@@ -24,6 +24,7 @@ export const TELEPORT_SPOTS: TeleportSpot[] = [
   { town: 'leagueyard', name: 'チャンピオンタウン', to: { mapId: 'leaguetower', x: 3, y: 4, facing: 'up' } },
   { town: 'bambooport', name: 'バンブーポート', to: { mapId: 'center10', x: 5, y: 4, facing: 'up' } },
   { town: 'sunakaze', name: 'すなかぜタウン', to: { mapId: 'center11', x: 5, y: 4, facing: 'up' } },
+  { town: 'kazantown', name: 'かざんの ふもと まち', to: { mapId: 'center12', x: 5, y: 4, facing: 'up' } },
 ];
 
 /** タケモンリーグの うえの へやでは つかえない（かつまで すすむ） */

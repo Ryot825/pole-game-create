@@ -285,3 +285,17 @@ describe('トレーナーの チーム', () => {
         for (const t of team(id, st)) expect(weakTo[st] as readonly string[], `${id} ${t.species}`).not.toContain(SPECIES[t.species].type);
   });
 });
+
+describe('エピソード 4：りえの ぶか', () => {
+  // でんどういり した くらいの チーム
+  const P = (lv: number) => [C('rikudaiou', lv), C('sumidragon', lv), C('rtdragon', lv - 2), C('takeking', lv - 2), C('queenhito', lv - 2), C('takejack', lv - 2)];
+  it('ぶか 1（サンド）：Lv100 では かちにくく、ちほうで そだてて Lv110 なら かちこせる', () => {
+    expect(pct(() => fight(P(100), team('rieaide1', 'rikumon'), 5))).toBeLessThan(60);
+    expect(pct(() => fight(P(105), team('rieaide1', 'rikumon'), 5))).toBeGreaterThan(50);
+    expect(pct(() => fight(P(110), team('rieaide1', 'rikumon'), 5))).toBeGreaterThan(80);
+  });
+  it('ぶか 2（フレア）：エースが ぬすまれた 5 たいで Lv105 なら かちこせる', () => {
+    expect(pct(() => fight(P(100).slice(1), team('rieaide2', 'rikumon'), 5))).toBeLessThan(60);
+    expect(pct(() => fight(P(105).slice(1), team('rieaide2', 'rikumon'), 5))).toBeGreaterThan(55);
+  });
+});

@@ -18,6 +18,8 @@ export interface TileDef {
   ice?: boolean;
   /** いわを おしこめない（こおり・ゆき） */
   noBoulder?: boolean;
+  /** あつい ゆか：ふむと マップの いりぐち（GameMap.hotReturn）へ もどされる */
+  hot?: boolean;
   /** この フラグが たつと べつの マス（tile）に かわる（しおが ひくと あらわれる いわ など） */
   alt?: { flag: StoryFlag; tile: string };
 }
@@ -127,6 +129,16 @@ export const TILES: Record<string, TileDef> = {
   '5': { texture: 'tile-crystal-5', blocking: true },
   // チャンピオンタウンの いえの オルゴール
   '7': { texture: 'tile-musicbox', blocking: true },
+  // ---- エピソード 4：バンブーちほう ----
+  // さばくの すなじ（やせいが でる）
+  '{': { texture: 'tile-dune', blocking: false, encounter: true },
+  // さばくの いせき：かべ・ゆか・やせいが でる ゆか
+  '0': { texture: 'tile-ruins-wall', blocking: true },
+  '8': { texture: 'tile-ruins-floor', blocking: false },
+  '9': { texture: 'tile-ruins-rough', blocking: false, encounter: true },
+  // かざんどうくつ：あつい ゆか（ふむと いりぐちへ もどされる）・ごつごつ（やせい）
+  '}': { texture: 'tile-hotfloor', blocking: false, hot: true },
+  '6': { texture: 'tile-volcano-rough', blocking: false, encounter: true },
 };
 
 /** 野生の タケモンが 出る マスか */
