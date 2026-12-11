@@ -72,7 +72,16 @@ export type MapId =
   | 'islet'
   | 'queenroom'
   | 'champhouse'
-  | 'champhouse2';
+  | 'champhouse2'
+  | 'southsea'
+  | 'bambooport'
+  | 'center10'
+  | 'shop9'
+  | 'route9'
+  | 'shionari'
+  | 'sunakaze'
+  | 'center11'
+  | 'shop10';
 
 /** このマスに乗ると別のマップへ移動する */
 export interface Warp {
@@ -184,6 +193,9 @@ const TOWN3_GATE = [
   'どうくつを ぬけた さきの\nうみべの まちへ つづいて いる。',
   'すみやきジムの あらごんに かって\nすみびバッジを もらってから いきな！」',
 ];
+
+/** はかせの でんわの まえ：チャンピオンタウンの さんばし */
+const RIE_GATE = ['ひがしの はずれに さんばしが ある。', '（いまは ふねが でて いない みたいだ）'];
 
 const TOWN4_GATE = [
   '「この さきは 4ばんどうろ。',
@@ -2484,7 +2496,7 @@ const leagueyard: GameMap = {
     'T.rrrrr......hhhhh..T',
     'T.WODOW......WODOW..T',
     'T..........S........T',
-    'T...................T',
+    'T...................=',
     'T...................T',
     'RRRRRRRRR.RRRRRRRRRRR',
     'RRRRRRRRRHRRRRRRRRRRR',
@@ -2494,8 +2506,20 @@ const leagueyard: GameMap = {
     { x: 9, y: 6, to: 'leaguetower', tx: 8, ty: 6, facing: 'up' },
     { x: 4, y: 10, to: 'champhouse', tx: 4, ty: 6, facing: 'up' },
     { x: 15, y: 10, to: 'champhouse2', tx: 4, ty: 6, facing: 'up' },
+    { x: 20, y: 12, to: 'southsea', tx: 1, ty: 1, facing: 'right', requires: 'heardRie', blockedLines: RIE_GATE },
   ],
-  npcs: [],
+  npcs: [
+    {
+      id: 'leagueyard-sailor',
+      x: 18,
+      y: 13,
+      facing: 'up',
+      sprite: 'oldman',
+      name: 'ふなのり',
+      lines: ['ひがしの さんばしから\nバンブーちほうへ ふねを だして おる。', 'じょおう りえの うわさ……\nわしも しんぱいじゃ。'],
+      showIf: 'heardRie',
+    },
+  ],
   signs: [{ x: 11, y: 11, lines: ['チャンピオンタウン\nえらばれし トレーナーが あつまる まち', 'きた： タケモンリーグ タワー'] }],
 };
 
@@ -3088,6 +3112,211 @@ const grove: GameMap = {
   signs: [{ x: 8, y: 13, lines: ['ふるい いしぶみだ。', '「すがたを みせて まつ\n4 たいの でんせつ……', 'たけキング たけクイーン\nたけジャック\nそして いにしえの RTドラゴン', 'その すべてと たたかいし もの\nあらわれる とき', 'ちくりんの おくに\nまことの こうてい めざめん」'] }],
 };
 
+
+// ==================== エピソード 4：バンブーちほう ====================
+
+/** チャンピオンタウン → バンブーちほうの うみ */
+const southsea: GameMap = {
+  id: 'southsea',
+  name: 'みなみの うみ',
+  boat: true,
+  rows: [
+    'RRRRRRRRRRRRRRRRRRRRRRRR',
+    'qqqqqqqqqRRRRRRRRRRRRRRR',
+    'RqqqqqqqqqqqqRRRRRRRRRRR',
+    'RqqqqRRRqqqqqq>>>>>qqqRR',
+    'RqqqqRRRqqqqqqRRRRRqqqRR',
+    'RRRqqqqqqqqRRRRRRRRqqqRR',
+    'RRRqqqqqqqqqqqqqqqqqqqRR',
+    'RRRRRRRqqqqRRRRRqqqqqqRR',
+    'RRRRRRRqqqqRRRRRqqqqqqqq',
+    'RRRRRRRRRRRRRRRRRRRRRRRR',
+  ],
+  warps: [
+    { x: 0, y: 1, to: 'leagueyard', tx: 19, ty: 12, facing: 'left' },
+    { x: 23, y: 8, to: 'bambooport', tx: 1, ty: 12, facing: 'right' },
+  ],
+  npcs: [],
+  signs: [],
+};
+
+/** バンブーちほうの いりぐちの みなとまち */
+const bambooport: GameMap = {
+  id: 'bambooport',
+  name: 'バンブーポート',
+  rows: [
+    'TTTTTTTTTT=TTTTTTTTTTT',
+    'T.........=..........T',
+    'T.rrrrr...=...bbbbb..T',
+    'T.rrrrr...=...bbbbb..T',
+    'T.WODOW...=...WODOW..T',
+    'T...=.....=.....=....T',
+    'T...=======S=====....T',
+    'T.........=..........T',
+    'T..hhh....=...*****..T',
+    'T..WOW....=...*****..T',
+    'TssssssssssssssssssssT',
+    'Tssssssssssssssssssss~',
+    'ddssssssssssssssssss~~',
+    '~~~~~~~~~~~~~~~~~~~~~~',
+  ],
+  warps: [
+    { x: 0, y: 12, to: 'southsea', tx: 22, ty: 8, facing: 'left' },
+    { x: 10, y: 0, to: 'route9', tx: 9, ty: 15, facing: 'up' },
+    { x: 4, y: 4, to: 'center10', tx: 5, ty: 6, facing: 'up' },
+    { x: 16, y: 4, to: 'shop9', tx: 4, ty: 5, facing: 'up' },
+  ],
+  npcs: [
+    {
+      id: 'bambooport-sailor',
+      x: 3,
+      y: 11,
+      facing: 'down',
+      sprite: 'oldman',
+      name: 'ふなのり',
+      lines: ['ようこそ バンブーちほうへ！', 'ふねは いつでも だせるぞ。\nさんばしから のれば\nチャンピオンタウンへ もどれる。'],
+    },
+    {
+      id: 'bambooport-girl',
+      x: 8,
+      y: 8,
+      facing: 'right',
+      sprite: 'girl',
+      name: 'おんなのこ',
+      lines: ['じょおう りえさまの ぶかが\nきて、 まちの つよい タケモンを\nつれて いっちゃったの……', 'ぶかは 3にん いるんだって。\nみんな とても つよいのよ。'],
+    },
+    {
+      id: 'bambooport-man',
+      x: 17,
+      y: 7,
+      facing: 'left',
+      sprite: 'boy',
+      name: 'おにいさん',
+      lines: ['きたの 9ばんどうろの さきに\nしおなりの どうくつが ある。', 'なかの ながれに のると\nぐいぐい はこばれて いくんだ。'],
+    },
+  ],
+  signs: [{ x: 11, y: 6, lines: ['バンブーポート\nたけと しおかぜの みなとまち', 'きた： 9ばんどうろ'] }],
+};
+
+const route9: GameMap = {
+  id: 'route9',
+  name: '9ばんどうろ',
+  rows: [
+    'TTTTTTTTTTTTTTTHTTTT',
+    'T..,,,,,......=....T',
+    'T..,,,,,......=....T',
+    'T..,,,,,..=====....T',
+    'T.........=........T',
+    'TTTTTT....=...TTTTTT',
+    'T,,,,,....=...,,,,,T',
+    'T,,,,,....=...,,,,,T',
+    'T,,,,,....=...,,,,,T',
+    'T.........=........T',
+    'T...=======........T',
+    'T...=.....TTTTTTTTTT',
+    'T...=.....,,,,,,,,.T',
+    'T...=.....,,,,,,,,.T',
+    'T...=..............T',
+    'T...======.........T',
+    'TTTTTTTTT=TTTTTTTTTT',
+  ],
+  warps: [
+    { x: 9, y: 16, to: 'bambooport', tx: 10, ty: 1, facing: 'down' },
+    { x: 15, y: 0, to: 'shionari', tx: 5, ty: 11, facing: 'up' },
+  ],
+  npcs: [
+    { id: 'bamboo-trainer1', x: 2, y: 14, facing: 'right', sprite: 'boy', name: 'エリートトレーナー ソウ', lines: ['（trainers.ts のセリフを使う）'], trainer: 'bamboo-trainer1' },
+    { id: 'bamboo-trainer2', x: 15, y: 9, facing: 'left', sprite: 'girl', name: 'エリートトレーナー ユイ', lines: ['（trainers.ts のセリフを使う）'], trainer: 'bamboo-trainer2' },
+    { id: 'bamboo-trainer3', x: 17, y: 2, facing: 'left', sprite: 'assistant', name: 'たんけんか ゴウキ', lines: ['（trainers.ts のセリフを使う）'], trainer: 'bamboo-trainer3' },
+  ],
+  signs: [],
+};
+
+/** ながれの ある みずたまりの どうくつ。どこかに かくし べやが ある */
+const shionari: GameMap = {
+  id: 'shionari',
+  name: 'しおなりの どうくつ',
+  rows: [
+    'UUUUUUUUUUUUUUUUUUUUUUUUUU',
+    'UuuuUUUUUUUUUUUUUUUUUuuuuu',
+    'UuuuUUUUUUUUUUUUUUUUUuvvuU',
+    'UUYUUUUUUuuuuUUUUUUUUuvvuU',
+    'UUYUUUUUUuvvvUUUUUUUUuuuuU',
+    'UUYUUUUUUuvvv>>>>>>>>uvvuU',
+    'UUYUUUUUUuvvv>>>>>>>>uvvuU',
+    'UUYUUUUUUuvvv<<<<<<<<uuuuU',
+    'UuuuuuuuuuuuuUUUUUUUUUUUUU',
+    'UuvvvvvuuuuuuUUUUUUUUUUUUU',
+    'UuvvvvvuuUUUUUUUUUUUUUUUUU',
+    'UuuuuuuuuUUUUUUUUUUUUUUUUU',
+    'UUUUUHUUUUUUUUUUUUUUUUUUUU',
+  ],
+  warps: [
+    { x: 5, y: 12, to: 'route9', tx: 15, ty: 1, facing: 'down' },
+    { x: 25, y: 1, to: 'sunakaze', tx: 1, ty: 7, facing: 'right' },
+  ],
+  npcs: [
+    {
+      id: 'shionari-toshibu',
+      x: 2,
+      y: 1,
+      facing: 'down',
+      sprite: 'takemon-toshibu',
+      name: 'としぶー',
+      lines: ['…………。'],
+      symbol: { species: 'toshibu', level: 105, flag: 'metToshibu' },
+    },
+  ],
+  signs: [],
+};
+
+/** さばくの いりぐちの まち */
+const sunakaze: GameMap = {
+  id: 'sunakaze',
+  name: 'すなかぜタウン',
+  rows: [
+    'TTTTTTTTTTTTTTTTTTTTTTTT',
+    'Tsssssssssssssssssssss.T',
+    'Ts.rrrrr....bbbbb....s.T',
+    'Ts.rrrrr....bbbbb....s.T',
+    'Ts.WODOW....WODOW....s.T',
+    'Tssss=ssssssss=sssssss.T',
+    'Tssss==========S====sssT',
+    '=======sssss=ssssssssssT',
+    'Tsssss.sssss=ssshhhhsssT',
+    'Ts***s.sssss=ssshhhhsssT',
+    'Ts***s.sssss=sssWOOWsssT',
+    'Tsssssssssss=ssssssssssT',
+    'TTTTTTTTTTTTTTTTTTTTTTTT',
+  ],
+  warps: [
+    { x: 0, y: 7, to: 'shionari', tx: 24, ty: 1, facing: 'left' },
+    { x: 5, y: 4, to: 'center11', tx: 5, ty: 6, facing: 'up' },
+    { x: 14, y: 4, to: 'shop10', tx: 4, ty: 5, facing: 'up' },
+  ],
+  npcs: [
+    {
+      id: 'sunakaze-oldman',
+      x: 9,
+      y: 9,
+      facing: 'down',
+      sprite: 'oldman',
+      name: 'おじいさん',
+      lines: ['ひがしの さばくには\nふるい いせきが ある。', 'よるに なると いせきの おくで\nすなが うずを まいて おるんじゃ。\nなにか いるのかのう……'],
+    },
+    {
+      id: 'sunakaze-boy',
+      x: 19,
+      y: 11,
+      facing: 'up',
+      sprite: 'boy',
+      name: 'おとこのこ',
+      lines: ['りえさまの ぶかが\nさばくの ほうへ あるいて いったよ。', 'でも いまは すなあらしで\nひがしの みちは とおれないんだ。'],
+    },
+  ],
+  signs: [{ x: 15, y: 6, lines: ['すなかぜタウン\nすなと かぜの まち', 'ひがし： 10ばんどうろ'] }],
+};
+
 export const MAPS: Record<MapId, GameMap> = {
   town1,
   home,
@@ -3160,6 +3389,15 @@ export const MAPS: Record<MapId, GameMap> = {
   queenroom,
   champhouse,
   champhouse2,
+  southsea,
+  bambooport,
+  center10: makeCenter('center10', 'bambooport', 4, 4),
+  shop9: makeShop('shop9', 'bambooport', 16, 4),
+  route9,
+  shionari,
+  sunakaze,
+  center11: makeCenter('center11', 'sunakaze', 5, 4),
+  shop10: makeShop('shop10', 'sunakaze', 14, 4),
 };
 
 /** ゲーム開始地点：自分の家 */

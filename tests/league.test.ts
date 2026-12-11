@@ -400,7 +400,7 @@ describe('チャンピオンタウン と じょおうの へや（クイーン�
   it('チャンピオンタウン：リーグタワー と いえが 2 けん（ひだりは オルゴール・みぎは ワープのはね）', () => {
     const town = MAPS.leagueyard;
     expect(town.name).toBe('チャンピオンタウン');
-    expect(town.warps.map((w) => w.to).sort()).toEqual(['champhouse', 'champhouse2', 'leaguetower', 'vroad2']);
+    expect(town.warps.map((w) => w.to).sort()).toEqual(['champhouse', 'champhouse2', 'leaguetower', 'southsea', 'vroad2']);
     expect(MAPS.champhouse2.npcs.map((n) => n.id)).toEqual(['champhouse2-man']);
     expect(MAPS.champhouse.inspects).toEqual([{ x: 5, y: 1, script: 'house-musicbox' }]);
     expect(walk('champhouse', { x: 4, y: 6 }).has('5,2')).toBe(true);

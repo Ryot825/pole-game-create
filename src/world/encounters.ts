@@ -12,6 +12,27 @@ export interface EncounterSlot {
 export const ENCOUNTER_RATE = 0.1;
 
 export const ENCOUNTERS: Partial<Record<MapId, EncounterSlot[]>> = {
+  // ---- エピソード 4：バンブーちほう ----
+  southsea: [
+    { species: 'namitake', weight: 40, minLevel: 95, maxLevel: 98 },
+    { species: 'oumitake', weight: 25, minLevel: 95, maxLevel: 98 },
+    { species: 'takitake', weight: 20, minLevel: 96, maxLevel: 98 },
+    { species: 'oouzumaru', weight: 15, minLevel: 96, maxLevel: 99 },
+  ],
+  route9: [
+    { species: 'namitake', weight: 30, minLevel: 96, maxLevel: 99 },
+    { species: 'oohappane', weight: 20, minLevel: 96, maxLevel: 99 },
+    { species: 'yamitake', weight: 20, minLevel: 96, maxLevel: 99 },
+    { species: 'goenjishi', weight: 15, minLevel: 97, maxLevel: 99 },
+    { species: 'raimeiou', weight: 15, minLevel: 97, maxLevel: 99 },
+  ],
+  shionari: [
+    { species: 'namitake', weight: 35, minLevel: 97, maxLevel: 100 },
+    { species: 'oouzumaru', weight: 20, minLevel: 97, maxLevel: 100 },
+    { species: 'gansekitake', weight: 20, minLevel: 97, maxLevel: 100 },
+    { species: 'doriltake', weight: 15, minLevel: 98, maxLevel: 100 },
+    { species: 'tsunamitake', weight: 10, minLevel: 100, maxLevel: 101 },
+  ],
   // ---- だい 2 しょう ----
   route5: [
     { species: 'goroishi', weight: 30, minLevel: 36, maxLevel: 39 },

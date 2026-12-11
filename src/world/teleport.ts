@@ -22,6 +22,8 @@ export const TELEPORT_SPOTS: TeleportSpot[] = [
   { town: 'town7', name: 'ゆきみタウン', to: { mapId: 'center8', x: 5, y: 4, facing: 'up' }, badges: 7 },
   { town: 'town8', name: 'たけのみやこ', to: { mapId: 'center9', x: 5, y: 4, facing: 'up' }, badges: 8 },
   { town: 'leagueyard', name: 'チャンピオンタウン', to: { mapId: 'leaguetower', x: 3, y: 4, facing: 'up' } },
+  { town: 'bambooport', name: 'バンブーポート', to: { mapId: 'center10', x: 5, y: 4, facing: 'up' } },
+  { town: 'sunakaze', name: 'すなかぜタウン', to: { mapId: 'center11', x: 5, y: 4, facing: 'up' } },
 ];
 
 /** タケモンリーグの うえの へやでは つかえない（かつまで すすむ） */

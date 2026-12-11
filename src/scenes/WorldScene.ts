@@ -97,6 +97,15 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   queenroom: 'cave',
   champhouse: 'town3',
   champhouse2: 'town3',
+  southsea: 'sea',
+  bambooport: 'town4',
+  center10: 'center',
+  shop9: 'town4',
+  route9: 'route2',
+  shionari: 'cave',
+  sunakaze: 'town3',
+  center11: 'center',
+  shop10: 'town3',
 };
 const HAS = (f: StoryFlag) => gameState.has(f);
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };

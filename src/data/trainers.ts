@@ -30,7 +30,7 @@ export interface TrainerDef {
   /** 何マス先まで見えるか（0 なら話しかけたときだけ戦う） */
   sight: number;
   /** だい 2 しょう（としおに かった あと）の トレーナー */
-  chapter?: 2 | 3;
+  chapter?: 2 | 3 | 4;
 }
 
 const list: TrainerDef[] = [
@@ -1095,6 +1095,46 @@ const list: TrainerDef[] = [
     defeat: ['……まさか この Maxたけが！', 'あたらしい チャンピオンの\nたんじょうだ！'],
     after: [],
     sight: 0,
+  },
+  // ---- エピソード 4：バンブーちほう ----
+  {
+    id: 'bamboo-trainer1',
+    name: 'エリートトレーナー ソウ',
+    sprite: 'boy',
+    team: [{ species: 'namitake', level: 100 }, { species: 'goenjishi', level: 100 }, { species: 'raimeiou', level: 101 }],
+    reward: 8000,
+    chapter: 4,
+    flag: 'beatBambooTrainer1',
+    intro: ['バンブーちほうへ ようこそ！', 'ここの トレーナーは\nみんな レベル 100 こえだぜ！'],
+    defeat: ['うわ……つよすぎる！'],
+    after: ['りえさまの ぶかは\nもっと つよいらしいぞ。'],
+    sight: 3,
+  },
+  {
+    id: 'bamboo-trainer2',
+    name: 'エリートトレーナー ユイ',
+    sprite: 'girl',
+    team: [{ species: 'oumitake', level: 101 }, { species: 'hyougamon', level: 101 }, { species: 'kyodaitake', level: 102 }],
+    reward: 8200,
+    chapter: 4,
+    flag: 'beatBambooTrainer2',
+    intro: ['でんどういり した トレーナー？', 'ほんとうに つよいか\nためして あげる！'],
+    defeat: ['……ほんものね。'],
+    after: ['しおなりの どうくつは\nながれに のって すすむの。', 'さからっても もどされる だけよ。'],
+    sight: 3,
+  },
+  {
+    id: 'bamboo-trainer3',
+    name: 'たんけんか ゴウキ',
+    sprite: 'assistant',
+    team: [{ species: 'gansekitake', level: 102 }, { species: 'doriltake', level: 102 }, { species: 'tsunamitake', level: 103 }],
+    reward: 8400,
+    chapter: 4,
+    flag: 'beatBambooTrainer3',
+    intro: ['どうくつの まえで\nまちぶせ して いたのさ！'],
+    defeat: ['まいった！'],
+    after: ['この どうくつを ぬけると\nすなかぜタウンだ。', 'さばくの すなは あついぞ〜。'],
+    sight: 3,
   },
 ];
 

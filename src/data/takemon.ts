@@ -120,7 +120,7 @@ const list: SpeciesDef[] = [
     description: 'かみなりを まとう タケモン。\nあらしの よるに すがたを あらわす。',
   },
   {
-    id: 'takeking', no: 60, category: 'legend', name: 'たけキング', type: 'normal',
+    id: 'takeking', no: 67, category: 'legend', name: 'たけキング', type: 'normal',
     base: { hp: 100, atk: 100, def: 90, spd: 80 }, catchRate: 30, baseExp: 260,
     learnset: [
       { level: 1, move: 'tackle' }, { level: 1, move: 'harden' }, { level: 10, move: 'takenoko-attack' }, { level: 18, move: 'bamboo-sweep' },
@@ -154,7 +154,7 @@ const list: SpeciesDef[] = [
     description: 'りつもんが せいちょうした すがた。\nしずくの かんむりを かかげ たきを のぼるほど すばやい。',
   },
   {
-    id: 'kingryou', no: 54, category: 'sub', name: 'キングりょう', type: 'electric',
+    id: 'kingryou', no: 60, category: 'sub', name: 'キングりょう', type: 'electric',
     base: { hp: 72, atk: 70, def: 62, spd: 75 }, catchRate: 150, baseExp: 130,
     // つかまえて なかまに すると すぐ でんきの わざを おぼえる（村では でんきの わざを つかってこない）
     learnset: [
@@ -165,7 +165,7 @@ const list: SpeciesDef[] = [
     description: 'たけりょう村の いけの そばに すむという\nいかずちの りゅうの おう。つよい あいてを まっている。',
   },
   {
-    id: 'kotarou', no: 55, category: 'sub', name: 'コタロー', type: 'water',
+    id: 'kotarou', no: 61, category: 'sub', name: 'コタロー', type: 'water',
     base: { hp: 70, atk: 66, def: 70, spd: 72 }, catchRate: 150, baseExp: 140,
     // いずみでは みずの わざを つかってこない（なかまに すると Lv15 で おぼえる）
     learnset: [
@@ -212,7 +212,7 @@ const list: SpeciesDef[] = [
     description: 'うみべの いわばに すむ タケモン。\nかいがらの ぼうしで しおかぜを ふせぐ。',
   },
   {
-    id: 'rtdragon', no: 59, category: 'legend', name: 'RTドラゴン', type: 'normal',
+    id: 'rtdragon', no: 66, category: 'legend', name: 'RTドラゴン', type: 'normal',
     base: { hp: 82, atk: 86, def: 74, spd: 80 }, catchRate: 110, baseExp: 220,
     learnset: [
       { level: 1, move: 'quick-attack' }, { level: 1, move: 'thunder-shock' }, { level: 18, move: 'fire-fang' },
@@ -262,7 +262,7 @@ const list: SpeciesDef[] = [
     description: 'かわたけが せいちょうした すがた。\nあたまから たきのように\nみずを ふきあげる。',
   },
   {
-    id: 'toshibu', no: 63, category: 'rare', name: 'としぶー', type: 'normal',
+    id: 'toshibu', no: 71, category: 'rare', name: 'としぶー', type: 'normal',
     base: { hp: 80, atk: 78, def: 78, spd: 82 }, catchRate: 3, baseExp: 300,
     learnset: [
       { level: 1, move: 'tackle' }, { level: 1, move: 'quick-attack' }, { level: 15, move: 'takenoko-attack' },
@@ -272,7 +272,7 @@ const list: SpeciesDef[] = [
     description: 'さいきょうと よばれる まぼろしの\nタケモン。 としおの あいぼうで\nその ちからは はかりしれない。',
   },
   {
-    id: 'kaenryou', no: 56, category: 'sub', name: 'かえんりょう', type: 'fire',
+    id: 'kaenryou', no: 62, category: 'sub', name: 'かえんりょう', type: 'fire',
     base: { hp: 85, atk: 84, def: 80, spd: 86 }, catchRate: 45, baseExp: 260,
     learnset: [
       { level: 1, move: 'ember' }, { level: 1, move: 'quick-attack' }, { level: 20, move: 'fire-fang' },
@@ -304,7 +304,7 @@ const list: SpeciesDef[] = [
     description: 'りつきーこんぐが さいごに しんかした すがた。\nみずいろの マフラーを なびかせ\nなみの うえを はしって たすけに いく。',
   },
   {
-    id: 'queenhito', no: 57, category: 'sub', name: 'クイーンひと', type: 'normal',
+    id: 'queenhito', no: 63, category: 'sub', name: 'クイーンひと', type: 'normal',
     base: { hp: 76, atk: 80, def: 74, spd: 90 }, catchRate: 15, baseExp: 240,
     learnset: [
       { level: 1, move: 'tackle' }, { level: 1, move: 'quick-attack' }, { level: 20, move: 'takenoko-attack' },
@@ -386,7 +386,7 @@ const list: SpeciesDef[] = [
     description: 'くろく そまった たけのこの タケモン。\nくろたけだんが そだてて いる。',
   },
   {
-    id: 'takequeen', no: 61, category: 'legend', name: 'たけクイーン', type: 'ice',
+    id: 'takequeen', no: 68, category: 'legend', name: 'たけクイーン', type: 'ice',
     base: { hp: 88, atk: 92, def: 84, spd: 92 }, catchRate: 20, baseExp: 280,
     learnset: [
       { level: 1, move: 'ice-pebble' }, { level: 1, move: 'quick-attack' }, { level: 30, move: 'icicle-spear' },
@@ -396,7 +396,7 @@ const list: SpeciesDef[] = [
     description: 'こおりの ほこらに ねむる ゆきの じょおう。\nゆきだるまの うたで めをさまし\nはばたくと まちに ゆきが ふる。',
   },
   {
-    id: 'takejack', no: 62, category: 'legend', name: 'たけジャック', type: 'rock',
+    id: 'takejack', no: 69, category: 'legend', name: 'たけジャック', type: 'rock',
     base: { hp: 84, atk: 96, def: 96, spd: 70 }, catchRate: 25, baseExp: 270,
     learnset: [
       { level: 1, move: 'rock-drop' }, { level: 1, move: 'harden' }, { level: 30, move: 'landslide' },
@@ -406,7 +406,7 @@ const list: SpeciesDef[] = [
     description: 'タケマウンテンを まもる たけの きし。\nキングと クイーンに つかえ\nいわの つるぎで ちくりんを まもる。',
   },
   {
-    id: 'emperordragon', no: 64, category: 'rare', name: 'エンペラードラゴン', type: 'normal',
+    id: 'emperordragon', no: 72, category: 'rare', name: 'エンペラードラゴン', type: 'normal',
     base: { hp: 105, atk: 110, def: 95, spd: 100 }, catchRate: 3, baseExp: 320,
     // ほのお・でんき・くさ・みずの つよい わざを つかう（エンペラーりょうの エース）
     learnset: [
@@ -457,7 +457,7 @@ const list: SpeciesDef[] = [
     description: 'かみなりぐもの タケモン。\nごろごろ なると ちかくに いる あいずだ。',
   },
   {
-    id: 'baketake', no: 58, category: 'sub', name: 'ゴーストたけ', type: 'normal',
+    id: 'baketake', no: 64, category: 'sub', name: 'ゴーストたけ', type: 'normal',
     base: { hp: 86, atk: 90, def: 84, spd: 90 }, catchRate: 25, baseExp: 260,
     learnset: [
       { level: 1, move: 'quick-attack' }, { level: 1, move: 'takenoko-attack' }, { level: 40, move: 'bamboo-sweep' },
@@ -467,7 +467,7 @@ const list: SpeciesDef[] = [
     description: 'ひとに ばけるのが だいすきな ゴースト タケモン。\nリーグタワーの てんいんさんに ばけて\nなにも かわない おきゃくを からかう。',
   },
   {
-    id: 'maxdragon', no: 65, category: 'rare', name: 'Maxドラゴン', type: 'grass',
+    id: 'maxdragon', no: 73, category: 'rare', name: 'Maxドラゴン', type: 'grass',
     base: { hp: 102, atk: 106, def: 96, spd: 98 }, catchRate: 3, baseExp: 315,
     // チャンピオン Maxたけの エース。たけの ちからを きわめた りゅう
     learnset: [
@@ -477,6 +477,85 @@ const list: SpeciesDef[] = [
       { level: 1, move: 'discharge' }, { level: 80, move: 'max-bamboo' },
     ],
     description: 'チャンピオン Maxたけの あいぼう。\nせかいいち たかい たけの うえに すみ\nりゅうの こうていと ならぶ ちからを もつ。',
+  },
+  // ---- だい 4 しょう：バンブーちほうの タケモン ----
+  {
+    id: 'namitake', no: 54, category: 'common', name: 'なみたけ', type: 'water',
+    base: { hp: 84, atk: 82, def: 80, spd: 84 }, catchRate: 45, baseExp: 220,
+    learnset: [
+      { level: 1, move: 'water-gun' }, { level: 1, move: 'quick-attack' }, { level: 20, move: 'water-blade' },
+      { level: 47, move: 'whirl-water' }, { level: 60, move: 'takenoko-attack' }, { level: 76, move: 'great-wave' },
+    ],
+    evolvesTo: { species: 'tsunamitake', level: 100 },
+    description: 'バンブーちほうの うみべに すむ。\nなみに のって たけの みを はこぶ。',
+  },
+  {
+    id: 'tsunamitake', no: 55, category: 'common', name: 'つなみたけ', type: 'water',
+    base: { hp: 96, atk: 96, def: 92, spd: 94 }, catchRate: 30, baseExp: 270,
+    learnset: [
+      { level: 1, move: 'water-gun' }, { level: 1, move: 'quick-attack' }, { level: 20, move: 'water-blade' },
+      { level: 47, move: 'whirl-water' }, { level: 60, move: 'takenoko-attack' }, { level: 76, move: 'great-wave' },
+    ],
+    description: 'おおきな なみを よぶ タケモン。\nおこると みなとが みずびたしに なる。',
+  },
+  {
+    id: 'sunatake', no: 56, category: 'common', name: 'すなたけ', type: 'rock',
+    base: { hp: 86, atk: 86, def: 92, spd: 70 }, catchRate: 45, baseExp: 220,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'harden' }, { level: 20, move: 'takenoko-attack' },
+      { level: 50, move: 'rock-smash-b' }, { level: 62, move: 'boulder-crash' }, { level: 79, move: 'mountain-fall' },
+    ],
+    evolvesTo: { species: 'sakyuutake', level: 102 },
+    description: 'さばくの すなに もぐって くらす。\nあたまの たけだけ だして まわりを みる。',
+  },
+  {
+    id: 'sakyuutake', no: 57, category: 'common', name: 'さきゅうたけ', type: 'rock',
+    base: { hp: 98, atk: 100, def: 106, spd: 80 }, catchRate: 30, baseExp: 270,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'harden' }, { level: 20, move: 'takenoko-attack' },
+      { level: 50, move: 'rock-smash-b' }, { level: 62, move: 'boulder-crash' }, { level: 79, move: 'mountain-fall' },
+    ],
+    description: 'さきゅうの ように おおきな からだ。\nうごくと すなあらしが おきる。',
+  },
+  {
+    id: 'yukidarutake', no: 58, category: 'common', name: 'ゆきだるたけ', type: 'ice',
+    base: { hp: 90, atk: 84, def: 84, spd: 78 }, catchRate: 45, baseExp: 220,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'growl' }, { level: 20, move: 'takenoko-attack' },
+      { level: 48, move: 'frost-punch' }, { level: 60, move: 'snow-avalanche' }, { level: 77, move: 'blizzard-crash' },
+    ],
+    evolvesTo: { species: 'hyououtake', level: 104 },
+    description: 'こおった みずうみの ほとりに すむ。\nゆきだるまに まじって あそんで いる。',
+  },
+  {
+    id: 'hyououtake', no: 59, category: 'common', name: 'ひょうおうたけ', type: 'ice',
+    base: { hp: 104, atk: 98, def: 98, spd: 90 }, catchRate: 30, baseExp: 270,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'growl' }, { level: 20, move: 'takenoko-attack' },
+      { level: 48, move: 'frost-punch' }, { level: 60, move: 'snow-avalanche' }, { level: 77, move: 'blizzard-crash' },
+    ],
+    description: 'こおりの かんむりを かぶった おう。\nみずうみを ひとばんで こおらせる。',
+  },
+  {
+    id: 'sunaryou', no: 65, category: 'sub', name: 'すなりょう', type: 'rock',
+    base: { hp: 96, atk: 104, def: 112, spd: 76 }, catchRate: 15, baseExp: 290,
+    learnset: [
+      { level: 1, move: 'tackle' }, { level: 1, move: 'harden' }, { level: 30, move: 'takenoko-attack' },
+      { level: 53, move: 'rock-smash-b' }, { level: 64, move: 'boulder-crash' }, { level: 76, move: 'mountain-fall' },
+    ],
+    description: 'さばくの いせきの おくで ねむる りゅう。\nすなの めいろを つくって ひとを まよわせる。',
+  },
+  {
+    id: 'esperada', no: 70, category: 'legend', name: 'エスパーあだ', type: 'normal',
+    base: { hp: 112, atk: 116, def: 100, spd: 112 }, catchRate: 3, baseExp: 340,
+    // みず・ほのお・でんき・こおりの さいきょうの わざを つかう（じょおう りえの エース）
+    learnset: [
+      // だい 2・3 しょうの わざ（まえに おいて、てきの ときは 4 タイプの わざを のこす）
+      { level: 50, move: 'mega-tackle' }, { level: 74, move: 'take-ougi' },
+      { level: 1, move: 'psycho-wave' }, { level: 1, move: 'psycho-flare' }, { level: 1, move: 'psycho-bolt' },
+      { level: 1, move: 'psycho-blizzard' },
+    ],
+    description: 'じょおう りえの あいぼう。 さいきょうの タケモン。\nこころの ちからで みず・ほのお・でんき・\nこおりを じゆうに あやつる。',
   },
 ];
 

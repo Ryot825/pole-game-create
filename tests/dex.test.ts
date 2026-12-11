@@ -22,12 +22,12 @@ describe('タケモンずかん', () => {
     pages.length = 0;
   });
 
-  it('ばんごうは いっぱん 1〜53 → じゅんでんせつ 54〜58 → でんせつ 59〜62 → レア 63〜65', () => {
-    expect(SPECIES_LIST.map((s) => s.no)).toEqual(Array.from({ length: 65 }, (_, i) => i + 1));
+  it('ばんごうは いっぱん 1〜59 → じゅんでんせつ 60〜65 → でんせつ 66〜70 → レア 71〜73', () => {
+    expect(SPECIES_LIST.map((s) => s.no)).toEqual(Array.from({ length: 73 }, (_, i) => i + 1));
     const names = (c: Parameters<typeof dexEntries>[0]) => dexEntries(c).map((s) => s.id);
-    expect(names('common')).toHaveLength(53);
-    expect(names('sub')).toEqual(['kingryou', 'kotarou', 'kaenryou', 'queenhito', 'baketake']);
-    expect(names('legend')).toEqual(['rtdragon', 'takeking', 'takequeen', 'takejack']);
+    expect(names('common')).toHaveLength(59);
+    expect(names('sub')).toEqual(['kingryou', 'kotarou', 'kaenryou', 'queenhito', 'baketake', 'sunaryou']);
+    expect(names('legend')).toEqual(['rtdragon', 'takeking', 'takequeen', 'takejack', 'esperada']);
     expect(names('rare')).toEqual(['toshibu', 'emperordragon', 'maxdragon']);
     expect(names('common').slice(0, 4)).toEqual(['rikumon', 'rikutokong', 'rikupanman', 'rikudaiou']);
     // しんかは となりあう ばんごう
@@ -51,7 +51,7 @@ describe('タケモンずかん', () => {
     gameState.addTakemon(createTakemon('queenhito', 70));
     expect(gameState.caught.has('ritsumon')).toBe(true);
     expect(gameState.caught.has('queenhito')).toBe(true);
-    expect(dexCount(gameState, 'sub')).toEqual({ seen: 1, caught: 1, total: 5 });
+    expect(dexCount(gameState, 'sub')).toEqual({ seen: 1, caught: 1, total: 6 });
   });
 
   it('セーブに のこる。まえの セーブは てもち・ボックス・たおした シンボルから うめる', () => {

@@ -43,12 +43,13 @@ export function evolutionChain(id: string): string[] {
 
 /** すんでいる ところ */
 export function habitat(id: string): string[] {
+  // レアは ばしょを かかない（じぶんで さがす）
+  if (SPECIES[id].category === 'rare') return ['？？？'];
   const places = new Set<string>();
   for (const [mapId, list] of Object.entries(ENCOUNTERS)) if (list?.some((e) => e.species === id)) places.add(MAPS[mapId as MapId].name);
   for (const m of Object.values(MAPS)) for (const n of m.npcs) if (n.symbol && n.symbol.species === id && !n.symbol.otherStarter) places.add(m.name);
   if (places.size) return [...places];
   if (id === 'rikumon' || id === 'ritsumon') return ['はかせから もらう・しずんだ ふね'];
-  if (SPECIES[id].category === 'rare') return ['トレーナーが つれて いる（いまは てに はいらない）'];
   return ['しんかで あらわれる'];
 }
 

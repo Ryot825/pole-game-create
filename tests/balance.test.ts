@@ -249,7 +249,7 @@ describe.each(['rikumon', 'ritsumon'] as const)('バランス（あいぼう: %s
 
   it('エンペラードラゴンは さいきょう：ほのお・でんき・くさ・みずの つよい わざを つかう', () => {
     const total = (id: string) => Object.values(SPECIES[id].base).reduce((a, b) => a + b, 0);
-    for (const id of Object.keys(SPECIES)) if (id !== 'emperordragon') expect(total('emperordragon'), id).toBeGreaterThan(total(id));
+    for (const id of Object.keys(SPECIES)) if (id !== 'emperordragon' && id !== 'esperada') expect(total('emperordragon'), id).toBeGreaterThan(total(id));
     const mv = C('emperordragon', 82).moves.map((m) => MOVES[m.id]);
     expect(new Set(mv.map((m) => m.type))).toEqual(new Set(['fire', 'electric', 'grass', 'water']));
     for (const m of mv) expect(m.power, m.id).toBeGreaterThanOrEqual(90);

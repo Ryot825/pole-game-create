@@ -78,6 +78,11 @@ const list: MoveDef[] = [
   { id: 'mountain-fall', name: 'やまくずし', type: 'rock', power: 100, accuracy: 90, pp: 5, description: 'やまが くずれる ほどの いわを たたきつける。' },
   { id: 'frost-punch', name: 'ひょうけつパンチ', type: 'ice', power: 85, accuracy: 100, pp: 15, description: 'こおりついた こぶしで なぐりつける。' },
   { id: 'blizzard-crash', name: 'ブリザードクラッシュ', type: 'ice', power: 100, accuracy: 90, pp: 5, description: 'ふぶきを まとって からだごと ぶつかる。' },
+  // じょおう りえの エスパーあだ せんよう
+  { id: 'psycho-wave', name: 'サイコなみ', type: 'water', power: 110, accuracy: 90, pp: 5, description: 'こころの ちからで おおなみを おこす。' },
+  { id: 'psycho-flare', name: 'サイコフレア', type: 'fire', power: 110, accuracy: 90, pp: 5, description: 'こころの ちからで ほのおを もやす。' },
+  { id: 'psycho-bolt', name: 'サイコボルト', type: 'electric', power: 110, accuracy: 90, pp: 5, description: 'こころの ちからで かみなりを おとす。' },
+  { id: 'psycho-blizzard', name: 'サイコブリザード', type: 'ice', power: 110, accuracy: 90, pp: 5, description: 'こころの ちからで ふぶきを よぶ。' },
 ];
 
 /** だい 2・3 しょうで おぼえる わざ（レベルを こえて いたら つぎの レベルアップで おぼえる） */

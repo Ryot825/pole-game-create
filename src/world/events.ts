@@ -66,6 +66,8 @@ export const SHOP_STOCK: Record<string, string[]> = {
   shop6: ['good-ball', 'super-ball', 'super-potion', 'hyper-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
   shop7: ['good-ball', 'super-ball', 'hyper-ball', 'super-potion', 'hyper-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
   shop8: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
+  shop9: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'max-revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
+  shop10: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'max-revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
   tower: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'max-revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
 };
 
@@ -391,6 +393,10 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
   'center7-nurse': (_ctx, speaker) => nurse('center7', speaker),
   'center8-nurse': (_ctx, speaker) => nurse('center8', speaker),
   'center9-nurse': (_ctx, speaker) => nurse('center9', speaker),
+  'center10-nurse': (_ctx, speaker) => nurse('center10', speaker),
+  'center11-nurse': (_ctx, speaker) => nurse('center11', speaker),
+  'shop9-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop9, speaker)),
+  'shop10-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop10, speaker)),
   'shop8-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop8, speaker)),
 
   async kuromaru2(ctx, speaker) {
@@ -1000,11 +1006,35 @@ async function leagueCall(ctx: EventContext): Promise<void> {
   await say(['（たけのみやこの きたの もんが\nひらいた！）']);
 }
 
+/** でんどういり の あと：はかせから でんわ（エピソード 4 の はじまり・じょおう りえの せんせんふこく） */
+async function rieCall(ctx: EventContext): Promise<void> {
+  if (!gameState.has('beatChampion') || gameState.has('heardRie')) return;
+  sfx('select');
+  await say(['プルルル……　プルルル……', '（はかせから でんわだ！）']);
+  await say(
+    [
+      `${PLAYER_NAME}くん！ でんどういり\nおめでとう！ ……と いいたい ところ\nなんじゃが……`,
+      'たいへんじゃ！ みなみの うみの\nむこう、 バンブーちほうの\nじょおう りえが……',
+      'タケモンリーグに\nせんせんふこく して きたんじゃ！',
+      '「この せかいの つよい タケモンは\nぜんぶ わたくしの もの」\nだそうじゃ……',
+      'りえには 3にんの ぶかが いて、\nもう バンブーちほうの まちから\nタケモンを とりあげて いるらしい。',
+      'チャンピオンタウンの ひがしの\nさんばしから ふねが でる。',
+      'チャンピオンの きみに しか\nたのめない！ バンブーちほうへ\nいって くれ！',
+    ],
+    'タケモンはかせ',
+  );
+  gameState.set('heardRie');
+  ctx.save();
+  await say(['（チャンピオンタウンの ひがしの\nさんばしから ふねに のれる ように なった！）']);
+}
+
 /** マップに はいった ときの イベント */
 export const ENTER_SCRIPTS: Partial<Record<MapId, (ctx: EventContext) => Promise<void>>> = {
   /** エンペラーりょうに かった あと：はかせから でんわ（だい 3 しょうの はじまり） */
   town1: leagueCall,
   town8: leagueCall,
+  /** でんどういり の あと リーグタワーを でると：はかせから でんわ（エピソード 4） */
+  leagueyard: rieCall,
   /** リーグタワー：してんのうは さいしょから。まけたら ここで ふっかつ */
   async leaguetower() {
     fanTalks = 0;

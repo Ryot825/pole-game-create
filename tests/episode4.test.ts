@@ -76,3 +76,14 @@ describe('セーブ：でんどういり の かいすう と ぬすまれた �
     expect(gameState.returnStolen()!.to).toBe('box');
   });
 });
+
+import { SPECIES as SP } from '../src/data/takemon';
+import { MOVES as MV } from '../src/data/moves';
+describe('エスパーあだ', () => {
+  it('いちばん つよい・4 つの ちがう タイプの わざ', () => {
+    const total = (id: string) => Object.values(SP[id].base).reduce((a, b) => a + b, 0);
+    for (const id of Object.keys(SP)) if (id !== 'esperada') expect(total('esperada'), id).toBeGreaterThan(total(id));
+    const last4 = SP.esperada.learnset.slice(-4).map((l) => MV[l.move].type);
+    expect(new Set(last4).size).toBe(4);
+  });
+});
