@@ -95,6 +95,7 @@ export type MapId =
   | 'shop12'
   | 'route12'
   | 'icelake'
+  | 'icelakeb1'
   | 'bamboomiyako'
   | 'center14'
   | 'shop13'
@@ -3665,25 +3666,24 @@ const icelake: GameMap = {
     'UUUUUUUUUUUUUUUUUUUUUUUUUUUU',
     'UUUUUUUUUUUUUHUUUUUUUUUUUUUU',
     'UUUUUUUUUUUuuuuuUUUUUUUUUUUU',
-    'UUUUUU//!//////!/////UUUUUUU',
-    'UUUUUU///////!/!/////UUUUUUU',
-    'UUUUUU//////!////////UUUUUUU',
+    'UuuuYY//!//////!/////UUUUUUU',
+    'Uu[uUU///////!/!/////UUUUUUU',
+    'UuuuUU//////!////////UUUUUUU',
     'UUUUUU//!//!////!////UUUUUUU',
     'UUUUUU/////!////!//!/UUUUUUU',
-    'Uuu(uU//!/!//////////UuuuuuU',
-    'UuuuuU////!/!////////UuuuuuU',
-    'UuuuuU////!///!//!/!/UuuuuuU',
-    'UuuuuU///!///!/////!/UuuuuuU',
-    'UuuuuuYYu;;uuuuu;;uuu)uuuuuU',
+    'UUUUUU//!/!//////////UuuuuuU',
+    'UUUUUU////!/!////////UuuuuuU',
+    'UUUUUU////!///!//!/!/UuuuuuU',
+    'UUUUUU///!///!/////!/UuuuuuU',
+    'UUUUUUUUu;;uuuuu;;uuu)uuuuuU',
     'UUUUUUUUUUUUUuUUUUUUUUUUUUUU',
     'UUUUUUUUUUUUUHUUUUUUUUUUUUUU',
   ],
   warps: [
     { x: 13, y: 14, to: 'route12', tx: 12, ty: 10, facing: 'up' },
     { x: 13, y: 1, to: 'bamboomiyako', tx: 14, ty: 11, facing: 'up' },
+    { x: 2, y: 4, to: 'icelakeb1', tx: 2, ty: 2, facing: 'down' },
   ],
-  boulders: [{ x: 3, y: 10 }],
-  switchFlag: 'iceSwitch',
   tileSwaps: [{ x: 21, y: 12, flag: 'iceSwitch', tile: 'u' }],
   npcs: [
     {
@@ -3707,6 +3707,30 @@ const icelake: GameMap = {
       symbol: { species: 'blizzaleo', level: 110, flag: 'metBlizzaleo' },
     },
   ],
+  signs: [],
+};
+
+/** こおりの みずうみ どうくつ ちか（いわと こおりの パズル。スイッチで うえの とびらが ひらく） */
+const icelakeb1: GameMap = {
+  id: 'icelakeb1',
+  name: 'こおりの みずうみ どうくつ ちか',
+  rows: [
+    'UUUUUUUUUUUUUU',
+    'UU[UuuuuuuuuuU',
+    'UU|uuUuuuuuuuU',
+    'UuUU/uuuU/uuuU',
+    'UUu/UuUuUUUuUU',
+    'Uu/u/uuuU(uu/U',
+    'UuuUuuuUuU//uU',
+    'UUuuUuuu/uUuuU',
+    'UuUuuUuuuuuuuU',
+    'Uu/uUuU/uuuuUU',
+    'UUUUUUUUUUUUUU',
+  ],
+  warps: [{ x: 2, y: 1, to: 'icelake', tx: 2, ty: 5, facing: 'down' }],
+  boulders: [{ x: 12, y: 6 }, { x: 11, y: 8 }, { x: 8, y: 9 }],
+  switchFlag: 'iceSwitch',
+  npcs: [],
   signs: [],
 };
 
@@ -3986,6 +4010,7 @@ export const MAPS: Record<MapId, GameMap> = {
   shop12: makeShop('shop12', 'laketown', 16, 4),
   route12,
   icelake,
+  icelakeb1,
   bamboomiyako,
   center14: makeCenter('center14', 'bamboomiyako', 4, 4),
   shop13: makeShop('shop13', 'bamboomiyako', 20, 4),

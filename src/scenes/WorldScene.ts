@@ -119,6 +119,7 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   shop12: 'town4',
   route12: 'sea',
   icelake: 'cave',
+  icelakeb1: 'cave',
   bamboomiyako: 'town3',
   center14: 'center',
   shop13: 'town3',

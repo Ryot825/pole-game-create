@@ -47,6 +47,88 @@ export function reach(id: MapId, start: P, flags: StoryFlag[] = [], blockedCh = 
   return seen;
 }
 
+/** こおりで すべる かいすう（いちばん すくない） */
+function slidesTo(id: MapId, start: P, goal: P): number {
+  const map = MAPS[id];
+  const has = () => false;
+  const people = new Set(map.npcs.filter((n) => npcPresent(n, has)).map(k));
+  const blocked = (x: number, y: number) => people.has(`${x},${y}`);
+  const warpAt = (x: number, y: number) => map.warps.some((w) => w.x === x && w.y === y);
+  const dist = new Map([[k(start), 0]]);
+  const q = [start];
+  while (q.length) {
+    const c = q.shift()!;
+    if (k(c) === k(goal)) return dist.get(k(c))!;
+    if (warpAt(c.x, c.y) && k(c) !== k(start)) continue;
+    for (const d of DIRS) {
+      const n = slideMove(map, c.x, c.y, d, has, blocked, warpAt);
+      if (!n || dist.has(k(n))) continue;
+      dist.set(k(n), dist.get(k(c))! + 1);
+      q.push(n);
+    }
+  }
+  return -1;
+}
+
+/**
+ * いわおし ＋ こおりの パズルを ゲームと おなじ きまりで とく
+ * （いわは pushBoulder、ひとは slideMove で すべる。かいだんに はいると そとへ でる）。
+ * trapped は「そこから かいだんへ もどれない じょうたい」の かず。
+ */
+function solveIcePuzzle(id: MapId, start: P): { solved: boolean; pushes: number; moves: number; trapped: number } {
+  const map = MAPS[id];
+  const has = () => false;
+  const sw = map.rows.flatMap((r, y) => [...r].map((c, x) => (c === '(' ? { x, y } : null)).filter(Boolean)) as P[];
+  const warpAt = (x: number, y: number) => map.warps.some((w) => w.x === x && w.y === y);
+  const key = (p: P, b: P[]) => `${k(p)}|${b.map(k).sort().join(';')}`;
+  const b0 = map.boulders!.map((b) => ({ ...b }));
+  const s0 = key(start, b0);
+  const prev = new Map<string, string | null>([[s0, null]]);
+  const radj = new Map<string, string[]>();
+  const canExit = new Set<string>();
+  const q: [P, P[], string][] = [[start, b0, s0]];
+  let goal: string | null = null;
+  while (q.length) {
+    const [p, b, s] = q.shift()!;
+    if (!goal && b.some((o) => sw.some((w) => w.x === o.x && w.y === o.y))) goal = s;
+    for (const d of DIRS) {
+      const v = DIR_VECTORS[d];
+      const n = { x: p.x + v.x, y: p.y + v.y };
+      if (warpAt(n.x, n.y)) {
+        canExit.add(s);
+        continue;
+      }
+      let nb = b;
+      const hit = b.findIndex((o) => o.x === n.x && o.y === n.y);
+      if (hit >= 0) {
+        const to = pushBoulder(map, b, n.x, n.y, d, has, (x, y) => x === p.x && y === p.y);
+        if (!to) continue;
+        nb = b.map((o, i) => (i === hit ? to : o));
+      } else if (!passable(map, n.x, n.y, has)) continue;
+      const blocked = (x: number, y: number) => nb.some((o) => o.x === x && o.y === y);
+      const end = slideMove(map, p.x, p.y, d, has, (x, y) => blocked(x, y) && !(x === n.x && y === n.y), warpAt);
+      const at = end ?? n;
+      const ns = key(at, nb);
+      if (!radj.has(ns)) radj.set(ns, []);
+      radj.get(ns)!.push(s);
+      if (prev.has(ns)) continue;
+      prev.set(ns, s);
+      q.push([at, nb, ns]);
+    }
+  }
+  let pushes = 0;
+  let moves = 0;
+  for (let c = goal; c && prev.get(c); c = prev.get(c)!) {
+    moves++;
+    if (c.split('|')[1] !== prev.get(c)!.split('|')[1]) pushes++;
+  }
+  const good = new Set(canExit);
+  const dq = [...canExit];
+  while (dq.length) for (const r of radj.get(dq.pop()!) ?? []) if (!good.has(r)) (good.add(r), dq.push(r));
+  const trapped = [...prev.keys()].filter((s) => !good.has(s)).length;
+  return { solved: goal !== null, pushes, moves, trapped };
+}
+
 /** その マスの となりに たてるか（はなしかけ・しらべる） */
 const besideOf = (s: Set<string>, p: P) => DIRS.some((d) => s.has(k({ x: p.x + DIR_VECTORS[d].x, y: p.y + DIR_VECTORS[d].y })));
 
@@ -311,15 +393,26 @@ describe('みずうみ と こおりの どうくつ（v4.3）', () => {
     expect(SPECIES.blizzaleo.category).toBe('legend');
     expect(besideOf(reach('icelake', { x: 13, y: 13 }), emp)).toBe(false);
     expect(besideOf(reach('icelake', { x: 13, y: 13 }, ['iceSwitch']), emp)).toBe(true);
-    // スイッチ（いわ）の へやは かくしみち（Y）を とおらないと いけない
-    const sw = { x: 3, y: 8 };
-    expect(MAPS.icelake.rows[sw.y][sw.x]).toBe('(');
-    expect(besideOf(reach('icelake', { x: 13, y: 13 }, [], 'Y'), MAPS.icelake.boulders![0])).toBe(false);
-    // いわを スイッチへ おせる
-    const map = MAPS.icelake;
-    const b = map.boulders![0];
-    expect(b.x).toBe(sw.x);
-    for (let y = b.y; y > sw.y; y--) expect(pushBoulderOk('icelake', { x: b.x, y }, 'up')).toBe(true);
+    // ちかへの かいだんは かくしみち（Y）を とおらないと いけない。こおりで すべって いく
+    const down = MAPS.icelake.warps.find((w) => w.to === 'icelakeb1')!;
+    expect(reach('icelake', { x: 13, y: 13 }).has(k(down))).toBe(true);
+    expect(reach('icelake', { x: 13, y: 13 }, [], 'Y').has(k(down))).toBe(false);
+    // いりぐちから すぐ いける ところに かくしみちは ない（こおりを 8 かい いじょう すべる）
+    expect(slidesTo('icelake', { x: 13, y: 13 }, { x: 5, y: 3 })).toBeGreaterThanOrEqual(8);
+    expect(MAPS.icelake.boulders ?? []).toHaveLength(0);
+  });
+
+  it('こおりの どうくつ ちか：いわ 3 こと こおりの パズル。とけるが むずかしく、いつでも かいだんへ もどれる', () => {
+    const map = MAPS.icelakeb1;
+    expect(map.switchFlag).toBe('iceSwitch');
+    expect(map.boulders).toHaveLength(3);
+    const r = solveIcePuzzle('icelakeb1', { x: 2, y: 2 });
+    expect(r.solved).toBe(true);
+    expect(r.pushes).toBeGreaterThanOrEqual(20);
+    expect(r.moves).toBeGreaterThanOrEqual(80);
+    // どんな ふうに おしても かいだんへ もどれる（もどって くると いわは もとどおり）
+    expect(r.trapped).toBe(0);
+    allExitsBothWays('icelakeb1');
   });
 
   it('アクアに かつと beatAide3', async () => {
@@ -335,11 +428,6 @@ describe('みずうみ と こおりの どうくつ（v4.3）', () => {
     for (const id of ['center13-nurse', 'center14-nurse', 'shop12-clerk', 'shop13-clerk']) expect(NPC_SCRIPTS[id], id).toBeDefined();
   });
 });
-
-function pushBoulderOk(id: MapId, at: P, dir: Direction): boolean {
-  const map = MAPS[id];
-  return pushBoulder(map, [at], at.x, at.y, dir, () => false) !== null;
-}
 
 /** いわを スイッチ（(）まで おせるか */
 function boulderToSwitch(id: MapId, start: P): boolean {
