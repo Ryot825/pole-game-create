@@ -139,6 +139,9 @@ export const TILES: Record<string, TileDef> = {
   // かざんどうくつ：あつい ゆか（ふむと いりぐちへ もどされる）・ごつごつ（やせい）
   '}': { texture: 'tile-hotfloor', blocking: false, hot: true },
   '6': { texture: 'tile-volcano-rough', blocking: false, encounter: true },
+  // いわを のせる スイッチ と ひらく とびら（GameMap.switchFlag・tileSwaps）
+  '(': { texture: 'tile-switch', blocking: false },
+  ')': { texture: 'tile-gate', blocking: true },
 };
 
 /** 野生の タケモンが 出る マスか */

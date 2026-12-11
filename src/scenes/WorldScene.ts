@@ -114,6 +114,14 @@ const MAP_MUSIC: Record<MapId, SongId> = {
   shop11: 'town3',
   route11: 'route2',
   kazancave: 'cave',
+  laketown: 'town4',
+  center13: 'center',
+  shop12: 'town4',
+  route12: 'sea',
+  icelake: 'cave',
+  bamboomiyako: 'town3',
+  center14: 'center',
+  shop13: 'town3',
 };
 const HAS = (f: StoryFlag) => gameState.has(f);
 const OPPOSITE: Record<Direction, Direction> = { up: 'down', down: 'up', left: 'right', right: 'left' };
@@ -273,6 +281,16 @@ export class WorldScene extends Phaser.Scene {
         sfx('bump');
         const [rx, ry] = center(to.x, to.y);
         this.tweens.add({ targets: rock.sprite, x: rx, y: ry, duration: STEP_MS, onUpdate: () => this.sortDepth() });
+        // いわが スイッチに のると どこかの とびらが ひらく
+        const flag = this.map.switchFlag;
+        if (flag && !gameState.has(flag) && tileAt(this.map, to.x, to.y) === '(') {
+          gameState.set(flag);
+          this.refreshTiles();
+          this.runEvent(async () => {
+            sfx('select');
+            await say(['カチッ！', 'ゴゴゴゴ……\nどこかで とびらが ひらいた おとが した！']);
+          });
+        }
       } else {
         const now = this.time.now;
         if (now - this.lastBump > 350) {

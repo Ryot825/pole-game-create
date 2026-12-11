@@ -5,6 +5,8 @@ import { PERSON_KINDS, SPRITES } from '../src/gfx/pixelArt';
 
 const walkable = (mapId: keyof typeof MAPS, x: number, y: number) => {
   const ch = tileAt(MAPS[mapId], x, y);
+  // フラグで ひらく とびら（スイッチ など）は いつか とおれる
+  if (MAPS[mapId].tileSwaps?.some((sw) => sw.x === x && sw.y === y && sw.tile && !TILES[sw.tile].blocking)) return true;
   return ch !== undefined && !TILES[ch].blocking;
 };
 

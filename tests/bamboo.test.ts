@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DIR_VECTORS, Direction } from '../src/input/direction';
 import { MAPS, MapId, npcPresent } from '../src/world/maps';
-import { driftPath, passable, slideMove } from '../src/world/movement';
+import { driftPath, passable, pushBoulder, slideMove } from '../src/world/movement';
 import { createTakemon } from '../src/state/takemon';
 import { ENTER_SCRIPTS, NPC_SCRIPTS } from '../src/world/events';
 import type { EventContext } from '../src/world/events';
@@ -274,3 +274,66 @@ describe('さばくの いせき と かざん（v4.2）', () => {
     allExitsBothWays('kazantown', ['stoleMon']);
   });
 });
+
+describe('みずうみ と こおりの どうくつ（v4.3）', () => {
+  beforeEach(() => {
+    newGame();
+    pages.length = 0;
+  });
+
+  it('かざんどうくつの かいだんは フレアに かってから・みずうみの まちへ', () => {
+    const w = MAPS.kazancave.warps.find((v) => v.to === 'laketown')!;
+    expect(w.requires).toBe('beatAide2');
+    allExitsBothWays('kazancave', ['stoleMon', 'beatAide2']);
+    allExitsBothWays('laketown');
+  });
+
+  it('12ばんすいどう：ふねで どうくつの しまへ いけて もどれる（うずしおに のまれると さんばしへ）', () => {
+    expect(MAPS.route12.boat).toBe(true);
+    const ok = ['beatBambooTrainer8', 'beatBambooTrainer9'] as StoryFlag[];
+    allExitsBothWays('route12', ok);
+    for (const w of MAPS.route12.warps.filter((v) => v.spin)) expect(w).toMatchObject({ to: 'route12', tx: 10, ty: 1 });
+  });
+
+  it('こおりの どうくつ：すべって アクアの まえへ いけて、かえれる', () => {
+    const aide = MAPS.icelake.npcs.find((n) => n.id === 'icelake-aide3')!;
+    expect(besideOf(reach('icelake', { x: 13, y: 13 }), aide)).toBe(true);
+    // アクアに かつと でぐちへ。でぐちから いりぐちへ もどれる
+    expect(reach('icelake', { x: 13, y: 13 }, ['beatAide3']).has('13,1')).toBe(true);
+    expect(reach('icelake', { x: 13, y: 2 }, ['beatAide3']).has('13,14')).toBe(true);
+  });
+
+  it('こおりの どうくつ：エンペラードラゴンは かくしみちの さきの いわを スイッチに のせないと あえない', () => {
+    const emp = MAPS.icelake.npcs.find((n) => n.id === 'icelake-emperordragon')!;
+    expect(emp.symbol).toMatchObject({ species: 'emperordragon', level: 110, flag: 'metEmperorDragon' });
+    expect(besideOf(reach('icelake', { x: 13, y: 13 }), emp)).toBe(false);
+    expect(besideOf(reach('icelake', { x: 13, y: 13 }, ['iceSwitch']), emp)).toBe(true);
+    // スイッチ（いわ）の へやは かくしみち（Y）を とおらないと いけない
+    const sw = { x: 3, y: 8 };
+    expect(MAPS.icelake.rows[sw.y][sw.x]).toBe('(');
+    expect(besideOf(reach('icelake', { x: 13, y: 13 }, [], 'Y'), MAPS.icelake.boulders![0])).toBe(false);
+    // いわを スイッチへ おせる
+    const map = MAPS.icelake;
+    const b = map.boulders![0];
+    expect(b.x).toBe(sw.x);
+    for (let y = b.y; y > sw.y; y--) expect(pushBoulderOk('icelake', { x: b.x, y }, 'up')).toBe(true);
+  });
+
+  it('アクアに かつと beatAide3', async () => {
+    await NPC_SCRIPTS['icelake-aide3'](ctxOf({ battleTrainer: async () => 'lose' }), 'アクア');
+    expect(gameState.has('beatAide3')).toBe(false);
+    await NPC_SCRIPTS['icelake-aide3'](ctxOf(), 'アクア');
+    expect(gameState.has('beatAide3')).toBe(true);
+  });
+
+  it('バンブーみやこ：センター・ショップ・ワープのはね', () => {
+    allExitsBothWays('bamboomiyako');
+    for (const t of ['laketown', 'bamboomiyako']) expect(TELEPORT_SPOTS.some((s) => s.town === t), t).toBe(true);
+    for (const id of ['center13-nurse', 'center14-nurse', 'shop12-clerk', 'shop13-clerk']) expect(NPC_SCRIPTS[id], id).toBeDefined();
+  });
+});
+
+function pushBoulderOk(id: MapId, at: P, dir: Direction): boolean {
+  const map = MAPS[id];
+  return pushBoulder(map, [at], at.x, at.y, dir, () => false) !== null;
+}

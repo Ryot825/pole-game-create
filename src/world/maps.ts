@@ -89,7 +89,15 @@ export type MapId =
   | 'center12'
   | 'shop11'
   | 'route11'
-  | 'kazancave';
+  | 'kazancave'
+  | 'laketown'
+  | 'center13'
+  | 'shop12'
+  | 'route12'
+  | 'icelake'
+  | 'bamboomiyako'
+  | 'center14'
+  | 'shop13';
 
 /** このマスに乗ると別のマップへ移動する */
 export interface Warp {
@@ -177,6 +185,8 @@ export interface GameMap {
   boulders?: { x: number; y: number }[];
   /** あつい ゆか（}）を ふんだ とき もどされる ばしょ */
   hotReturn?: { x: number; y: number; facing: Direction };
+  /** いわを スイッチ（(）に のせると たつ フラグ（tileSwaps で とびらが ひらく） */
+  switchFlag?: StoryFlag;
 }
 
 // 記号の意味は tiles.ts を参照
@@ -3527,7 +3537,7 @@ const kazancave: GameMap = {
     '#%%%%%%6%%%%6%6%%666%%##',
     '#}}}}6}}}}}}}}}}}}}%}6##',
     '#%66%6}6%%6%%%6%%%}%}6##',
-    '#%}6}}}6}}}}}}}}}6}%}%##',
+    '#%}6}}}6}}}}}[}}}6}%}%##',
     '#6}%%%%%}%%%}6%6}%%6}%##',
     '#%}}}}}}}%}6}}}6}}}}}6##',
     '#%6%%%}%%%}%6%}%%6}%6%##',
@@ -3538,7 +3548,10 @@ const kazancave: GameMap = {
     '###########H############',
   ],
   hotReturn: { x: 11, y: 11, facing: 'up' },
-  warps: [{ x: 11, y: 12, to: 'route11', tx: 22, ty: 2, facing: 'down' }],
+  warps: [
+    { x: 11, y: 12, to: 'route11', tx: 22, ty: 2, facing: 'down' },
+    { x: 13, y: 4, to: 'laketown', tx: 10, ty: 1, facing: 'down', requires: 'beatAide2', blockedLines: ['かいだんの まえに\nフレアが たちふさがって いる！'] },
+  ],
   npcs: [
     {
       id: 'kazancave-aide2',
@@ -3553,6 +3566,191 @@ const kazancave: GameMap = {
     },
   ],
   signs: [],
+};
+
+
+/** みずうみの まち */
+const laketown: GameMap = {
+  id: 'laketown',
+  name: 'みずうみの まち',
+  rows: [
+    'TTTTTTTTTTHTTTTTTTTTTT',
+    'T.........=..........T',
+    'T.rrrrr...=...bbbbb..T',
+    'T.rrrrr...=...bbbbb..T',
+    'T.WODOW...=...WODOW..T',
+    'T...=.....=.....=....T',
+    'T...=======S=====....T',
+    'T.........=..........T',
+    'T..ggg....=....***...T',
+    'T..WOW....=....***...T',
+    'Tsssssssss=ssssssssssT',
+    '~~~~~~~~~~d~~~~~~~~~~~',
+    '~~~~~~~~~~~~~~~~~~~~~~',
+  ],
+  warps: [
+    { x: 10, y: 0, to: 'kazancave', tx: 13, ty: 5, facing: 'down' },
+    { x: 10, y: 11, to: 'route12', tx: 10, ty: 1, facing: 'down', requires: 'gotBoat', blockedLines: ['さんばしの さきには\nみずうみが ひろがって いる。'] },
+    { x: 4, y: 4, to: 'center13', tx: 5, ty: 6, facing: 'up' },
+    { x: 16, y: 4, to: 'shop12', tx: 4, ty: 5, facing: 'up' },
+  ],
+  npcs: [
+    {
+      id: 'laketown-girl',
+      x: 7,
+      y: 7,
+      facing: 'down',
+      sprite: 'girl',
+      name: 'おんなのこ',
+      lines: ['みずうみの まんなかの しまに\nこおりの どうくつが あるの。', 'さいごの ぶか アクアが\nそこに いるって うわさよ。'],
+    },
+    {
+      id: 'laketown-man',
+      x: 15,
+      y: 10,
+      facing: 'left',
+      sprite: 'boy',
+      name: 'りょうし',
+      lines: ['みずうみには うずしおが あってな。\nのみこまれると さんばしまで\nもどされちまうんだ。'],
+    },
+  ],
+  signs: [{ x: 11, y: 6, lines: ['みずうみの まち\nしずかな みずうみの ほとりの まち', 'みなみ： 12ばんすいどう'] }],
+};
+
+/** みずうみの うえを ふねで すすむ（うずしお・ながれ） */
+const route12: GameMap = {
+  id: 'route12',
+  name: '12ばんすいどう',
+  boat: true,
+  rows: [
+    'RRRRRRRRRRqRRRRRRRRRRRRR',
+    'RqqqqqqqqqqqqqqqqqqqqqqR',
+    'Rqqqqqqqqqzqqqq>>>>>qqqR',
+    'RqqqzqqqqqqqqqqRRRRRqqqR',
+    'RqqqqqqqqRsRqqqqqqqqqqqR',
+    'RqqqqqqqqRRRqqqqqqzqqqqR',
+    'Rqq<<<<<<qqqqqqqqqqqqqqR',
+    'RqqRRRRRRqqqqzqqqqqRRqqR',
+    'RqqqqqqqqqqqqqqqqqqRsRqR',
+    'RqqqqzqqqqqqqqqqqqqqqqqR',
+    'RqqqqqqqqqqqqqqqqqqqqqqR',
+    'RRRRRRRRRRRRHRRRRRRRRRRR',
+  ],
+  warps: [
+    { x: 10, y: 0, to: 'laketown', tx: 10, ty: 10, facing: 'up' },
+    { x: 12, y: 11, to: 'icelake', tx: 13, ty: 13, facing: 'up' },
+    // うずしお：のみこまれると さんばしの まえへ
+    { x: 10, y: 2, to: 'route12', tx: 10, ty: 1, facing: 'down', spin: true },
+    { x: 4, y: 3, to: 'route12', tx: 10, ty: 1, facing: 'down', spin: true },
+    { x: 18, y: 5, to: 'route12', tx: 10, ty: 1, facing: 'down', spin: true },
+    { x: 13, y: 7, to: 'route12', tx: 10, ty: 1, facing: 'down', spin: true },
+    { x: 5, y: 9, to: 'route12', tx: 10, ty: 1, facing: 'down', spin: true },
+  ],
+  npcs: [
+    { id: 'bamboo-trainer8', x: 10, y: 4, facing: 'up', sprite: 'girl', name: 'スイマー ミナモ', lines: ['（trainers.ts のセリフを使う）'], trainer: 'bamboo-trainer8' },
+    { id: 'bamboo-trainer9', x: 20, y: 8, facing: 'down', sprite: 'oldman', name: 'ふなのり ハヤト', lines: ['（trainers.ts のセリフを使う）'], trainer: 'bamboo-trainer9' },
+  ],
+  signs: [],
+};
+
+/** こおりの みずうみ どうくつ（こおりの ゆか・かくしみち・いわの スイッチ） */
+const icelake: GameMap = {
+  id: 'icelake',
+  name: 'こおりの みずうみ どうくつ',
+  rows: [
+    'UUUUUUUUUUUUUUUUUUUUUUUUUUUU',
+    'UUUUUUUUUUUUUHUUUUUUUUUUUUUU',
+    'UUUUUUUUUUUuuuuuUUUUUUUUUUUU',
+    'UUUUUU//!//////!/////UUUUUUU',
+    'UUUUUU///////!/!/////UUUUUUU',
+    'UUUUUU//////!////////UUUUUUU',
+    'UUUUUU//!//!////!////UUUUUUU',
+    'UUUUUU/////!////!//!/UUUUUUU',
+    'Uuu(uU//!/!//////////UuuuuuU',
+    'UuuuuU////!/!////////UuuuuuU',
+    'UuuuuU////!///!//!/!/UuuuuuU',
+    'UuuuuU///!///!/////!/UuuuuuU',
+    'UuuuuuYYu;;uuuuu;;uuu)uuuuuU',
+    'UUUUUUUUUUUUUuUUUUUUUUUUUUUU',
+    'UUUUUUUUUUUUUHUUUUUUUUUUUUUU',
+  ],
+  warps: [
+    { x: 13, y: 14, to: 'route12', tx: 12, ty: 10, facing: 'up' },
+    { x: 13, y: 1, to: 'bamboomiyako', tx: 14, ty: 11, facing: 'up' },
+  ],
+  boulders: [{ x: 3, y: 10 }],
+  switchFlag: 'iceSwitch',
+  tileSwaps: [{ x: 21, y: 12, flag: 'iceSwitch', tile: 'u' }],
+  npcs: [
+    {
+      id: 'icelake-aide3',
+      x: 13,
+      y: 2,
+      facing: 'down',
+      sprite: 'aide',
+      name: 'りえの ぶか アクア',
+      lines: ['（events.ts の NPC_SCRIPTS で話す内容を決める）'],
+      hideIf: 'beatAide3',
+    },
+    {
+      id: 'icelake-emperordragon',
+      x: 24,
+      y: 9,
+      facing: 'down',
+      sprite: 'takemon-emperordragon',
+      name: 'エンペラードラゴン',
+      lines: ['ゴアアアア……！'],
+      symbol: { species: 'emperordragon', level: 110, flag: 'metEmperorDragon' },
+    },
+  ],
+  signs: [],
+};
+
+/** バンブーちほうの みやこ（りえの しろの ふもと） */
+const bamboomiyako: GameMap = {
+  id: 'bamboomiyako',
+  name: 'バンブーみやこ',
+  rows: [
+    'TTTTTTTTTTTTTTTTTTTTTTTTTT',
+    'T...........=............T',
+    'T.rrrrr.....=.....bbbbb..T',
+    'T.rrrrr.....=.....bbbbb..T',
+    'T.WODOW.....=.....WODOW..T',
+    'T...=.......=.......=....T',
+    'T...=================....T',
+    'T.......*.....=S....*....T',
+    'T..hhhh.......=......ppp.T',
+    'T..WOOW.......=......WOW.T',
+    'T.............=..........T',
+    'T**...........=........**T',
+    'TTTTTTTTTTTTTTHTTTTTTTTTTT',
+  ],
+  warps: [
+    { x: 14, y: 12, to: 'icelake', tx: 13, ty: 2, facing: 'down' },
+    { x: 4, y: 4, to: 'center14', tx: 5, ty: 6, facing: 'up' },
+    { x: 20, y: 4, to: 'shop13', tx: 4, ty: 5, facing: 'up' },
+  ],
+  npcs: [
+    {
+      id: 'bamboomiyako-oldman',
+      x: 9,
+      y: 10,
+      facing: 'down',
+      sprite: 'oldman',
+      name: 'おじいさん',
+      lines: ['きたの たけやぶの おくに\nじょおう りえの しろが ある。', 'むかしは やさしい じょおうさま\nだったんじゃが……'],
+    },
+    {
+      id: 'bamboomiyako-girl',
+      x: 18,
+      y: 10,
+      facing: 'left',
+      sprite: 'girl',
+      name: 'おんなのこ',
+      lines: ['りえさまの エースは\nエスパーあだ って いう\nタケモンなんだって。', 'いろんな タイプの わざを\nつかうから きを つけてね。'],
+    },
+  ],
+  signs: [{ x: 15, y: 7, lines: ['バンブーみやこ\nたけの くにの みやこ', 'きた： 13ばんどうろ・りえの しろ'] }],
 };
 
 export const MAPS: Record<MapId, GameMap> = {
@@ -3644,6 +3842,14 @@ export const MAPS: Record<MapId, GameMap> = {
   shop11: makeShop('shop11', 'kazantown', 14, 4),
   route11,
   kazancave,
+  laketown,
+  center13: makeCenter('center13', 'laketown', 4, 4),
+  shop12: makeShop('shop12', 'laketown', 16, 4),
+  route12,
+  icelake,
+  bamboomiyako,
+  center14: makeCenter('center14', 'bamboomiyako', 4, 4),
+  shop13: makeShop('shop13', 'bamboomiyako', 20, 4),
 };
 
 /** ゲーム開始地点：自分の家 */

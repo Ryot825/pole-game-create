@@ -298,4 +298,10 @@ describe('エピソード 4：りえの ぶか', () => {
     expect(pct(() => fight(P(100).slice(1), team('rieaide2', 'rikumon'), 5))).toBeLessThan(60);
     expect(pct(() => fight(P(105).slice(1), team('rieaide2', 'rikumon'), 5))).toBeGreaterThan(55);
   });
+  it('ぶか 3（アクア）：Lv103 では かちにくく、Lv110 なら かちこせる', () => {
+    expect(pct(() => fight(P(100), team('rieaide3', 'rikumon'), 5))).toBeLessThan(45);
+    expect(pct(() => fight(P(103), team('rieaide3', 'rikumon'), 5))).toBeLessThan(70);
+    expect(pct(() => fight(P(110), team('rieaide3', 'rikumon'), 5))).toBeGreaterThan(75);
+    expect(pct(() => fight(P(110).map((m) => (m.species === 'rikudaiou' ? C('ritsudaiou', 110) : m)), team('rieaide3', 'ritsumon'), 5))).toBeGreaterThan(55);
+  });
 });

@@ -68,6 +68,8 @@ export const SHOP_STOCK: Record<string, string[]> = {
   shop8: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
   shop9: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'max-revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
   shop11: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'max-revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
+  shop12: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'max-revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
+  shop13: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'max-revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
   shop10: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'max-revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
   tower: ['super-ball', 'hyper-ball', 'hyper-potion', 'max-potion', 'revive', 'max-revive', 'pp-restore', 'spray-100', 'spray-150', 'teleport'],
 };
@@ -383,6 +385,31 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
     ctx.hideNpc('kazancave-aide2');
     await say(['フレアは どうくつの おくへ\nきえて いった……']);
   },
+  async 'icelake-aide3'(ctx, speaker) {
+    await say(
+      [
+        'ここまで きましたか。',
+        'わたしは りえさまの さいごの ぶか\nアクア。',
+        'りえさまは この どうくつの さきの\nみやこの きた、 たけやぶの\nしろに おられます。',
+        'つめたい こおりの ように\nあなたを とめて みせます！',
+      ],
+      speaker,
+    );
+    if ((await ctx.battleTrainer('rieaide3')) !== 'win') return;
+    gameState.set('beatAide3');
+    ctx.save();
+    await say(
+      [
+        '……みごと です。',
+        'ほんとうは りえさまも\nむかしは タケモンを たいせつに\nする やさしい かた でした。',
+        'いつからか「つよい タケモンを\nぜんぶ あつめる」と……',
+        'どうか りえさまを\nとめて ください。',
+      ],
+      speaker,
+    );
+    ctx.hideNpc('icelake-aide3');
+    await say(['アクアは しずかに\nさって いった……']);
+  },
   async 'champhouse2-man'(_ctx, speaker) {
     if (gameState.has('gotTeleport')) {
       await say(['ワープのはねは おみせでも\nかえるように なったぞ。', 'いったことの ある まちなら\nひとっとびじゃ！'], speaker);
@@ -435,6 +462,10 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
   'center10-nurse': (_ctx, speaker) => nurse('center10', speaker),
   'center11-nurse': (_ctx, speaker) => nurse('center11', speaker),
   'center12-nurse': (_ctx, speaker) => nurse('center12', speaker),
+  'center13-nurse': (_ctx, speaker) => nurse('center13', speaker),
+  'center14-nurse': (_ctx, speaker) => nurse('center14', speaker),
+  'shop12-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop12, speaker)),
+  'shop13-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop13, speaker)),
   'shop11-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop11, speaker)),
   'shop9-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop9, speaker)),
   'shop10-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.shop10, speaker)),

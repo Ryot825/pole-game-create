@@ -3712,3 +3712,47 @@ SPRITES['tile-ruins-rough'] = reuse('tile-caverough', { F: '#cfbc94', P: '#ecdcb
 SPRITES['tile-hotfloor'] = reuse('tile-volcano-ground', { G: '#7a3a26', g: '#ff7a20', R: '#ffd040' });
 /** かざんの ごつごつ（やせいが でる） */
 SPRITES['tile-volcano-rough'] = reuse('tile-caverough', { F: '#5a4440', P: '#7a5a50', p: '#3a2a28' });
+/** いわを のせる スイッチ */
+SPRITES['tile-switch'] = {
+  palette: { F: '#9a8470', K: '#3a2c24', S: '#c8c8d8', s: '#8a8aa0', R: '#e84a4a' },
+  rows: [
+    'FFFFFFFFFFFFFFFF',
+    'FFFFFFFFFFFFFFFF',
+    'FFKKKKKKKKKKKKFF',
+    'FFKSSSSSSSSSSKFF',
+    'FFKSssssssssSKFF',
+    'FFKSsRRRRRRsSKFF',
+    'FFKSsRssssRsSKFF',
+    'FFKSsRsRRsRsSKFF',
+    'FFKSsRsRRsRsSKFF',
+    'FFKSsRssssRsSKFF',
+    'FFKSsRRRRRRsSKFF',
+    'FFKSssssssssSKFF',
+    'FFKSSSSSSSSSSKFF',
+    'FFKKKKKKKKKKKKFF',
+    'FFFFFFFFFFFFFFFF',
+    'FFFFFFFFFFFFFFFF',
+  ],
+};
+/** スイッチで ひらく とびら */
+SPRITES['tile-gate'] = {
+  palette: { W: '#5e4c40', K: '#2a2018', I: '#8a8aa0', i: '#5a5a70', Y: '#f0c020' },
+  rows: [
+    'KKKKKKKKKKKKKKKK',
+    'KIIiKIIiKIIiKIIK',
+    'KIIiKIIiKIIiKIIK',
+    'KIIiKIIiKIIiKIIK',
+    'KIIiKIIiKIIiKIIK',
+    'KKKKKKKKKKKKKKKK',
+    'KIIiKIIiKIIiKIIK',
+    'KIIiKIIiYYIiKIIK',
+    'KIIiKIIiYYIiKIIK',
+    'KIIiKIIiKIIiKIIK',
+    'KKKKKKKKKKKKKKKK',
+    'KIIiKIIiKIIiKIIK',
+    'KIIiKIIiKIIiKIIK',
+    'KIIiKIIiKIIiKIIK',
+    'KIIiKIIiKIIiKIIK',
+    'KKKKKKKKKKKKKKKK',
+  ],
+};
