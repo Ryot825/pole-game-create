@@ -1,3 +1,4 @@
+import { EVOLVED_FROM, FINAL_PLUS, SPECIES } from '../data/takemon';
 /**
  * 文字で描いたドット絵の定義。1 文字 = 1 ドット、'.' は透明。
  * 本番の絵ができるまでの仮素材として使う（M10 で画像に差し替える予定）。
@@ -3429,4 +3430,75 @@ export function validatePixelArt(art: PixelArt): string | null {
     }
   }
   return null;
+}
+
+// ---- だい 4 しょう：さらに しんか した すがた（もとの えを こく して ひかる ふちどりを つける） ----
+
+const hex = (c: string): [number, number, number] => {
+  const v = c.replace('#', '');
+  const full = v.length === 3 ? [...v].map((x) => x + x).join('') : v;
+  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16)) as [number, number, number];
+};
+const toHex = (rgb: number[]): string => '#' + rgb.map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
+
+/** いろを tint に ちかづけて すこし こく する（りんかくの くろは そのまま） */
+function deepen(color: string, tint: string, amount: number): string {
+  const c = hex(color);
+  if (c[0] + c[1] + c[2] < 120) return color;
+  const t = hex(tint);
+  return toHex(c.map((v, i) => (v * (1 - amount) + t[i] * amount) * 0.92));
+}
+
+/** タイプごとの ひかりの いろ */
+const AURA: Record<string, string> = {
+  normal: '#f0e0a0',
+  grass: '#9cff7a',
+  water: '#7ad8ff',
+  fire: '#ffa040',
+  electric: '#fff060',
+  rock: '#d8b080',
+  ice: '#c8f4ff',
+};
+
+/** えの まわりを 1 ドット ずつ ふちどる（ring 回） */
+function addAura(rows: string[], chars: string[]): string[] {
+  let grid = rows.map((r) => [...r]);
+  for (const ch of chars) {
+    const h = grid.length;
+    const w = grid[0].length;
+    const next = grid.map((r) => [...r]);
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        if (grid[y][x] !== '.') continue;
+        const near = [
+          [0, 1],
+          [0, -1],
+          [1, 0],
+          [-1, 0],
+        ].some(([dx, dy]) => {
+          const v = grid[y + dy]?.[x + dx];
+          return v !== undefined && v !== '.';
+        });
+        if (near) next[y][x] = ch;
+      }
+    grid = next;
+  }
+  return grid.map((r) => r.join(''));
+}
+
+export function deriveEvolvedArt(base: PixelArt, type: string, finalPlus: boolean): PixelArt {
+  const aura = AURA[type] ?? '#ffffff';
+  const palette: Record<string, string> = {};
+  for (const [k, v] of Object.entries(base.palette)) palette[k] = deepen(v, aura, finalPlus ? 0.3 : 0.2);
+  // ふちどりの もじ（もとの パレットで つかって いない もの）
+  const free = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].filter((c) => !(c in palette));
+  const [a1, a2] = free;
+  palette[a1] = aura;
+  if (finalPlus) palette[a2] = '#ffe066';
+  return { palette, rows: addAura(base.rows, finalPlus ? [a1, a2] : [a1]) };
+}
+
+for (const [id, from] of Object.entries(EVOLVED_FROM)) {
+  const base = SPRITES[`takemon-${from}`];
+  if (base) SPRITES[`takemon-${id}`] = deriveEvolvedArt(base, SPECIES[id].type, FINAL_PLUS.has(id));
 }

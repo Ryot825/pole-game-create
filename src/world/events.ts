@@ -315,7 +315,10 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       await say(['うえの でんどういりの へやへ\nいこう！'], speaker);
       return;
     }
-    await say(
+    const rematch = gameState.has('beatChampion');
+    if (rematch) {
+      await say([`また きたね ${PLAYER_NAME}！`, 'あれから ぼくも Maxドラゴンも\nもっと つよく なったんだ。', 'チャンピオンの ざを\nとりかえさせて もらうよ！'], speaker);
+    } else await say(
       [
         `……きたね ${PLAYER_NAME}。`,
         'ぼくが チャンピオンの Maxたけ。',
@@ -326,6 +329,7 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
       speaker,
     );
     if ((await ctx.battleTrainer('champion')) !== 'win') return;
+    if (rematch) gameState.set('beatChampionRematch');
     gameState.set('beatChampion');
     gameState.set('hallPending');
     ctx.save();
@@ -1015,6 +1019,7 @@ export const ENTER_SCRIPTS: Partial<Record<MapId, (ctx: EventContext) => Promise
   async leaguehall(ctx) {
     if (!gameState.has('hallPending')) return;
     gameState.unset('hallPending');
+    gameState.hallCount++;
     sfx('evolve');
     await say(['でんどういりの きかいが ひかりだした……！', `${PLAYER_NAME}と タケモンたちの なまえが\nきざまれて いく……`]);
     ctx.save();

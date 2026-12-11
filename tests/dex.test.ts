@@ -22,14 +22,14 @@ describe('タケモンずかん', () => {
     pages.length = 0;
   });
 
-  it('ばんごうは いっぱん 1〜33 → じゅんでんせつ 34〜40 → でんせつ 41〜42 → レア 43〜45', () => {
-    expect(SPECIES_LIST.map((s) => s.no)).toEqual(Array.from({ length: 45 }, (_, i) => i + 1));
+  it('ばんごうは いっぱん 1〜53 → じゅんでんせつ 54〜58 → でんせつ 59〜62 → レア 63〜65', () => {
+    expect(SPECIES_LIST.map((s) => s.no)).toEqual(Array.from({ length: 65 }, (_, i) => i + 1));
     const names = (c: Parameters<typeof dexEntries>[0]) => dexEntries(c).map((s) => s.id);
-    expect(names('common')).toHaveLength(33);
+    expect(names('common')).toHaveLength(53);
     expect(names('sub')).toEqual(['kingryou', 'kotarou', 'kaenryou', 'queenhito', 'baketake']);
     expect(names('legend')).toEqual(['rtdragon', 'takeking', 'takequeen', 'takejack']);
     expect(names('rare')).toEqual(['toshibu', 'emperordragon', 'maxdragon']);
-    expect(names('common').slice(0, 3)).toEqual(['rikumon', 'rikutokong', 'rikupanman']);
+    expect(names('common').slice(0, 4)).toEqual(['rikumon', 'rikutokong', 'rikupanman', 'rikudaiou']);
     // しんかは となりあう ばんごう
     for (const s of SPECIES_LIST) if (s.evolvesTo) expect(SPECIES[s.evolvesTo.species].no, s.id).toBe(s.no + 1);
   });
@@ -90,7 +90,7 @@ describe('タケモンずかん', () => {
       expect(habitat(s.id).length, s.id).toBeGreaterThan(0);
       expect(evolutionChain(s.id)).toContain(s.id);
     }
-    expect(evolutionChain('rikupanman').map((id) => SPECIES[id].name)).toEqual(['りくもん', 'りくとーこんぐ', 'りくぱんまん']);
+    expect(evolutionChain('rikupanman').map((id) => SPECIES[id].name)).toEqual(['りくもん', 'りくとーこんぐ', 'りくぱんまん', 'りくだいおう']);
   });
 
   it('はかせ：いっぱん ぜんぶで しょうじょう と ハイパーたけボール 10 こ（1 かいだけ）', async () => {

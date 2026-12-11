@@ -3,6 +3,7 @@
  * つうしんで おたがいの バッジ・てもち・ボックス・いまの ばしょを おくりあう。
  */
 import { SPECIES } from '../data/takemon';
+import { MAX_LEVEL } from '../state/takemon';
 import { GameState, GYM_BADGES } from '../state/gameState';
 import { Link, Mailbox, NetMessage, PROTOCOL } from './link';
 
@@ -24,6 +25,8 @@ export interface TrainerRecord {
   cleared: boolean;
   /** たけキングに あって だい 2 しょうを クリア したか */
   legend: boolean;
+  /** でんどういり した かいすう（0 なら まだ） */
+  hall: number;
 }
 
 const PARTY_MAX = 6;
@@ -42,6 +45,7 @@ export function buildRecord(gs: GameState, place: string): TrainerRecord {
     place,
     cleared: gs.has('beatGym4Leader'),
     legend: gs.has('metTakeKing'),
+    hall: gs.hallCount,
   };
 }
 
@@ -52,7 +56,7 @@ function cleanMons(v: unknown, max: number): RecordMon[] {
     if (!m || typeof m !== 'object') continue;
     const { species, level } = m as Record<string, unknown>;
     if (typeof species !== 'string' || !Object.prototype.hasOwnProperty.call(SPECIES, species)) continue;
-    if (typeof level !== 'number' || !Number.isInteger(level) || level < 1 || level > 100) continue;
+    if (typeof level !== 'number' || !Number.isInteger(level) || level < 1 || level > MAX_LEVEL) continue;
     out.push({ species, level });
   }
   return out;
@@ -77,6 +81,7 @@ export function sanitizeRecord(v: unknown): TrainerRecord | null {
     place: typeof r.place === 'string' ? r.place.slice(0, 20) : '？？？',
     cleared: r.cleared === true,
     legend: r.legend === true,
+    hall: typeof r.hall === 'number' && Number.isInteger(r.hall) && r.hall > 0 ? Math.min(9999, r.hall) : 0,
   };
 }
 

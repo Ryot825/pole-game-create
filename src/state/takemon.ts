@@ -18,7 +18,7 @@ export interface TakemonInstance {
   skippedMoves?: string[];
 }
 
-export const MAX_LEVEL = 100;
+export const MAX_LEVEL = 150;
 
 /** レベルから能力値を求める（HP は少し高めに伸びる） */
 export function calcStats(speciesId: string, level: number): BaseStats {

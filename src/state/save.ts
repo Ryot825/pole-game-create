@@ -37,6 +37,10 @@ export interface SaveData {
   /** ずかん */
   seen?: string[];
   caught?: string[];
+  /** でんどういり した かいすう */
+  hallCount?: number;
+  /** りえの ぶかに ぬすまれて いる タケモン */
+  stolen?: TakemonInstance;
 }
 
 /** 保存先（テストでは差し替える） */
@@ -72,6 +76,8 @@ export function toSaveData(state: GameState, position: SavePosition, now = Date.
     ...(state.visited.length ? { visited: [...state.visited] } : {}),
     seen: [...state.seen],
     caught: [...state.caught],
+    ...(state.hallCount > 0 ? { hallCount: state.hallCount } : {}),
+    ...(state.stolen ? { stolen: copy(state.stolen) } : {}),
   };
 }
 
@@ -130,6 +136,11 @@ export function fromSaveData(raw: unknown): { state: GameState; position: SavePo
   s.money = Number.isFinite(d.money) ? Math.max(0, Math.floor(d.money)) : 0;
   s.sprayLeft = Number.isFinite(d.sprayLeft) ? Math.max(0, Math.min(999, Math.floor(d.sprayLeft!))) : 0;
   if (validPos(d.respawn)) s.respawn = safePosition(d.respawn);
+  s.hallCount = Number.isInteger(d.hallCount) && d.hallCount! > 0 ? Math.min(9999, d.hallCount!) : s.has('beatChampion') ? 1 : 0;
+  if (d.stolen) {
+    renameMoves([d.stolen]);
+    if (validMon(d.stolen)) s.stolen = d.stolen;
+  }
   // ずかん（まえの セーブは てもち・ボックス と たおした シンボルから うめる）
   if (Array.isArray(d.caught)) for (const id of d.caught) if (typeof id === 'string' && id in SPECIES) s.markCaught(id);
   if (Array.isArray(d.seen)) for (const id of d.seen) if (typeof id === 'string' && id in SPECIES) s.markSeen(id);

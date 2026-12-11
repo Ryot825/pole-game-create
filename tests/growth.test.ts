@@ -68,8 +68,20 @@ describe('進化', () => {
     expect(t.species).toBe('homuran');
     expect(t.hp).toBe(calcStats('homuran', 16).hp - 5);
   });
+  it('だい 4 しょう：しんか しなかった こ と さいごの すがたの さきの しんか', () => {
+    expect(pendingEvolution(createTakemon('mogutake', 42))).toBe('doriltake');
+    expect(pendingEvolution(createTakemon('raimei', 80))).toBe('raimeiou');
+    expect(pendingEvolution(createTakemon('rikupanman', 104))).toBeNull();
+    expect(pendingEvolution(createTakemon('rikupanman', 105))).toBe('rikudaiou');
+    expect(pendingEvolution(createTakemon('tsuraratake', 110))).toBe('hyouzantake');
+    // もう レベルを こえて いる こは つぎの レベルアップで しんか できる
+    const m = createTakemon('kaenjishi', 99);
+    expect(pendingEvolution(m)).toBe('goenjishi');
+  });
+
   it('進化しないタケモンもいる', () => {
-    expect(pendingEvolution(createTakemon('mogutake', 50))).toBeNull();
+    expect(pendingEvolution(createTakemon('mogutake', 41))).toBeNull();
+    expect(pendingEvolution(createTakemon('kingryou', 100))).toBeNull();
     expect(pendingEvolution(createTakemon('rtdragon', 50))).toBeNull();
   });
 

@@ -176,7 +176,7 @@ export class PvpScene extends Phaser.Scene {
     for (;;) {
       panel.removeAll(true);
       panel.add(txt(32, 20, 'ともだちの きろく', 40, '#ffe066'));
-      if (rec.cleared) panel.add(txt(width - 32, 28, rec.legend ? '★★ でんせつ' : '★ クリア', 30, '#ffb0e0').setOrigin(1, 0));
+      if (rec.cleared) panel.add(txt(width - 32, 28, rec.hall > 0 ? `★★★ でんどういり ${rec.hall}かい` : rec.legend ? '★★ でんせつ' : '★ クリア', rec.hall > 0 ? 24 : 30, '#ffb0e0').setOrigin(1, 0));
       panel.add(txt(32, 76, `いる ところ：${rec.place}`, 24));
       panel.add(txt(32, 110, `あいぼう：${starterName}　バッジ ${rec.badges.length}こ　しゅるい ${rec.kinds}`, 24));
       const short = rec.badges.map((b) => b.replace(/バッジ$/, ''));

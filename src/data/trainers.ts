@@ -1103,4 +1103,14 @@ export function trainerTeam(tr: TrainerDef, starter?: string): TeamSlot[] {
   return (starter === 'rikumon' || starter === 'ritsumon' ? tr.teamVs?.[starter] : undefined) ?? tr.team;
 }
 
+/** でんどういり の あとに もう いちど たたかうと つよく なる トレーナー（さいせん） */
+export const REMATCH_IDS: ReadonlySet<string> = new Set(['elite1', 'elite2', 'elite3', 'elite4', 'champion']);
+export const REMATCH_BONUS = 5;
+
+/** たたかう ときの チーム（さいせんなら Lv+5） */
+export function battleTeam(tr: TrainerDef, starter: string | undefined, rematch: boolean): TeamSlot[] {
+  const bonus = rematch && REMATCH_IDS.has(tr.id) ? REMATCH_BONUS : 0;
+  return trainerTeam(tr, starter).map((t) => ({ species: t.species, level: t.level + bonus }));
+}
+
 export const TRAINERS: Record<string, TrainerDef> = Object.fromEntries(list.map((t) => [t.id, t]));

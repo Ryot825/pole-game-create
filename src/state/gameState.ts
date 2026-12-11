@@ -117,7 +117,36 @@ export type StoryFlag =
   | 'metQueen'
   | 'gotTeleport'
   | 'dexCommonReward' // いっぱんの タケモンを ぜんぶ つかまえて はかせから ごほうび
-  | 'takemonMaster'; // いっぱん・じゅんでんせつ・でんせつを ぜんぶ つかまえた // チャンピオンタウンの みぎの いえで ワープのはねを もらった（おみせでも かえる） // でんどういりの へやで エンディングを みせる // ゴーストたけ（たおすか つかまえた）  // しんの くろまく エンペラーりょうに かった（しんの エンディング） // でんせつの ちくりんの たけキング（たおすか つかまえた・クリア 2） // しずんだ ふねの、えらばなかった あいぼう（たおすか つかまえた） // かざんじまの かえんりょう（たおすか つかまえた。ふるい なまえの まま）
+  | 'takemonMaster' // いっぱん・じゅんでんせつ・でんせつを ぜんぶ つかまえた
+  // ---- だい 4 しょう（バンブーちほう） ----
+  | 'beatChampionRematch' // でんどういり の あと チャンピオンに もう いちど かった（Maxドラゴンが あらわれる）
+  | 'heardRie' // はかせの でんわ：じょおう りえの せんせんふこく（みなとが ひらく）
+  | 'beatBambooTrainer1'
+  | 'beatBambooTrainer2'
+  | 'beatBambooTrainer3'
+  | 'beatBambooTrainer4'
+  | 'beatBambooTrainer5'
+  | 'beatBambooTrainer6'
+  | 'beatBambooTrainer7'
+  | 'beatBambooTrainer8'
+  | 'beatBambooTrainer9'
+  | 'beatBambooTrainer10'
+  | 'beatBambooTrainer11'
+  | 'beatBambooTrainer12'
+  | 'beatAide1' // りえの ぶか 1（さばくの いせき）
+  | 'stoleMon' // ぶか 2 に てもちを ぬすまれた（かざんの ふもと まち）
+  | 'beatAide2' // りえの ぶか 2（かざんどうくつ）。ぬすまれた こが もどる
+  | 'beatAide3' // りえの ぶか 3（こおりの みずうみ どうくつ）
+  | 'castleSwitch1' // りえの しろ 1F の スイッチ
+  | 'castleSwitch2' // りえの しろ 2F の スイッチ
+  | 'beatRie' // じょおう りえに かった（だい 4 しょうの エンディング）
+  | 'rieEndingPending'
+  | 'metSunaryou' // じゅんでんせつ すなりょう（たおすか つかまえた）
+  | 'metEsperAda' // でんせつ エスパーあだ
+  | 'metToshibu' // レア としぶー
+  | 'metEmperorDragon' // レア エンペラードラゴン
+  | 'metMaxDragon' // レア Maxドラゴン
+  | 'trueMaster'; // レアも ふくめて ぜんぶ つかまえた（しんの タケモンマスター）
 
 export const PARTY_MAX = 6;
 
@@ -212,6 +241,38 @@ export class GameState {
     }
     this.box.push(t);
     return 'box';
+  }
+
+  /** でんどういり した かいすう */
+  hallCount = 0;
+
+  /** りえの ぶかに ぬすまれた タケモン（とりかえすまで ここ） */
+  stolen?: TakemonInstance;
+
+  /** てもちで いちばん レベルが たかい こを ぬすむ（てもちが 1 たい だけなら ぬすまない） */
+  stealStrongest(): TakemonInstance | null {
+    if (this.party.length < 2 || this.stolen) return null;
+    let best = 0;
+    this.party.forEach((m, i) => {
+      if (m.level > this.party[best].level) best = i;
+    });
+    const [mon] = this.party.splice(best, 1);
+    this.stolen = mon;
+    return mon;
+  }
+
+  /** ぬすまれた こを かえす（てもちが いっぱいなら ボックスへ） */
+  returnStolen(): { mon: TakemonInstance; to: 'party' | 'box' } | null {
+    const mon = this.stolen;
+    if (!mon) return null;
+    this.stolen = undefined;
+    fullHeal(mon);
+    if (this.party.length < PARTY_MAX) {
+      this.party.push(mon);
+      return { mon, to: 'party' };
+    }
+    this.box.push(mon);
+    return { mon, to: 'box' };
   }
 
   /** スプレーの のこり 歩数（0 なら きいて いない） */

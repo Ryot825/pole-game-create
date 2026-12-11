@@ -15,7 +15,7 @@ import type { BattleSceneData } from './BattleScene';
 import { rollEncounter } from '../world/encounters';
 import { createTakemon } from '../state/takemon';
 import type { BattleResult } from '../battle/engine';
-import { TRAINERS, TrainerDef, trainerTeam } from '../data/trainers';
+import { TRAINERS, TrainerDef, battleTeam } from '../data/trainers';
 import { playMusic, sfx } from '../audio/sound';
 import type { SongId } from '../audio/songs';
 import { saveGame } from '../state/save';
@@ -567,7 +567,7 @@ export class WorldScene extends Phaser.Scene {
 
   private battleTrainer(id: string): Promise<BattleResult> {
     const tr = TRAINERS[id];
-    return this.battle(trainerTeam(tr, gameState.starterLine).map((t) => createTakemon(t.species, t.level)), 'trainer', tr, tr.music);
+    return this.battle(battleTeam(tr, gameState.starterLine, gameState.has('beatChampion')).map((t) => createTakemon(t.species, t.level)), 'trainer', tr, tr.music);
   }
 
   /** 目の前の人や看板を調べる */
