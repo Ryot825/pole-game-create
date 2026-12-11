@@ -28,9 +28,12 @@ export function masterComplete(state: GameState): boolean {
   return SPECIES_LIST.filter((s) => s.category !== 'rare').every((s) => state.caught.has(s.id));
 }
 
-/** レアも ふくめて ぜんぶ つかまえた（しんの タケモンマスター） */
+/** やせいで あえない レア（エンペラードラゴン・Maxドラゴン）。しんの タケモンマスターには いらない */
+export const UNOBTAINABLE = ['emperordragon', 'maxdragon'];
+
+/** てに はいる タケモンを ぜんぶ つかまえた（レアの としぶー も ふくむ。しんの タケモンマスター） */
 export function trueMasterComplete(state: GameState): boolean {
-  return SPECIES_LIST.every((s) => state.caught.has(s.id));
+  return SPECIES_LIST.filter((s) => !UNOBTAINABLE.includes(s.id)).every((s) => state.caught.has(s.id));
 }
 
 /** しんかの ながれ（まえ → あと） */

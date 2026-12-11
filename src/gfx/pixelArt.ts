@@ -3756,3 +3756,9 @@ SPRITES['tile-gate'] = {
     'KKKKKKKKKKKKKKKK',
   ],
 };
+
+/** ブリザードラゴン（こおりの みずうみの でんせつ）：エンペラードラゴンの かたちを こおりの いろで */
+SPRITES['takemon-blizzardragon'] = {
+  palette: { K: '#0a1a2e', A: '#4a9ae8', W: '#f0fbff', C: '#a8e8ff', Y: '#e8f8ff', R: '#ffffff' },
+  rows: SPRITES['takemon-emperordragon'].rows,
+};

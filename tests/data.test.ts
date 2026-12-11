@@ -7,9 +7,9 @@ import { GameState, PARTY_MAX } from '../src/state/gameState';
 import { addExp, replaceMove } from '../src/state/growth';
 
 describe('タケモンのデータ', () => {
-  it('全部で 73 体、図鑑番号は 1〜73', () => {
-    expect(SPECIES_LIST).toHaveLength(73);
-    expect(SPECIES_LIST.map((s) => s.no)).toEqual(Array.from({ length: 73 }, (_, i) => i + 1));
+  it('全部で 74 体、図鑑番号は 1〜74', () => {
+    expect(SPECIES_LIST).toHaveLength(74);
+    expect(SPECIES_LIST.map((s) => s.no)).toEqual(Array.from({ length: 74 }, (_, i) => i + 1));
   });
   it('りくもん と りつもん がいて、最初の相棒になる', () => {
     expect(SPECIES.rikumon.name).toBe('りくもん');

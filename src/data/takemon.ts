@@ -262,7 +262,7 @@ const list: SpeciesDef[] = [
     description: 'かわたけが せいちょうした すがた。\nあたまから たきのように\nみずを ふきあげる。',
   },
   {
-    id: 'toshibu', no: 71, category: 'rare', name: 'としぶー', type: 'normal',
+    id: 'toshibu', no: 72, category: 'rare', name: 'としぶー', type: 'normal',
     base: { hp: 80, atk: 78, def: 78, spd: 82 }, catchRate: 3, baseExp: 300,
     learnset: [
       { level: 1, move: 'tackle' }, { level: 1, move: 'quick-attack' }, { level: 15, move: 'takenoko-attack' },
@@ -406,7 +406,7 @@ const list: SpeciesDef[] = [
     description: 'タケマウンテンを まもる たけの きし。\nキングと クイーンに つかえ\nいわの つるぎで ちくりんを まもる。',
   },
   {
-    id: 'emperordragon', no: 72, category: 'rare', name: 'エンペラードラゴン', type: 'normal',
+    id: 'emperordragon', no: 73, category: 'rare', name: 'エンペラードラゴン', type: 'normal',
     base: { hp: 105, atk: 110, def: 95, spd: 100 }, catchRate: 3, baseExp: 320,
     // ほのお・でんき・くさ・みずの つよい わざを つかう（エンペラーりょうの エース）
     learnset: [
@@ -467,7 +467,7 @@ const list: SpeciesDef[] = [
     description: 'ひとに ばけるのが だいすきな ゴースト タケモン。\nリーグタワーの てんいんさんに ばけて\nなにも かわない おきゃくを からかう。',
   },
   {
-    id: 'maxdragon', no: 73, category: 'rare', name: 'Maxドラゴン', type: 'grass',
+    id: 'maxdragon', no: 74, category: 'rare', name: 'Maxドラゴン', type: 'grass',
     base: { hp: 102, atk: 106, def: 96, spd: 98 }, catchRate: 3, baseExp: 315,
     // チャンピオン Maxたけの エース。たけの ちからを きわめた りゅう
     learnset: [
@@ -556,6 +556,15 @@ const list: SpeciesDef[] = [
       { level: 1, move: 'psycho-blizzard' },
     ],
     description: 'じょおう りえの あいぼう。 さいきょうの タケモン。\nこころの ちからで みず・ほのお・でんき・\nこおりを じゆうに あやつる。',
+  },
+  {
+    id: 'blizzardragon', no: 71, category: 'legend', name: 'ブリザードラゴン', type: 'ice',
+    base: { hp: 104, atk: 104, def: 98, spd: 100 }, catchRate: 3, baseExp: 320,
+    learnset: [
+      { level: 1, move: 'ice-pebble' }, { level: 20, move: 'icicle-spear' }, { level: 35, move: 'snow-avalanche' },
+      { level: 50, move: 'frost-punch' }, { level: 76, move: 'blizzard-crash' }, { level: 90, move: 'diamond-dust' },
+    ],
+    description: 'こおりの みずうみの おくに ねむる でんせつの りゅう。\nいきを はくと みずうみ ぜんたいが\nいっしゅんで こおりつく という。',
   },
 ];
 

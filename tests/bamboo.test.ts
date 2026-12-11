@@ -305,9 +305,10 @@ describe('みずうみ と こおりの どうくつ（v4.3）', () => {
     expect(reach('icelake', { x: 13, y: 2 }, ['beatAide3']).has('13,14')).toBe(true);
   });
 
-  it('こおりの どうくつ：エンペラードラゴンは かくしみちの さきの いわを スイッチに のせないと あえない', () => {
-    const emp = MAPS.icelake.npcs.find((n) => n.id === 'icelake-emperordragon')!;
-    expect(emp.symbol).toMatchObject({ species: 'emperordragon', level: 110, flag: 'metEmperorDragon' });
+  it('こおりの どうくつ：ブリザードラゴン（でんせつ）は かくしみちの さきの いわを スイッチに のせないと あえない。エンペラードラゴンは いない', () => {
+    const emp = MAPS.icelake.npcs.find((n) => n.id === 'icelake-blizzardragon')!;
+    expect(emp.symbol).toMatchObject({ species: 'blizzardragon', level: 110, flag: 'metBlizzardragon' });
+    expect(SPECIES.blizzardragon.category).toBe('legend');
     expect(besideOf(reach('icelake', { x: 13, y: 13 }), emp)).toBe(false);
     expect(besideOf(reach('icelake', { x: 13, y: 13 }, ['iceSwitch']), emp)).toBe(true);
     // スイッチ（いわ）の へやは かくしみち（Y）を とおらないと いけない
@@ -410,22 +411,19 @@ describe('りえの しろ（v4.4）', () => {
     expect(besideOf(reach('riecastle3', { x: 9, y: 8 }, ['beatRie']), esp)).toBe(true);
   });
 
-  it('Maxドラゴンは チャンピオンの さいせんに かつと バンブーみやこに あらわれる', () => {
-    const md = MAPS.bamboomiyako.npcs.find((n) => n.id === 'bamboomiyako-maxdragon')!;
-    expect(md.symbol).toMatchObject({ species: 'maxdragon', level: 110 });
-    expect(npcPresent(md, () => false)).toBe(false);
-    expect(npcPresent(md, (f) => f === 'beatChampionRematch')).toBe(true);
-    expect(besideOf(reach('bamboomiyako', { x: 14, y: 11 }, ['beatChampionRematch']), md)).toBe(true);
+  it('エンペラードラゴン と Maxドラゴンは どこにも でない（シンボル・やせい）', () => {
+    for (const m of Object.values(MAPS)) for (const n of m.npcs) expect(['emperordragon', 'maxdragon']).not.toContain(n.symbol?.species);
+    for (const list of Object.values(ENCOUNTERS)) for (const e of list!) expect(['emperordragon', 'maxdragon']).not.toContain(e.species);
   });
 
-  it('レア 3 たいも ぜんぶ つかまえると はかせから しんの タケモンマスター', async () => {
+  it('てに はいる タケモン（としぶー・ブリザードラゴン も）を ぜんぶ つかまえると はかせから しんの タケモンマスター', async () => {
     gameState.receiveStarter('rikumon');
     for (const s of Object.keys(SPECIES)) if (SPECIES[s].category !== 'rare') gameState.markCaught(s);
     await NPC_SCRIPTS.prof(ctxOf(), 'はかせ');
     await NPC_SCRIPTS.prof(ctxOf(), 'はかせ');
     expect(gameState.has('takemonMaster')).toBe(true);
     expect(gameState.has('trueMaster')).toBe(false);
-    for (const s of ['toshibu', 'emperordragon', 'maxdragon']) gameState.markCaught(s);
+    gameState.markCaught('toshibu');
     pages.length = 0;
     await NPC_SCRIPTS.prof(ctxOf(), 'はかせ');
     expect(gameState.has('trueMaster')).toBe(true);

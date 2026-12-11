@@ -194,7 +194,7 @@ export async function profDex(speaker: string): Promise<void> {
     return;
   }
   if (gameState.has('takemonMaster') && trueMasterComplete(gameState) && !gameState.has('trueMaster')) {
-    await say(['な、なんと……！\nとしぶー・エンペラードラゴン・\nMaxドラゴンまで……！', 'この せかいの タケモンを\nほんとうに ぜんぶ つかまえたのか！', `${PLAYER_NAME}こそ\nしんの タケモンマスターじゃ！`], speaker);
+    await say(['な、なんと……！\nまぼろしの としぶーまで……！', 'この せかいの タケモンを\nほんとうに ぜんぶ つかまえたのか！', `${PLAYER_NAME}こそ\nしんの タケモンマスターじゃ！`], speaker);
     sfx('evolve');
     gameState.set('trueMaster');
     await say([`${PLAYER_NAME}は\n「しんの タケモンマスター」の\nしょうじょうを もらった！`, '（タイトル がめんの ★が\n2 つに なった！）']);

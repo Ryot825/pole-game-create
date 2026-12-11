@@ -22,12 +22,12 @@ describe('タケモンずかん', () => {
     pages.length = 0;
   });
 
-  it('ばんごうは いっぱん 1〜59 → じゅんでんせつ 60〜65 → でんせつ 66〜70 → レア 71〜73', () => {
-    expect(SPECIES_LIST.map((s) => s.no)).toEqual(Array.from({ length: 73 }, (_, i) => i + 1));
+  it('ばんごうは いっぱん 1〜59 → じゅんでんせつ 60〜65 → でんせつ 66〜71 → レア 72〜74', () => {
+    expect(SPECIES_LIST.map((s) => s.no)).toEqual(Array.from({ length: 74 }, (_, i) => i + 1));
     const names = (c: Parameters<typeof dexEntries>[0]) => dexEntries(c).map((s) => s.id);
     expect(names('common')).toHaveLength(59);
     expect(names('sub')).toEqual(['kingryou', 'kotarou', 'kaenryou', 'queenhito', 'baketake', 'sunaryou']);
-    expect(names('legend')).toEqual(['rtdragon', 'takeking', 'takequeen', 'takejack', 'esperada']);
+    expect(names('legend')).toEqual(['rtdragon', 'takeking', 'takequeen', 'takejack', 'esperada', 'blizzardragon']);
     expect(names('rare')).toEqual(['toshibu', 'emperordragon', 'maxdragon']);
     expect(names('common').slice(0, 4)).toEqual(['rikumon', 'rikutokong', 'rikupanman', 'rikudaiou']);
     // しんかは となりあう ばんごう

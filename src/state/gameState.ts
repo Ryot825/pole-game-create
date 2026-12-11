@@ -137,6 +137,7 @@ export type StoryFlag =
   | 'stoleMon' // ぶか 2 に てもちを ぬすまれた（かざんの ふもと まち）
   | 'beatAide2' // りえの ぶか 2（かざんどうくつ）。ぬすまれた こが もどる
   | 'beatAide3' // りえの ぶか 3（こおりの みずうみ どうくつ）
+  | 'metBlizzardragon' // こおりの みずうみ どうくつの ブリザードラゴン
   | 'iceSwitch' // こおりの みずうみ どうくつの スイッチに いわを のせた（とびらが ひらく）
   | 'castleSwitch1' // りえの しろ 1F の スイッチ
   | 'castleSwitch2' // りえの しろ 2F の スイッチ
