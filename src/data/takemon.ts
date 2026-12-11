@@ -558,13 +558,13 @@ const list: SpeciesDef[] = [
     description: 'じょおう りえの あいぼう。 さいきょうの タケモン。\nこころの ちからで みず・ほのお・でんき・\nこおりを じゆうに あやつる。',
   },
   {
-    id: 'blizzardragon', no: 71, category: 'legend', name: 'ブリザードラゴン', type: 'ice',
+    id: 'blizzaleo', no: 71, category: 'legend', name: 'ブリザレオ', type: 'ice',
     base: { hp: 104, atk: 104, def: 98, spd: 100 }, catchRate: 3, baseExp: 320,
     learnset: [
       { level: 1, move: 'ice-pebble' }, { level: 20, move: 'icicle-spear' }, { level: 35, move: 'snow-avalanche' },
       { level: 50, move: 'frost-punch' }, { level: 76, move: 'blizzard-crash' }, { level: 90, move: 'diamond-dust' },
     ],
-    description: 'こおりの みずうみの おくに ねむる でんせつの りゅう。\nいきを はくと みずうみ ぜんたいが\nいっしゅんで こおりつく という。',
+    description: 'こおりの みずうみの おくに ねむる でんせつの ライオン。\nほえると みずうみ ぜんたいが\nいっしゅんで こおりつく という。',
   },
 ];
 

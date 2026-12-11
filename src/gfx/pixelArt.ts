@@ -3757,8 +3757,41 @@ SPRITES['tile-gate'] = {
   ],
 };
 
-/** ブリザードラゴン（こおりの みずうみの でんせつ）：エンペラードラゴンの かたちを こおりの いろで */
-SPRITES['takemon-blizzardragon'] = {
-  palette: { K: '#0a1a2e', A: '#4a9ae8', W: '#f0fbff', C: '#a8e8ff', Y: '#e8f8ff', R: '#ffffff' },
-  rows: SPRITES['takemon-emperordragon'].rows,
+/** ブリザレオ（こおりの みずうみの でんせつ）：こおりの たてがみと かんむりの ライオン */
+SPRITES['takemon-blizzaleo'] = {
+  palette: { K: '#0a1a2e', B: '#d8f2ff', L: '#ffffff', D: '#9ccbea', M: '#3a8ae0', C: '#e8fbff', R: '#5ad8ff', E: '#5ad8ff' },
+  rows: [
+    '................................',
+    '................................',
+    '.........K......................',
+    '........KMK.....................',
+    '.......KMCMK....................',
+    '...K..KKKCKKK..K................',
+    '..KMKKCMMRMMCKKMK............K..',
+    '...KCMCCCCCCCMCK............KCK.',
+    '...KMMDMMMMMDMMK...........KCMCK',
+    '..KMMMMBBBBBMMMMK..........KMMMK',
+    '..KMMMBBBBBBBMMMK.........KMMMMM',
+    '.KMMMBBEBBBEBBMMMK.........KMMMK',
+    'KMCMMBBKBBBKBBMMCMK.........KMK.',
+    '.KMMMBBBBBBBBBMMMKKKKKK.....KDK.',
+    '.KMMMBBBBBBBBBMMMBBBBBBKK...KDK.',
+    '.KMMMBBBLKLBBBMMMBBBBBBBBKKKDK..',
+    '..KMMDBLLLLLBDMMBBBBBBBBBBBKDK..',
+    '..KMMMMBKLKBMMMMBBBBBBBBBBBDK...',
+    '.KMCMMMMMMMMMMMCBBBBBBBBBBBBK...',
+    '..KKKMMMMMMMMMBBMLLLLLLLBBBBK...',
+    '.....KMMMDMMMBBLLLLLLLLLLLBBK...',
+    '....KMCKKMKKCMLLLLLLLLLLLLLKK...',
+    '.....KK..K.KBBBLBBBLLLBBBLBBBK..',
+    '...........KBBBBDDDLLLBBBKDDDK..',
+    '...........KBBBKDDDBBBBBBKDDDK..',
+    '...........KBBBKDDDKKKBBBKDDDK..',
+    '...........KBBBKDDDK.KBBBKDDDK..',
+    '...........KBBBKDDDK.KBBBKDDDK..',
+    '...........KLLLKDDDK.KLLLKDDDK..',
+    '............KKK.KKK...KKK.KKK...',
+    '................................',
+    '................................',
+  ],
 };

@@ -63,6 +63,21 @@ describe('セーブ・ロード', () => {
     expect(r!.state.has('metTakeQueen')).toBe(true);
   });
 
+  it('ブリザードラゴンの セーブは ブリザレオに なる（v4.4.3 → v4.4.5）', () => {
+    gameState.receiveStarter('rikumon');
+    gameState.addTakemon(createTakemon('blizzaleo', 110));
+    const d = JSON.parse(JSON.stringify(toSaveData(gameState, POS, 0)));
+    d.party[1].species = 'blizzardragon';
+    d.flags.push('metBlizzardragon');
+    d.caught = ['rikumon', 'blizzardragon'];
+    d.seen = ['rikumon', 'blizzardragon'];
+    const r = fromSaveData(d);
+    expect(r!.state.party[1].species).toBe('blizzaleo');
+    expect(r!.state.has('metBlizzaleo')).toBe(true);
+    expect(r!.state.caught.has('blizzaleo')).toBe(true);
+    expect(r!.state.seen.has('blizzaleo')).toBe(true);
+  });
+
   it('保存した あとの 変更は 保存データに 影響しない', () => {
     gameState.receiveStarter('rikumon');
     const st = memory();

@@ -91,7 +91,7 @@ function validPos(p: unknown): p is SavePosition {
 /** なまえが かわった わざ（ふるい セーブを よめる ように） */
 const RENAMED_MOVES: Record<string, string> = { 'whirlpool-strike': 'kaen-burst', 'whirl-leaf': 'kaen-burst' };
 /** なまえが かわった タケモン（うずしおりゅう → かえんりょう） */
-const RENAMED_SPECIES: Record<string, string> = { uzuryu: 'kaenryou', hyouryuu: 'takequeen' };
+const RENAMED_SPECIES: Record<string, string> = { uzuryu: 'kaenryou', hyouryuu: 'takequeen', blizzardragon: 'blizzaleo' };
 
 function renameMoves(list: unknown): void {
   if (!Array.isArray(list)) return;
@@ -128,7 +128,7 @@ export function fromSaveData(raw: unknown): { state: GameState; position: SavePo
   renameMoves(d.box);
   if (!Array.isArray(d.party) || !d.party.every(validMon)) return null;
   const s = new GameState();
-  s.flags = new Set(Array.isArray(d.flags) ? d.flags.map((f) => ((f as string) === 'metHyouryuu' ? 'metTakeQueen' : f)) : []);
+  s.flags = new Set(Array.isArray(d.flags) ? d.flags.map((f) => ((f as string) === 'metHyouryuu' ? 'metTakeQueen' : (f as string) === 'metBlizzardragon' ? 'metBlizzaleo' : f)) : []);
   s.party = d.party;
   s.box = Array.isArray(d.box) ? d.box.filter(validMon) : [];
   s.bag = {};
@@ -142,8 +142,8 @@ export function fromSaveData(raw: unknown): { state: GameState; position: SavePo
     if (validMon(d.stolen)) s.stolen = d.stolen;
   }
   // ずかん（まえの セーブは てもち・ボックス と たおした シンボルから うめる）
-  if (Array.isArray(d.caught)) for (const id of d.caught) if (typeof id === 'string' && id in SPECIES) s.markCaught(id);
-  if (Array.isArray(d.seen)) for (const id of d.seen) if (typeof id === 'string' && id in SPECIES) s.markSeen(id);
+  if (Array.isArray(d.caught)) for (const raw of d.caught) { const id = typeof raw === 'string' ? (RENAMED_SPECIES[raw] ?? raw) : raw; if (typeof id === 'string' && id in SPECIES) s.markCaught(id); }
+  if (Array.isArray(d.seen)) for (const raw of d.seen) { const id = typeof raw === 'string' ? (RENAMED_SPECIES[raw] ?? raw) : raw; if (typeof id === 'string' && id in SPECIES) s.markSeen(id); }
   if (!Array.isArray(d.caught)) {
     for (const t of [...s.party, ...s.box]) s.markCaught(t.species);
   }

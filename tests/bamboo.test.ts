@@ -305,10 +305,10 @@ describe('みずうみ と こおりの どうくつ（v4.3）', () => {
     expect(reach('icelake', { x: 13, y: 2 }, ['beatAide3']).has('13,14')).toBe(true);
   });
 
-  it('こおりの どうくつ：ブリザードラゴン（でんせつ）は かくしみちの さきの いわを スイッチに のせないと あえない。エンペラードラゴンは いない', () => {
-    const emp = MAPS.icelake.npcs.find((n) => n.id === 'icelake-blizzardragon')!;
-    expect(emp.symbol).toMatchObject({ species: 'blizzardragon', level: 110, flag: 'metBlizzardragon' });
-    expect(SPECIES.blizzardragon.category).toBe('legend');
+  it('こおりの どうくつ：ブリザレオ（でんせつ）は かくしみちの さきの いわを スイッチに のせないと あえない。エンペラードラゴンは いない', () => {
+    const emp = MAPS.icelake.npcs.find((n) => n.id === 'icelake-blizzaleo')!;
+    expect(emp.symbol).toMatchObject({ species: 'blizzaleo', level: 110, flag: 'metBlizzaleo' });
+    expect(SPECIES.blizzaleo.category).toBe('legend');
     expect(besideOf(reach('icelake', { x: 13, y: 13 }), emp)).toBe(false);
     expect(besideOf(reach('icelake', { x: 13, y: 13 }, ['iceSwitch']), emp)).toBe(true);
     // スイッチ（いわ）の へやは かくしみち（Y）を とおらないと いけない
@@ -416,7 +416,7 @@ describe('りえの しろ（v4.4）', () => {
     for (const list of Object.values(ENCOUNTERS)) for (const e of list!) expect(['emperordragon', 'maxdragon']).not.toContain(e.species);
   });
 
-  it('てに はいる タケモン（としぶー・ブリザードラゴン も）を ぜんぶ つかまえると はかせから しんの タケモンマスター', async () => {
+  it('てに はいる タケモン（としぶー・ブリザレオ も）を ぜんぶ つかまえると はかせから しんの タケモンマスター', async () => {
     gameState.receiveStarter('rikumon');
     for (const s of Object.keys(SPECIES)) if (SPECIES[s].category !== 'rare') gameState.markCaught(s);
     await NPC_SCRIPTS.prof(ctxOf(), 'はかせ');

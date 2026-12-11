@@ -27,7 +27,7 @@ describe('タケモンずかん', () => {
     const names = (c: Parameters<typeof dexEntries>[0]) => dexEntries(c).map((s) => s.id);
     expect(names('common')).toHaveLength(59);
     expect(names('sub')).toEqual(['kingryou', 'kotarou', 'kaenryou', 'queenhito', 'baketake', 'sunaryou']);
-    expect(names('legend')).toEqual(['rtdragon', 'takeking', 'takequeen', 'takejack', 'esperada', 'blizzardragon']);
+    expect(names('legend')).toEqual(['rtdragon', 'takeking', 'takequeen', 'takejack', 'esperada', 'blizzaleo']);
     expect(names('rare')).toEqual(['toshibu', 'emperordragon', 'maxdragon']);
     expect(names('common').slice(0, 4)).toEqual(['rikumon', 'rikutokong', 'rikupanman', 'rikudaiou']);
     // しんかは となりあう ばんごう
