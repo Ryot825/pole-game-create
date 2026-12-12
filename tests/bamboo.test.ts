@@ -393,6 +393,12 @@ describe('みずうみ と こおりの どうくつ（v4.3）', () => {
     expect(SPECIES.blizzaleo.category).toBe('legend');
     expect(besideOf(reach('icelake', { x: 13, y: 13 }), emp)).toBe(false);
     expect(besideOf(reach('icelake', { x: 13, y: 13 }, ['iceSwitch']), emp)).toBe(true);
+    // ブリザレオの へやは かべに みえる（ゆかが みえない）。スイッチを おすまで ブリザレオも いない
+    for (let y = 8; y <= 12; y++) expect(MAPS.icelake.rows[y].slice(21, 27), `y=${y}`).toMatch(/^[UY]+$/);
+    expect(MAPS.icelake.rows[12][21]).toBe('U');
+    expect(MAPS.icelake.tileSwaps).toContainEqual({ x: 21, y: 12, flag: 'iceSwitch', tile: 'Y' });
+    expect(npcPresent(emp, () => false)).toBe(false);
+    expect(npcPresent(emp, (f) => f === 'iceSwitch')).toBe(true);
     // ちかへの かいだんは かくしみち（Y）を とおらないと いけない。こおりで すべって いく
     const down = MAPS.icelake.warps.find((w) => w.to === 'icelakeb1')!;
     expect(reach('icelake', { x: 13, y: 13 }).has(k(down))).toBe(true);

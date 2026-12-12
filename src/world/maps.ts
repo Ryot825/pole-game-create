@@ -3671,11 +3671,11 @@ const icelake: GameMap = {
     'UUYUUU//////!////////UUUUUUU',
     'UUUUUU//!//!////!////UUUUUUU',
     'UUUUUU/////!////!//!/UUUUUUU',
-    'UUUUUU//!/!//////////UuuuuuU',
-    'UUUUUU////!/!////////UuuuuuU',
-    'UUUUUU////!///!//!/!/UuuuuuU',
-    'UUUUUU///!///!/////!/UuuuuuU',
-    'UUUUUUUUu;;uuuuu;;uuu)uuuuuU',
+    'UUUUUU//!/!//////////UYYYYYU',
+    'UUUUUU////!/!////////UYYYYYU',
+    'UUUUUU////!///!//!/!/UYYYYYU',
+    'UUUUUU///!///!/////!/UYYYYYU',
+    'UUUUUUUUu;;uuuuu;;uuuUYYYYYU',
     'UUUUUUUUUUUUUuUUUUUUUUUUUUUU',
     'UUUUUUUUUUUUUHUUUUUUUUUUUUUU',
   ],
@@ -3685,7 +3685,8 @@ const icelake: GameMap = {
     // かべに みえる みちの おくに かくれた かいだん
     { x: 2, y: 5, to: 'icelakeb1', tx: 2, ty: 2, facing: 'down' },
   ],
-  tileSwaps: [{ x: 21, y: 12, flag: 'iceSwitch', tile: 'u' }],
+  // ちかの スイッチを ぜんぶ おすと かべに みえる みちが とおれる ように なる
+  tileSwaps: [{ x: 21, y: 12, flag: 'iceSwitch', tile: 'Y' }],
   npcs: [
     {
       id: 'icelake-aide3',
@@ -3706,6 +3707,7 @@ const icelake: GameMap = {
       name: 'ブリザレオ',
       lines: ['グルルル……ガオォォン！'],
       symbol: { species: 'blizzaleo', level: 110, flag: 'metBlizzaleo' },
+      showIf: 'iceSwitch',
     },
   ],
   signs: [],
