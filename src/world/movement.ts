@@ -101,6 +101,11 @@ export function pushBoulder(
   return { x: nx, y: ny };
 }
 
+/** マップの スイッチ（(）が ぜんぶ いわで おされて いるか */
+export function allSwitchesPressed(map: GameMap, boulders: readonly { x: number; y: number }[]): boolean {
+  return map.rows.every((row, y) => [...row].every((c, x) => c !== '(' || boulders.some((b) => b.x === x && b.y === y)));
+}
+
 /** こおりの ゆかか */
 export function isIce(map: GameMap, x: number, y: number, has: Has): boolean {
   return effectiveTile(map, x, y, has)?.ice === true;

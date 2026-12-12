@@ -4,7 +4,7 @@ import { DIR_VECTORS, Direction } from '../input/direction';
 import { PAD_AREA_HEIGHT, TILE_SIZE, WORLD_ZOOM } from '../config/layout';
 import { TELEPORT_SPOTS } from '../world/teleport';
 import { GameMap, MAPS, MapId, NpcDef, npcPresent, START_POSITION, symbolSpecies, tileAt } from '../world/maps';
-import { currentAt, effectiveChar, effectiveTile, isIce, passable, pushBoulder, tileTexture } from '../world/movement';
+import { allSwitchesPressed, currentAt, effectiveChar, effectiveTile, isIce, passable, pushBoulder, tileTexture } from '../world/movement';
 import { isEncounterTile, TILES } from '../world/tiles';
 import { ask, dialog, say } from '../ui/dialog';
 import { SPECIES } from '../data/takemon';
@@ -286,9 +286,10 @@ export class WorldScene extends Phaser.Scene {
         sfx('bump');
         const [rx, ry] = center(to.x, to.y);
         this.tweens.add({ targets: rock.sprite, x: rx, y: ry, duration: STEP_MS, onUpdate: () => this.sortDepth() });
-        // いわが スイッチに のると どこかの とびらが ひらく
+        // いわが スイッチ ぜんぶに のると どこかの とびらが ひらく（1 つ だけ のった ときは おとだけ）
         const flag = this.map.switchFlag;
-        if (flag && !gameState.has(flag) && tileAt(this.map, to.x, to.y) === '(') {
+        if (flag && !gameState.has(flag) && tileAt(this.map, to.x, to.y) === '(' && !allSwitchesPressed(this.map, this.boulders)) sfx('select');
+        if (flag && !gameState.has(flag) && tileAt(this.map, to.x, to.y) === '(' && allSwitchesPressed(this.map, this.boulders)) {
           gameState.set(flag);
           this.refreshTiles();
           this.runEvent(async () => {

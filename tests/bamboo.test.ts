@@ -90,7 +90,7 @@ function solveIcePuzzle(id: MapId, start: P): { solved: boolean; pushes: number;
   let goal: string | null = null;
   while (q.length) {
     const [p, b, s] = q.shift()!;
-    if (!goal && b.some((o) => sw.some((w) => w.x === o.x && w.y === o.y))) goal = s;
+    if (!goal && sw.every((w) => b.some((o) => w.x === o.x && w.y === o.y))) goal = s;
     for (const d of DIRS) {
       const v = DIR_VECTORS[d];
       const n = { x: p.x + v.x, y: p.y + v.y };
@@ -402,18 +402,19 @@ describe('みずうみ と こおりの どうくつ（v4.3）', () => {
     expect(MAPS.icelake.boulders ?? []).toHaveLength(0);
   });
 
-  it('こおりの どうくつ ちか：いわ 3 こと こおりの パズル。とけるが むずかしく、いつでも かいだんへ もどれる', () => {
+  it('こおりの どうくつ ちか：いわ 3 こ・スイッチ 2 つ と こおりの パズル。とけるが とても むずかしく、いつでも かいだんへ もどれる', () => {
     const map = MAPS.icelakeb1;
     expect(map.switchFlag).toBe('iceSwitch');
     expect(map.boulders).toHaveLength(3);
     const r = solveIcePuzzle('icelakeb1', { x: 2, y: 2 });
     expect(r.solved).toBe(true);
-    expect(r.pushes).toBeGreaterThanOrEqual(20);
-    expect(r.moves).toBeGreaterThanOrEqual(80);
+    expect(r.pushes).toBeGreaterThanOrEqual(80);
+    expect(r.moves).toBeGreaterThanOrEqual(200);
+    expect(map.rows.join('').split('(').length - 1).toBe(2);
     // どんな ふうに おしても かいだんへ もどれる（もどって くると いわは もとどおり）
     expect(r.trapped).toBe(0);
     allExitsBothWays('icelakeb1');
-  });
+  }, 60000);
 
   it('アクアに かつと beatAide3', async () => {
     await NPC_SCRIPTS['icelake-aide3'](ctxOf({ battleTrainer: async () => 'lose' }), 'アクア');
@@ -520,5 +521,17 @@ describe('りえの しろ（v4.4）', () => {
 
   it('レアは ずかんで すんでいる ところが わからない', () => {
     for (const s of ['toshibu', 'emperordragon', 'maxdragon']) expect(habitat(s)).toEqual(['？？？']);
+  });
+});
+
+describe('スイッチが いくつも ある へや', () => {
+  it('スイッチ ぜんぶに いわが のって はじめて ひらく', async () => {
+    const { allSwitchesPressed } = await import('../src/world/movement');
+    const map = { ...MAPS.icelakeb1, rows: ['U(U(U'] };
+    expect(allSwitchesPressed(map, [{ x: 1, y: 0 }])).toBe(false);
+    expect(allSwitchesPressed(map, [{ x: 1, y: 0 }, { x: 3, y: 0 }])).toBe(true);
+    // スイッチが 1 つの へや（りえの しろ）は いままで どおり
+    const one = { ...MAPS.icelakeb1, rows: ['U(UuU'] };
+    expect(allSwitchesPressed(one, [{ x: 1, y: 0 }])).toBe(true);
   });
 });

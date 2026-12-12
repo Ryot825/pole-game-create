@@ -3666,9 +3666,9 @@ const icelake: GameMap = {
     'UUUUUUUUUUUUUUUUUUUUUUUUUUUU',
     'UUUUUUUUUUUUUHUUUUUUUUUUUUUU',
     'UUUUUUUUUUUuuuuuUUUUUUUUUUUU',
-    'UuuuYY//!//////!/////UUUUUUU',
-    'Uu[uUU///////!/!/////UUUUUUU',
-    'UuuuUU//////!////////UUUUUUU',
+    'UUYYYY//!//////!/////UUUUUUU',
+    'UUYUUU///////!/!/////UUUUUUU',
+    'UUYUUU//////!////////UUUUUUU',
     'UUUUUU//!//!////!////UUUUUUU',
     'UUUUUU/////!////!//!/UUUUUUU',
     'UUUUUU//!/!//////////UuuuuuU',
@@ -3682,7 +3682,8 @@ const icelake: GameMap = {
   warps: [
     { x: 13, y: 14, to: 'route12', tx: 12, ty: 10, facing: 'up' },
     { x: 13, y: 1, to: 'bamboomiyako', tx: 14, ty: 11, facing: 'up' },
-    { x: 2, y: 4, to: 'icelakeb1', tx: 2, ty: 2, facing: 'down' },
+    // かべに みえる みちの おくに かくれた かいだん
+    { x: 2, y: 5, to: 'icelakeb1', tx: 2, ty: 2, facing: 'down' },
   ],
   tileSwaps: [{ x: 21, y: 12, flag: 'iceSwitch', tile: 'u' }],
   npcs: [
@@ -3710,25 +3711,26 @@ const icelake: GameMap = {
   signs: [],
 };
 
-/** こおりの みずうみ どうくつ ちか（いわと こおりの パズル。スイッチで うえの とびらが ひらく） */
+/** こおりの みずうみ どうくつ ちか（いわと こおりの パズル。スイッチ 2 つ ぜんぶで うえの とびらが ひらく） */
 const icelakeb1: GameMap = {
   id: 'icelakeb1',
   name: 'こおりの みずうみ どうくつ ちか',
   rows: [
-    'UUUUUUUUUUUUUU',
-    'UU[UuuuuuuuuuU',
-    'UU|uuUuuuuuuuU',
-    'UuUU/uuuU/uuuU',
-    'UUu/UuUuUUUuUU',
-    'Uu/u/uuuU(uu/U',
-    'UuuUuuuUuU//uU',
-    'UUuuUuuu/uUuuU',
-    'UuUuuUuuuuuuuU',
-    'Uu/uUuU/uuuuUU',
-    'UUUUUUUUUUUUUU',
+    'UUUUUUUUUUUUUUU',
+    'UU[UuuuuuuuuuuU',
+    'Uu|uuuuuuuuuuuU',
+    'Uuuu/uUUUU/u/uU',
+    'UuUuuu//Uuuu//U',
+    'UuuuUUUuuuuuuUU',
+    'Uu//u/uuuU/uuuU',
+    'Uu/(///uu///uuU',
+    'UuuuUuuu/u/UuuU',
+    'UuuuuuuUuU/U/uU',
+    'U(uUu/u/uuu/uUU',
+    'UUUUUUUUUUUUUUU',
   ],
-  warps: [{ x: 2, y: 1, to: 'icelake', tx: 2, ty: 5, facing: 'down' }],
-  boulders: [{ x: 12, y: 6 }, { x: 11, y: 8 }, { x: 8, y: 9 }],
+  warps: [{ x: 2, y: 1, to: 'icelake', tx: 2, ty: 4, facing: 'up' }],
+  boulders: [{ x: 4, y: 4 }, { x: 3, y: 5 }, { x: 10, y: 10 }],
   switchFlag: 'iceSwitch',
   npcs: [],
   signs: [],
