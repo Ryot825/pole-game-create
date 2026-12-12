@@ -268,6 +268,10 @@ export const NPC_SCRIPTS: Record<string, NpcScript> = {
   'snowman-north': (ctx) => snowman(ctx, 'north'),
   'snowman-west': (ctx) => snowman(ctx, 'west'),
   'snowman-south': (ctx) => snowman(ctx, 'south'),
+  // こおりの みずうみ どうくつの ゆきだるま（ミスリード。なにも おこらない）
+  'icelake-snowman1': async () => void (await say(['ゆきだるまだ。\nにっこり わらって いる。'])),
+  'icelake-snowman2': async () => void (await say(['ゆきだるまだ。\nなにか いいたそうに みえる……'])),
+  'icelake-snowman3': async () => void (await say(['ゆきだるまだ。\nこおりの ほうを じっと みつめて いる。'])),
   'tower-nurse': (_ctx, speaker) => nurse('leaguetower', speaker, { x: 3, y: 4 }),
   'tower-clerk': async (_ctx, speaker) => void (await shop(SHOP_STOCK.tower, speaker)),
   /** ゴーストたけが ばけた ちょうせんしゃの しょうねん：ごびに「ケケ」。3 かい つづけて はなすと しょうたいを あらわす */

@@ -3675,7 +3675,7 @@ const icelake: GameMap = {
     'UUUUUU////!/!////////UYYYYYU',
     'UUUUUU////!///!//!/!/UYYYYYU',
     'UUUUUU///!///!/////!/UYYYYYU',
-    'UUUUUUUUu;;uuuuu;;uuuUYYYYYU',
+    'UUUUUUUUu;;uuuu+;+u+uUYYYYYU',
     'UUUUUUUUUUUUUuUUUUUUUUUUUUUU',
     'UUUUUUUUUUUUUHUUUUUUUUUUUUUU',
   ],
@@ -3711,6 +3711,12 @@ const icelake: GameMap = {
     },
   ],
   signs: [],
+  // ミスリード：しらべても なにも おこらない ゆきだるま
+  inspects: [
+    { x: 15, y: 12, script: 'icelake-snowman1' },
+    { x: 17, y: 12, script: 'icelake-snowman2' },
+    { x: 19, y: 12, script: 'icelake-snowman3' },
+  ],
 };
 
 /** こおりの みずうみ どうくつ ちか（いわと こおりの パズル。スイッチ 2 つ ぜんぶで うえの とびらが ひらく） */

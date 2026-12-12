@@ -406,6 +406,11 @@ describe('みずうみ と こおりの どうくつ（v4.3）', () => {
     // いりぐちから すぐ いける ところに かくしみちは ない（こおりを 8 かい いじょう すべる）
     expect(slidesTo('icelake', { x: 13, y: 13 }, { x: 5, y: 3 })).toBeGreaterThanOrEqual(8);
     expect(MAPS.icelake.boulders ?? []).toHaveLength(0);
+    // ミスリードの ゆきだるま 3 つ：みちを ふさがない（しらべても なにも おこらない）
+    const snow = (MAPS.icelake.inspects ?? []).filter((sg) => MAPS.icelake.rows[sg.y][sg.x] === '+');
+    expect(snow).toHaveLength(3);
+    for (const sg of snow) expect(NPC_SCRIPTS[sg.script], sg.script).toBeDefined();
+    expect(reach('icelake', { x: 13, y: 13 }).has('20,12')).toBe(true);
   });
 
   it('こおりの どうくつ ちか：いわ 3 こ・スイッチ 2 つ と こおりの パズル。とけるが とても むずかしく、いつでも かいだんへ もどれる', () => {
